@@ -5,36 +5,48 @@
 <p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
 
 <p align="center">
-  <a href="#user-content-upstream-work">🌟 已合入成果</a> &nbsp; · &nbsp;
+  <a href="#user-content-eplb-work">EPLB 专题</a> &nbsp; · &nbsp;
+  <a href="#user-content-deepseek-v41">DeepSeek-V4.1</a> &nbsp; · &nbsp;
   <a href="https://github.com/AkiYangDev/mini-deepinfer">🐋 mini-DeepInfer</a> &nbsp; · &nbsp;
   <a href="https://akiyangdev.github.io/llm-inference-notes/">📚 技术笔记</a>
 </p>
 
 ## 👋 这里是 Aki
 
+<img align="right" src="assets/whale-girl.png" width="92" alt="DeepSeek 鲸鱼娘社区同人立绘" />
+
 **DeepSeek 推理系统与 Ascend NPU 工程**
 
 `SGLang` `DeepSeek` `Ascend 910C` `Ascend 950`
 
-<img align="right" src="assets/whale-girl.png" width="110" alt="DeepSeek 鲸鱼娘社区同人立绘" />
-
-参与 **SGLang** 和 **sgl-kernel-npu**，在 Ascend 910C 和 Ascend 950 平台上实现和排查 DeepSeek 推理链路。
-
-上游工作涉及 **MoE / EPLB**、prefill/decode 状态传输、投机解码统计和 NPU 算子正确性，并用可复现测试与服务实测核验结果。
+我在 **Ascend 910C 和 Ascend 950** 上做 DeepSeek 推理，参与 SGLang 和 sgl-kernel-npu。工作沿着实际服务链路展开，从 MoE 路由与专家布局，到权重迁移、图回放和性能实测。
 
 <br clear="both" />
 
+<a id="eplb-work"></a>
 <a id="upstream-work"></a>
 
-## ✅ 已合入上游成果
+## Ascend 上的专家并行负载均衡（EPLB）
 
-### 🌟 Ascend EPLB 物理存储迁移
+专家并行的 MoE 里，一个 rank 分到了太多 token，其他 rank 也可能跟着等。动态 EPLB 根据近期路由计数决定专家副本放在哪里。慢卡上省下的时间，要能覆盖布局规划、搬权重和切换路由表的成本。
 
-**[SGLang #49701](https://github.com/sgl-project/sglang/pull/49701)** &nbsp; ✅ 已合入 · 2026-11-13
+**[EPLB 专题入口](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/)** · [GPU 与 NPU 实现对照](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [沿 PR 看迁移路径的演进](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/)
 
-以可写字节视图迁移完整专家物理存储，保留 NZ padding 和计算图引用的原分配；复用 TP/HCCL 通信，并隔离 draft 预热与捕获对 target 统计的影响，同时覆盖 Ascend 950PR 的 FP4 NZ format 50。
+### 已合入 SGLang
 
-**此前已合入的 EPLB 工作：** [#47574](https://github.com/sgl-project/sglang/pull/47574) 接入初始 Ascend 支持（11 月 2 日）；ch-wan 发起的 [#48751](https://github.com/sgl-project/sglang/pull/48751) 采用了我的核心 recorder 修复（11 月 6 日）。该问题由我在 [issue #48603](https://github.com/sgl-project/sglang/issues/48603) 发现并报告，原始修复见 [#47922](https://github.com/sgl-project/sglang/pull/47922)。
+- **接入 Ascend 动态 EPLB。** [#47574](https://github.com/sgl-project/sglang/pull/47574) 加入首版 NPU 支持。
+- **把 draft forward 从 target 统计里隔开。** 我在 [#48603](https://github.com/sgl-project/sglang/issues/48603) 报告了滚动窗口问题，并在 [#47922](https://github.com/sgl-project/sglang/pull/47922) 提供原始修复。ch-wan 发起并合入的 [#48751](https://github.com/sgl-project/sglang/pull/48751) 采用了核心修复。
+- **原位迁移专家物理存储。** [#49701](https://github.com/sgl-project/sglang/pull/49701) 通过可写字节视图搬运完整物理块，保留 NZ padding 和计算图引用的分配。在兼容拓扑下复用 TP/HCCL 通信组，隔离 draft 预热与捕获对 target 计数的影响，并覆盖 Ascend 950PR 的 FP4 NZ format 50。
+
+### 异步迁移、更新周期与副本选择
+
+- **HCCL 异步迁移 · 待合入。** [#50784](https://github.com/sgl-project/sglang/pull/50784) 用独立 HCCL P2P 组逐层准备新权重，期间前台沿用当前布局。各 rank 都准备好后，前向流原位写回权重和路由表。PR 包含 Ascend 910C 迁移与正确性验证。一次 EP16 固定布局对照里，最慢前向从 11.48 降到 3.79 ms，单步 P95 从 0.61 升到 2.71 ms。
+- **自动调重平衡间隔 · 待合入。** [#53290](https://github.com/sgl-project/sglang/pull/53290) 用滚动窗口的路由计数，推荐隔多少次 target forward 检查一次布局。`recommend` 只给建议，`auto` 在可比批次上试用，算上检查和搬运开销。混部时，prefill、decode 或混合批次的 P95 退化都可以否决本次试用。PD 分离时各端独立调节。匹配的 Ascend 910C DeepSeek-V4-Flash PD 配置可按角色选择起始窗口，服务运行中窗口容量固定。这项工作已做 CPU 和 Gloo 验证，Ascend 端到端性能仍待测。
+- **按批次选专家副本（LPLB）· 草稿。** [#50517](https://github.com/sgl-project/sglang/pull/50517) 按当前 batch 的需求在已有副本之间分流，保留 top-k 选出的逻辑专家。EPLB 更新后原位刷新预分配的求解缓冲区，供已捕获的图继续使用。此前一组同条件长输出 P/D 对照中，吞吐下降 6.33%，平均 TPOT 从 19.07 升到 20.87 ms。
+
+[Prefill 和 decode 的采样窗口、更新间隔怎么选](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-prefill-decode-parameter-design/)
+
+### 动态 EPLB 的服务实测
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/eplb-storage-mobile.svg" />
@@ -61,28 +73,36 @@
 | 正确 / 提议 draft token，延迟样本组 | 658,350 / 658,350 | 908,010 / 908,010 |
 | 全程成功 / 失败请求 | 3,072 / 0 | 3,072 / 0 |
 
-3,072 对生成文本逐一相同。ON 为 decode 输送了更大的实际 batch，吞吐提升伴随单请求 TPOT 的取舍。这里对比 EPLB 开关；旧 ND 路径与物理字节迁移的实现成本另见 PR。
+3,072 对生成文本逐一相同。开启 EPLB 后，decode 的实际 batch 更大，单请求 TPOT 也随之上升。旧 ND 路径和物理字节迁移的成本有独立对照，见[物理存储迁移实录](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-eplb-physical-storage-migration/)。
 
 </details>
 
-### 更多已合入成果
+<a id="deepseek-v41"></a>
 
-- **A3 prefill/decode 状态 — [SGLang #47934](https://github.com/sgl-project/sglang/pull/47934)** · 11 月 12 日  
-  以按行注册和对端局部寻址，修复 P/D 环大小不同时的 C4 状态交接。
+## DeepSeek-V4.1 在 Ascend 950 上的接入
 
-- **算子 API 集成 — [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012)** · 11 月 10 日  
-  统一 wrapper、registry、测试与双语文档中的 `_dsl` 名称，保留实现逻辑。
+- **SGLang 后端已合入。** [#47660](https://github.com/sgl-project/sglang/pull/47660) 接入低压缩比 KV、两级索引、混合量化稀疏注意力、图回放和 DSpark。我参与了迁移后算子 API 的对接和 metadata 校验。相关上游适配见[草稿 #49005](https://github.com/sgl-project/sglang/pull/49005)。
+- **NPU 算子已合入。** 与 ClownBin 在 [sgl-kernel-npu #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964) 合作接入七个 CANNBot-DSL 计算与 metadata API，覆盖分发契约、PyTorch 参考实现、测试和 K 尾块存储修正。[#1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) 将 wrapper、registry、测试和文档统一为显式 `_dsl` 命名。
 
-- **DeepSeek-V4.1 算子 — [kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)** · 11 月 9 日  
-  与 ClownBin 协作集成七个 CANNBot-DSL 计算/metadata API，完善分发契约、Torch 参考、测试与 K 尾块存储修正。
+### 八张 Ascend A5 卡的 128K 热缓存实测
 
-## 🔧 进行中的修复与优化
+DeepSeek-V4.1-Flash 在并发 768、输入 131,072 token、输出 1,024 token、设备实际前缀命中 99.90% 的条件下，两轮合并**全程输出吞吐 28,500.16 tok/s**。12,288 条请求全部成功，平均 **TTFT 3.43 s、TPOT 22.53 ms/token、E2E 26.48 s**。测试采用混部服务，开启 DSpark。
 
-### DeepSeek-V4.1 在 Ascend 950 上的框架接入
+复盘从 prefill 补批讲到 MegaMoE、静态专家布局、设备侧序列长度，以及怎样复用未命中尾页的专家计算。[128K 解码调优实录](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/)
 
-**[SGLang #47660](https://github.com/sgl-project/sglang/pull/47660) · Open。** 为 Ascend 950 接入 DeepSeek-V4.1 推理，涵盖低压缩比 KV、两级索引、混合量化稀疏注意力、KV/index 内存池、图回放与 DSpark。
+<details>
+<summary>吞吐窗口与 DSpark 接受计数</summary>
 
-相关集成与上游适配：[#49005](https://github.com/sgl-project/sglang/pull/49005) · Open。
+- **全程吞吐**为 28,500.16 tok/s，按两轮生成 token 总数除以合计用时。
+- **稳态吞吐**为 29,245.51 tok/s，按压测稳态窗口统计。两轮正式场的平均接受长度分别为 4.07 和 4.16 token/verify。
+- **实测严格 draft 接受率**为 77.71%（接受 595,781 / 提案 766,660，共 191,665 次 verify），来自独立的 768 请求诊断。正式吞吐场未采到严格接受计数。DSpark 的 gamma 为 4，验证宽度为 5。
+
+</details>
+
+## 其他上游贡献
+
+- **已合入 · A3 prefill/decode 状态交接。** [SGLang #47934](https://github.com/sgl-project/sglang/pull/47934) 用按行注册和对端局部寻址，修复 P/D 环大小不同时的 C4 状态传输。
+- **待合入 · 减少分配器重复编译。** [sgl-kernel-npu #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) 把 Ascend Triton 分配器的编译键改为循环块数，让内核执行形状相同的输入复用已编译内核。
 
 <details>
 <summary>精选待合入改动 · 状态传输、显存、精度与计时（9 PRs）</summary>
@@ -96,8 +116,6 @@
 | 稀疏注意力 | 排除非 2 的幂 TopK 中的 padding 归约干扰 | [kernel #935](https://github.com/sgl-project/sgl-kernel-npu/pull/935) |
 | 量化正确性 | 保留 AWQ fallback 类型，修正 GPTQ 零点偏移 | [#47639](https://github.com/sgl-project/sglang/pull/47639) / [#47637](https://github.com/sgl-project/sglang/pull/47637) |
 | 压测计时 | 记录非流式请求的 PD decode 接管时间 | [#47772](https://github.com/sgl-project/sglang/pull/47772) |
-
-<sub>Open 状态核对于 2026-11-14，最新上游进度见各链接。</sub>
 
 </details>
 
@@ -133,23 +151,13 @@
 
 </details>
 
-## 🐋 项目与工程笔记
+## 项目与技术笔记
 
-### [mini-DeepInfer](https://github.com/AkiYangDev/mini-deepinfer)
-
-围绕 DeepInfer 执行设计构建的可运行教学引擎，串起调度、组批、KV 槽位回收与投机解码，从 CPU 小例子走到 Ascend 910C 上的真实 Qwen3.5 文本生成。
-
-### [LLM Inference Notes](https://akiyangdev.github.io/llm-inference-notes/)
-
-把上游源码、可运行例子与实际测量连起来的中文文章。近期更新：
-
-- [搬专家权重，还需要 NZ→ND 吗？](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-eplb-physical-storage-migration/)：padding、scratch、生命周期与更新成本。
-- [图捕获以后，为什么还能改权重，却不能随便换张量？](https://akiyangdev.github.io/llm-inference-notes/articles/performance/graph-capture-tensor-storage/)：权重更新与捕获地址的关系。
-- [权重搬完没报错，怎样证明模型还在算对的东西？](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-weight-migration-correctness/)：字节、量化 scale、映射与固定状态前向验证。
+- **mini-DeepInfer** 是可运行的教学推理引擎，覆盖调度、组批、KV 槽位回收和投机解码，包含 CPU 示例和 Ascend 910C 上的 Qwen3.5 生成。[项目仓库](https://github.com/AkiYangDev/mini-deepinfer)
+- **LLM Inference Notes** 是我的中文技术博客。从路由、张量存储到服务实测，文章附源码位置和可运行算例。[博客](https://akiyangdev.github.io/llm-inference-notes/)
 
 <p align="center">
   <img src="assets/whale-smile.png" width="70" alt="笑得很开心的 Q 版 DeepSeek 鲸鱼娘" /><br />
   <b>欢迎来聊推理、算子，或者一个能复现的 bug 🐋</b><br />
   <sub>DeepSeek 鲸鱼娘 · 社区同人</sub>
 </p>
-

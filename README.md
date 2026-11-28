@@ -5,36 +5,48 @@
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="#user-content-upstream-work">🌟 Merged work</a> &nbsp; · &nbsp;
+  <a href="#user-content-eplb-work">EPLB</a> &nbsp; · &nbsp;
+  <a href="#user-content-deepseek-v41">DeepSeek-V4.1</a> &nbsp; · &nbsp;
   <a href="https://github.com/AkiYangDev/mini-deepinfer">🐋 mini-DeepInfer</a> &nbsp; · &nbsp;
   <a href="https://akiyangdev.github.io/llm-inference-notes/">📚 Engineering notes</a>
 </p>
 
 ## 👋 I'm Aki
 
+<img align="right" src="assets/whale-girl.png" width="92" alt="Community fan art of DeepSeek's whale girl" />
+
 **DeepSeek inference & Ascend NPU engineering**
 
 `SGLang` `DeepSeek` `Ascend 910C` `Ascend 950`
 
-<img align="right" src="assets/whale-girl.png" width="110" alt="Community fan art of DeepSeek's whale girl" />
-
-I contribute to **SGLang** and **sgl-kernel-npu**, building and debugging DeepSeek inference across Ascend 910C and Ascend 950 platforms.
-
-My upstream work spans **MoE / EPLB**, prefill/decode state transfer, speculative-decoding statistics, and NPU operator correctness, with reproducible tests and serving measurements.
+I work on **DeepSeek inference on Ascend 910C and Ascend 950**, with contributions to SGLang and sgl-kernel-npu. My work follows the serving path from MoE routing and expert placement through weight migration, graph replay, and performance measurement.
 
 <br clear="both" />
 
+<a id="eplb-work"></a>
 <a id="upstream-work"></a>
 
-## ✅ Merged upstream work
+## Expert parallel load balancing on Ascend
 
-### 🌟 Physical-storage EPLB on Ascend
+In an expert-parallel MoE, one overloaded rank can hold up the rest. Dynamic EPLB uses recent routing counts to decide where expert replicas should live. The change only pays off if it reduces the work on slow ranks enough to cover the cost of planning, moving weights, and switching the routing table.
 
-**[SGLang #49701](https://github.com/sgl-project/sglang/pull/49701)** &nbsp; ✅ Merged · 2026-11-13
+**[EPLB study guide](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/)** · [GPU and NPU implementations](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [How the storage PR evolved](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/)
 
-Reworked expert migration to move complete physical storage blocks through writable byte views, preserving NZ padding and graph-referenced allocations. Reused TP/HCCL communication and isolated draft warmup/capture from target statistics. Also covered FP4 NZ format 50 on Ascend 950PR.
+### Merged in SGLang
 
-**Earlier merged EPLB work:** [#47574](https://github.com/sgl-project/sglang/pull/47574) added the initial Ascend support (Nov 2); [#48751](https://github.com/sgl-project/sglang/pull/48751), opened by ch-wan, adopted my core recorder fix (Nov 6). I discovered and reported the bug in [issue #48603](https://github.com/sgl-project/sglang/issues/48603) and supplied the original fix in [#47922](https://github.com/sgl-project/sglang/pull/47922).
+- **Bring dynamic EPLB to Ascend.** Added the initial NPU support in [#47574](https://github.com/sgl-project/sglang/pull/47574).
+- **Keep draft forwards out of target statistics.** I reported the rolling-window issue in [#48603](https://github.com/sgl-project/sglang/issues/48603) and supplied the original fix in [#47922](https://github.com/sgl-project/sglang/pull/47922). Ch-wan’s merged [#48751](https://github.com/sgl-project/sglang/pull/48751) incorporates the core fix.
+- **Move expert storage in place.** [#49701](https://github.com/sgl-project/sglang/pull/49701) uses writable byte views to move complete physical blocks, preserving NZ padding and the allocations used by captured graphs. It reuses the TP/HCCL group where compatible, isolates draft warmup and capture from target statistics, and covers FP4 NZ format 50 on Ascend 950PR.
+
+### Async migration, update cadence, and replica selection
+
+- **Async HCCL migration · Open.** [#50784](https://github.com/sgl-project/sglang/pull/50784) stages one layer at a time over a dedicated HCCL P2P group while inference continues using the current layout. Once every rank is ready, the forward stream writes the staged weights and routing rows in place. The PR includes Ascend 910C migration and correctness checks. In an EP16 fixed-layout test, the worst forward step fell from 11.48 to 3.79 ms while step P95 rose from 0.61 to 2.71 ms.
+- **Dynamic rebalance interval · Open.** [#53290](https://github.com/sgl-project/sglang/pull/53290) uses a rolling window of routing counts to recommend how many target forwards should elapse between rebalance checks. `recommend` reports a candidate. `auto` tries it on comparable batches and accounts for check and migration costs. On colocated workers, a P95 regression in prefill, decode, or mixed batches can veto the trial. PD endpoints tune independently. Supported DeepSeek-V4-Flash PD configurations on Ascend 910C get role-specific window defaults. The window capacity stays fixed while serving. CPU and Gloo checks are complete, with end-to-end Ascend performance still unmeasured for the change.
+- **Per-batch replica selection with LPLB · Draft.** [#50517](https://github.com/sgl-project/sglang/pull/50517) uses the current batch’s demand to route tokens across existing expert replicas while preserving logical top-k choices. Preallocated solver buffers are refreshed in place after an EPLB update so captured graphs can keep using them. In the earlier matched long-decode P/D test, throughput fell 6.33% and mean TPOT rose from 19.07 to 20.87 ms.
+
+[Choosing prefill and decode sampling windows and update intervals](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-prefill-decode-parameter-design/)
+
+### Dynamic EPLB serving benchmark
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/eplb-storage-mobile.svg" />
@@ -61,28 +73,36 @@ Throughput counts received generated tokens in the common **[60, 360) s** window
 | Correct / proposed draft tokens, latency cohort | 658,350 / 658,350 | 908,010 / 908,010 |
 | Full-run successful / failed requests | 3,072 / 0 | 3,072 / 0 |
 
-All 3,072 paired generated texts match. ON feeds a larger observed decode batch, so the throughput gain comes with a per-request TPOT trade-off. These numbers compare EPLB OFF and ON; the PR separately reports old-ND versus physical-byte migration costs.
+All 3,072 paired generated texts match. EPLB ON feeds a larger observed decode batch, alongside the higher per-request TPOT. For the separate comparison of old ND and physical-byte migration costs, see the [storage migration write-up](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-eplb-physical-storage-migration/).
 
 </details>
 
-### More merged work
+<a id="deepseek-v41"></a>
 
-- **A3 prefill/decode state — [SGLang #47934](https://github.com/sgl-project/sglang/pull/47934)** · Nov 12  
-  Fixed C4 handoff between different P/D ring sizes with row-sized registration and peer-local addressing.
+## DeepSeek-V4.1 on Ascend 950
 
-- **Operator API integration — [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012)** · Nov 10  
-  Added explicit `_dsl` names across wrappers, registry, tests and bilingual docs while preserving the implementation logic.
+- **Merged SGLang backend.** [#47660](https://github.com/sgl-project/sglang/pull/47660) adds low-ratio KV compression, two-level indexing, mixed-quantization sparse attention, graph replay, and DSpark. I contributed the migrated operator API integration and metadata validation. Related upstream alignment is tracked in [draft #49005](https://github.com/sgl-project/sglang/pull/49005).
+- **Merged NPU operators.** I worked with ClownBin on seven CANNBot-DSL compute and metadata APIs in [sgl-kernel-npu #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964), covering dispatch contracts, PyTorch references and tests, and a K-tail storage fix. [#1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) aligned the wrappers, registry, tests, and docs on explicit `_dsl` names.
 
-- **DeepSeek-V4.1 operators — [kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)** · Nov 9  
-  Co-developed seven CANNBot-DSL compute/metadata APIs with ClownBin: dispatch contracts, Torch references, tests and K-tail storage correction.
+### 128K hot-cache serving on eight Ascend A5 devices
 
-## 🔧 Open patches
+DeepSeek-V4.1-Flash reached **28,500.16 output tok/s across two full runs** at concurrency 768, with 131,072 input tokens, 1,024 output tokens, and 99.90% on-device prefix hits. All 12,288 requests succeeded. Mean TTFT was **3.43 s**, TPOT **22.53 ms/token**, and E2E latency **26.48 s**. The runs use colocated serving with DSpark.
 
-### DeepSeek-V4.1 backend integration on Ascend 950
+The write-up traces the result through prefill admission, MegaMoE, static expert placement, device-side sequence lengths, and reusing expert work on the uncached tail page. [128K decode tuning report](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/)
 
-**[SGLang #47660](https://github.com/sgl-project/sglang/pull/47660) · Open.** Adds DeepSeek-V4.1 inference support on Ascend 950: low-ratio KV compression, two-level indexing, mixed-quantization sparse attention, KV/index pools, graph replay, and DSpark integration.
+<details>
+<summary>Benchmark windows and DSpark counters</summary>
 
-Related integration and upstream alignment: [#49005](https://github.com/sgl-project/sglang/pull/49005) · Open.
+- **Full run:** 28,500.16 tok/s, calculated from generated tokens divided by the combined elapsed time of the two runs.
+- **Steady state:** 29,245.51 tok/s over the benchmark’s steady-state windows. Average acceptance length was 4.07 and 4.16 tokens per verification in the two formal runs.
+- **Measured strict draft acceptance:** 77.71% (595,781 accepted / 766,660 proposed, 191,665 verifies) in a separate 768-request diagnostic. The formal throughput runs did not collect strict acceptance counters. DSpark used gamma 4 and verification width 5.
+
+</details>
+
+## Other upstream contributions
+
+- **Merged · A3 prefill/decode handoff.** [SGLang #47934](https://github.com/sgl-project/sglang/pull/47934) fixes C4 state transfer between different prefill and decode ring sizes using row-sized registration and peer-local addressing.
+- **Open · Allocator compilation.** [sgl-kernel-npu #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) keys the Ascend Triton allocator by the number of loop blocks, allowing inputs with the same kernel geometry to share a compiled kernel.
 
 <details>
 <summary>Selected open patches · state transfer, memory, precision & timing (9 PRs)</summary>
@@ -96,8 +116,6 @@ Related integration and upstream alignment: [#49005](https://github.com/sgl-proj
 | Sparse attention | Exclude padded lanes from non-power-of-two TopK reduction | [kernel #935](https://github.com/sgl-project/sgl-kernel-npu/pull/935) |
 | Quantization | Preserve AWQ fallback dtype; correct GPTQ zero-point offsets | [#47639](https://github.com/sgl-project/sglang/pull/47639) / [#47637](https://github.com/sgl-project/sglang/pull/47637) |
 | Benchmark timing | Record non-streaming PD decode handoff time | [#47772](https://github.com/sgl-project/sglang/pull/47772) |
-
-<sub>Open status checked on 2026-11-14. Each link carries the latest upstream state.</sub>
 
 </details>
 
@@ -133,23 +151,13 @@ Related integration and upstream alignment: [#49005](https://github.com/sgl-proj
 
 </details>
 
-## 🐋 Projects & engineering notes
+## Projects & engineering notes
 
-### [mini-DeepInfer](https://github.com/AkiYangDev/mini-deepinfer)
-
-A runnable teaching inference engine built around DeepInfer's execution design: scheduling, batching, KV-slot reclamation and speculative decoding, from CPU examples to real Qwen3.5 generation on Ascend 910C.
-
-### [LLM Inference Notes](https://akiyangdev.github.io/llm-inference-notes/)
-
-Chinese articles connecting upstream code, reproducible examples and measured behavior. Recent writing:
-
-- [Physical-storage EPLB migration](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-eplb-physical-storage-migration/) — padding, scratch, lifetime and update costs.
-- [Graph capture and tensor storage](https://akiyangdev.github.io/llm-inference-notes/articles/performance/graph-capture-tensor-storage/) — changing weights while preserving captured addresses.
-- [Proving expert migration correct](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-weight-migration-correctness/) — bytes, quantization scales, mapping and fixed-state forward checks.
+- **mini-DeepInfer** is a runnable teaching inference engine covering scheduling, batching, KV-slot reclamation, and speculative decoding, with CPU examples and Qwen3.5 generation on Ascend 910C. [Repository](https://github.com/AkiYangDev/mini-deepinfer)
+- **LLM Inference Notes** is my Chinese-language technical blog. It follows the code from routing and tensor storage to whole-service measurements, with source references and worked examples. [Blog](https://akiyangdev.github.io/llm-inference-notes/)
 
 <p align="center">
   <img src="assets/whale-smile.png" width="70" alt="A cheerful chibi DeepSeek whale girl" /><br />
   <b>Inference, kernels, and a well-reproduced bug. Let's talk 🐋</b><br />
   <sub>DeepSeek whale girl · Community fan art</sub>
 </p>
-

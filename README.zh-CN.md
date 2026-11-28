@@ -86,16 +86,16 @@
 
 ### 八张 Ascend A5 卡的 128K 热缓存实测
 
-DeepSeek-V4.1-Flash 在并发 768、输入 131,072 token、输出 1,024 token、设备实际前缀命中 99.90% 的条件下，两轮合并**全程输出吞吐 28,500.16 tok/s**。12,288 条请求全部成功，平均 **TTFT 3.43 s、TPOT 22.53 ms/token、E2E 26.48 s**。测试采用混部服务，开启 DSpark。
+11 月 28 日，DeepSeek-V4.1-Flash 在同一负载下复测两轮，**合并全程输出吞吐 29,553.51 tok/s**，比前一版 28,500.16 tok/s 提高 **3.70%**。每轮 6,144 条请求，并发 768，输入 131,072 token、输出 1,024 token，设备实际前缀命中 99.90%。12,288 条请求全部成功，平均 **TTFT 3.42 s、TPOT 21.50 ms/token、E2E 25.42 s**。
 
-复盘从 prefill 补批讲到 MegaMoE、静态专家布局、设备侧序列长度，以及怎样复用未命中尾页的专家计算。[128K 解码调优实录](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/)
+此前的实录记录了 prefill 补批、MegaMoE、静态专家布局、设备侧序列长度，以及怎样复用未命中尾页的专家计算。[128K 解码调优实录（截至 28,500.16 tok/s）](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/)
 
 <details>
-<summary>吞吐窗口与 DSpark 接受计数</summary>
+<summary>单轮吞吐、稳态与 DSpark 接受计数</summary>
 
-- **全程吞吐**为 28,500.16 tok/s，按两轮生成 token 总数除以合计用时。
-- **稳态吞吐**为 29,245.51 tok/s，按压测稳态窗口统计。两轮正式场的平均接受长度分别为 4.07 和 4.16 token/verify。
-- **实测严格 draft 接受率**为 77.71%（接受 595,781 / 提案 766,660，共 191,665 次 verify），来自独立的 768 请求诊断。正式吞吐场未采到严格接受计数。DSpark 的 gamma 为 4，验证宽度为 5。
+- **单轮全程吞吐**分别为 29,033.89 和 30,092.06 tok/s。合并值按两轮生成 token 总数除以合计用时。
+- **两轮合并稳态吞吐**为 30,398.04 tok/s，正式场平均接受长度为 4.0373 token/verify。测试采用混部服务，DSpark gamma 为 4，验证宽度为 5。
+- **实测严格 draft 接受率**为 76.26%（接受 593,055 / 提案 777,688，共 194,422 次 verify），来自独立的 768 请求诊断。正式吞吐场未采到严格接受计数。
 
 </details>
 

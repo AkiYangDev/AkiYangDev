@@ -86,16 +86,16 @@ All 3,072 paired generated texts match. EPLB ON feeds a larger observed decode b
 
 ### 128K hot-cache serving on eight Ascend A5 devices
 
-DeepSeek-V4.1-Flash reached **28,500.16 output tok/s across two full runs** at concurrency 768, with 131,072 input tokens, 1,024 output tokens, and 99.90% on-device prefix hits. All 12,288 requests succeeded. Mean TTFT was **3.43 s**, TPOT **22.53 ms/token**, and E2E latency **26.48 s**. The runs use colocated serving with DSpark.
+Two follow-up runs of DeepSeek-V4.1-Flash reached **29,553.51 output tok/s across the full runs** on November 28, up **3.70%** from the earlier 28,500.16 tok/s on the same workload. Each run used 6,144 requests at concurrency 768, with 131,072 input tokens, 1,024 output tokens, and 99.90% on-device prefix hits. All 12,288 requests succeeded. Mean TTFT was **3.42 s**, TPOT **21.50 ms/token**, and E2E latency **25.42 s**.
 
-The write-up traces the result through prefill admission, MegaMoE, static expert placement, device-side sequence lengths, and reusing expert work on the uncached tail page. [128K decode tuning report](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/)
+The earlier write-up covers prefill admission, MegaMoE, expert placement, device-side sequence lengths, and expert work reuse on the uncached tail page. [128K decode tuning report up to 28,500.16 tok/s](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/)
 
 <details>
-<summary>Benchmark windows and DSpark counters</summary>
+<summary>Per-run throughput and DSpark counters</summary>
 
-- **Full run:** 28,500.16 tok/s, calculated from generated tokens divided by the combined elapsed time of the two runs.
-- **Steady state:** 29,245.51 tok/s over the benchmark’s steady-state windows. Average acceptance length was 4.07 and 4.16 tokens per verification in the two formal runs.
-- **Measured strict draft acceptance:** 77.71% (595,781 accepted / 766,660 proposed, 191,665 verifies) in a separate 768-request diagnostic. The formal throughput runs did not collect strict acceptance counters. DSpark used gamma 4 and verification width 5.
+- **Full-run throughput:** 29,033.89 and 30,092.06 tok/s. The combined value uses total generated tokens divided by the two runs’ total elapsed time.
+- **Combined steady-state throughput:** 30,398.04 tok/s. Mean acceptance length in the two formal runs was 4.0373 tokens per verification. The colocated runs used DSpark with gamma 4 and verification width 5.
+- **Measured strict draft acceptance:** 76.26% (593,055 accepted / 777,688 proposed, 194,422 verifies) in a separate 768-request diagnostic. Strict acceptance counters were unavailable for the formal throughput runs.
 
 </details>
 

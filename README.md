@@ -19,7 +19,7 @@
 
 `SGLang` `sgl-kernel-npu` `DeepSeek` `Ascend 910C` `Ascend 950` `CANNBot-DSL` `Triton`
 
-I work on **DeepSeek inference on Ascend 910C and Ascend 950**, contributing across SGLang and sgl-kernel-npu. My work spans the full serving stack: MoE expert placement and weight migration, prefill/decode state handoff, NPU kernels and ACL Graph optimization, RadixCache/API/benchmark host bottlenecks, and end-to-end performance measurement.
+I work on **DeepSeek inference on Ascend 910C and Ascend 950**, contributing across SGLang and sgl-kernel-npu. My work spans the full serving path: MoE expert placement and weight migration, prefill/decode state handoff, NPU kernels and ACL Graph optimization, RadixCache/API/benchmark host bottlenecks, and end-to-end performance measurement.
 
 <a id="at-a-glance"></a>
 
@@ -27,11 +27,10 @@ I work on **DeepSeek inference on Ascend 910C and Ascend 950**, contributing acr
 
 | Track | Key upstream PRs | Verified outcome / scope |
 | --- | --- | --- |
-| **Dynamic EPLB on Ascend** | Merged [#47574](https://github.com/sgl-project/sglang/pull/47574), [#49701](https://github.com/sgl-project/sglang/pull/49701), [#48751](https://github.com/sgl-project/sglang/pull/48751)\* · Open [#50784](https://github.com/sgl-project/sglang/pull/50784), [#53290](https://github.com/sgl-project/sglang/pull/53290) · Draft [#50517](https://github.com/sgl-project/sglang/pull/50517) | **+36.93%** output throughput (`2,648.89 → 3,627.05 tok/s`) & E2E `50.49 → 36.39 s` on 910C W8A8 PD; async HCCL worst step `11.48 → 3.79 ms` |
-| **DeepSeek-V4.1 on Ascend 950** | Merged [#47660](https://github.com/sgl-project/sglang/pull/47660)\*, [kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*, [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) · Open [#53702](https://github.com/sgl-project/sglang/pull/53702), [#53837](https://github.com/sgl-project/sglang/pull/53837), [#53836](https://github.com/sgl-project/sglang/pull/53836), [#53835](https://github.com/sgl-project/sglang/pull/53835), [#53709](https://github.com/sgl-project/sglang/pull/53709), [#53715](https://github.com/sgl-project/sglang/pull/53715) | 7 CANNBot-DSL APIs; **29,553.51 tok/s** on 8× A5 128K (`+3.70%` via `#53702`); Engram gate `389.6 → 153.5 µs` (`66 → 2` tasks, `#53837`); DSpark `wo_a` `1,023 → 159 µs` (`#53836`); MegaMoE fallback (`#53715`) |
-| **RadixCache, API & benchmark host path** | Open [#53862](https://github.com/sgl-project/sglang/pull/53862), [#53718](https://github.com/sgl-project/sglang/pull/53718), [#53757](https://github.com/sgl-project/sglang/pull/53757), [#53726](https://github.com/sgl-project/sglang/pull/53726), [#53760](https://github.com/sgl-project/sglang/pull/53760), [#53761](https://github.com/sgl-project/sglang/pull/53761), [#53762](https://github.com/sgl-project/sglang/pull/53762) | 128K RadixCache lookup **-38.9%** (`258.7 → 158.1 µs`); `/generate` validation `18.61 → 3.52 ms` (~5.3×) & `/detokenize` `24.54 → 17.40 ms`; 128K prefix-only reload `648.44 → 5.11 MiB` |
-| **PD disaggregation & runtime** | Merged [#47934](https://github.com/sgl-project/sglang/pull/47934) · Open [#47937](https://github.com/sgl-project/sglang/pull/47937), [#47938](https://github.com/sgl-project/sglang/pull/47938), [#49792](https://github.com/sgl-project/sglang/pull/49792), [#47772](https://github.com/sgl-project/sglang/pull/47772) | Fixed A3 unequal-ring C4 handoff; early decode-failure prefill cancellation, PP/AMD state & handoff timing fixes |
-| **MoE graph, NPU kernels & numerics** | Open [#53815](https://github.com/sgl-project/sglang/pull/53815), [#53838](https://github.com/sgl-project/sglang/pull/53838), [kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) + 25 targeted SGLang / kernel patches | TopK recorder mask skip `-226 µs` (`320 → 160` tasks, `#53815`); HashTopK `-45 µs` (`#53838`); Triton allocator `13 → 3` cache entries (`37.54 → 7.37 s`, `kernel #1077`) |
+| **Dynamic EPLB on Ascend** | Merged [#47574](https://github.com/sgl-project/sglang/pull/47574), [#49701](https://github.com/sgl-project/sglang/pull/49701), [#48751](https://github.com/sgl-project/sglang/pull/48751)\* · Open [#53290](https://github.com/sgl-project/sglang/pull/53290), [#50784](https://github.com/sgl-project/sglang/pull/50784) · Draft [#50517](https://github.com/sgl-project/sglang/pull/50517) | **+36.93%** 910C W8A8 PD throughput (`2,648.89 → 3,627.05 tok/s`); `#53290` `auto` D128 **+29.4%** median PD tok/s on 8× A5 (`217.65 → 281.66`); async HCCL worst step `11.48 → 3.79 ms` |
+| **DeepSeek-V4.1 on Ascend 950 & 910C** | Merged [#47660](https://github.com/sgl-project/sglang/pull/47660)\*, [kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*, [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) · Open [#53702](https://github.com/sgl-project/sglang/pull/53702), [#53837](https://github.com/sgl-project/sglang/pull/53837), [#53836](https://github.com/sgl-project/sglang/pull/53836), [#53835](https://github.com/sgl-project/sglang/pull/53835), [#53709](https://github.com/sgl-project/sglang/pull/53709), [#53715](https://github.com/sgl-project/sglang/pull/53715), [#53963](https://github.com/sgl-project/sglang/pull/53963) · Draft [#53965](https://github.com/sgl-project/sglang/pull/53965), [#53977](https://github.com/sgl-project/sglang/pull/53977) | 7 CANNBot-DSL APIs; **29,553.51 tok/s** on 8× A5 128K (`+3.70%` via `#53702`); Engram gate `389.4 → 153.1 µs` (`66 → 2` tasks); DSpark `wo_a` `1,023 → 159 µs`; A3 Engram column restriction (`#53963`) |
+| **RadixCache, API & benchmark host path** | Open [#53862](https://github.com/sgl-project/sglang/pull/53862), [#53718](https://github.com/sgl-project/sglang/pull/53718), [#53757](https://github.com/sgl-project/sglang/pull/53757), [#53726](https://github.com/sgl-project/sglang/pull/53726), [#53760](https://github.com/sgl-project/sglang/pull/53760), [#53761](https://github.com/sgl-project/sglang/pull/53761), [#53762](https://github.com/sgl-project/sglang/pull/53762) | 128K RadixCache lookup `258.7 → 146.4 µs` (`match_at` `176.2 → 73.4 µs`); `/generate` validation `18.61 → 3.52 ms` (~5.3×); `/detokenize` `24.54 → 17.40 ms`; 128K prefix-only reload `648.44 → 5.11 MiB` |
+| **PD handoff, MoE graph & NPU kernels** | Merged [#47934](https://github.com/sgl-project/sglang/pull/47934) · Open [#53815](https://github.com/sgl-project/sglang/pull/53815), [#53838](https://github.com/sgl-project/sglang/pull/53838), [kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) + 21 targeted SGLang / kernel patches | Fixed A3 unequal-ring C4 handoff; TopK recorder mask skip `-226 µs` (`320 → 160` tasks); HashTopK `-45 µs`; Triton allocator `13 → 3` cache entries (`37.54 → 7.37 s`) |
 
 <sub>\* Collaborated or follow-up merged PRs incorporating my patches or integration work (details below).</sub>
 
@@ -42,18 +41,18 @@ I work on **DeepSeek inference on Ascend 910C and Ascend 950**, contributing acr
 
 In an expert-parallel MoE, one overloaded rank can hold up the rest. Dynamic EPLB uses recent routing counts to decide where expert replicas should live, and only pays off when the reduction on slow ranks outweighs planning, weight migration, and routing-table switch costs.
 
-**[EPLB study guide](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/)** · [GPU and NPU implementations](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [How the storage PR evolved](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/) · [Foreground wait in async EPLB](https://akiyangdev.github.io/llm-inference-notes/articles/performance/async-eplb-foreground-wait/)
+**[EPLB study guide](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/)** · [GPU and NPU implementations](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [How the storage PR evolved](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/) · [Dynamic interval tuning design](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-dynamic-eplb-interval-tuning-design/) · [Foreground wait in async EPLB](https://akiyangdev.github.io/llm-inference-notes/articles/performance/async-eplb-foreground-wait/)
 
 ### Merged in SGLang
 
 - **Initial Ascend dynamic EPLB.** [#47574](https://github.com/sgl-project/sglang/pull/47574) added the first NPU support using valid sender routing statistics and address-preserving weight updates.
-- **Isolate draft forwards from target statistics.** I reported the rolling-window contamination in [#48603](https://github.com/sgl-project/sglang/issues/48603) and opened the initial fix in [#47922](https://github.com/sgl-project/sglang/pull/47922); ch-wan's merged [#48751](https://github.com/sgl-project/sglang/pull/48751) incorporates the core fix.
+- **Isolate draft forwards from target statistics.** I reported the rolling-window contamination in [#48603](https://github.com/sgl-project/sglang/issues/48603) and opened the initial fix in [#47922](https://github.com/sgl-project/sglang/pull/47922) (closed); ch-wan's merged [#48751](https://github.com/sgl-project/sglang/pull/48751) incorporates the core fix.
 - **In-place physical expert storage migration.** [#49701](https://github.com/sgl-project/sglang/pull/49701) moves complete physical blocks through writable byte views, retaining FRACTAL_NZ padding and captured-graph allocations, reusing compatible TP/HCCL groups, isolating draft warmup/capture, and covering FP4 NZ format 50 on Ascend 950PR.
 
-### Async migration, update cadence, and replica selection
+### Adaptive update cadence, async migration, and replica selection
 
+- **Dynamic rebalance interval controller · Open.** [#53290](https://github.com/sgl-project/sglang/pull/53290) adds `recommend` and `auto` interval policies over rolling routing windows, evaluating check/migration costs, routing overlap, and colocated/per-rank P95 guardrails (53 CPU/Gloo checks pass). On 8× Ascend 950DT DeepSeek-V4.1-Flash, switching a colocated worker from fixed `64 → 128` raised output throughput **569.6 → 661.7 tok/s** (check time `75.0 → 35.8 s`); in PD disaggregated serving (`663050a65`), `auto` trialed and retained `D128` over fixed `D64`, cutting check cost **28.15 → 13.09 ms/forward** and lifting median output throughput **+29.4%** (**217.65 → 281.66 tok/s**, P95 TTFT `2,743.76 → 1,648.05 ms`, P95 TPOT `32.12 → 31.56 ms`, P95 E2E `+4.9%`). [Design doc](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-dynamic-eplb-interval-tuning-design/)
 - **Async HCCL P2P migration · Open.** [#50784](https://github.com/sgl-project/sglang/pull/50784) stages one layer at a time over a dedicated HCCL P2P group while serving continues on the current layout, then installs weights and routing rows in place once all ranks finish. Includes Ascend 910C migration and correctness checks; in an EP16 fixed-layout test, the worst forward step dropped from **11.48 to 3.79 ms** while step P95 rose from **0.61 to 2.71 ms**.
-- **Dynamic rebalance interval · Open.** [#53290](https://github.com/sgl-project/sglang/pull/53290) recommends or auto-trials target-forward rebalance intervals from rolling routing counts (`recommend` / `auto`), accounting for check and migration cost. Colocated workers veto trials on prefill, decode, or mixed-batch P95 regressions; PD endpoints tune independently with role-specific defaults on supported Ascend 910C DeepSeek-V4-Flash configs. CPU and Gloo checks pass; end-to-end Ascend performance is still unmeasured.
 - **Per-batch replica selection (LPLB) · Draft.** [#50517](https://github.com/sgl-project/sglang/pull/50517) distributes tokens across existing expert replicas per batch while preserving logical top-k choices, refreshing preallocated solver buffers in place after EPLB updates for captured graphs. In an earlier matched long-decode P/D test, throughput fell **6.33%** and mean TPOT rose from **19.07 to 20.87 ms**.
 
 [Choosing prefill and decode sampling windows and update intervals](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-prefill-decode-parameter-design/)
@@ -91,20 +90,27 @@ All 3,072 paired generated texts match. For the separate comparison of old ND an
 
 <a id="deepseek-v41"></a>
 
-## DeepSeek-V4.1 on Ascend 950
+## DeepSeek-V4.1 on Ascend 950 & 910C
 
 ### Merged backend & CANNBot-DSL operators
 
 - **SGLang backend.** [#47660](https://github.com/sgl-project/sglang/pull/47660) adds low-ratio KV compression, two-level indexing, mixed-quantization sparse attention, graph replay, and DSpark on Ascend A5. I contributed the migrated operator API integration and metadata validation; related upstream alignment is tracked in [draft #49005](https://github.com/sgl-project/sglang/pull/49005).
 - **NPU CANNBot-DSL operators.** Worked with ClownBin on seven CANNBot-DSL compute and metadata APIs in [sgl-kernel-npu #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964) (dispatch contracts, PyTorch references/tests, and a K-tail storage fix). My merged [#1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) unified all seven public wrappers, registry keys, tests, and docs under explicit `_dsl` names.
 
-### Serving optimizations & capture fixes
+### Ascend 950 serving optimizations & capture fixes
 
 - **Remove `int64 LeftShift` in Engram E8M0 scale decoding · Open.** [#53702](https://github.com/sgl-project/sglang/pull/53702) replaces `(exps << 23)` with `exponent * (1 << 23)` (bitwise-exact across all 256 byte values), eliminating an `int64 LeftShift` kernel that accounted for a median **4.58 ms per target-verify replay** on 8× Ascend 950DT (isolated helper dropped **2.415 → 0.055 ms** at `(3,840, 24, 8)` and **58.716 → 0.059 ms** at `(25,728, 24, 8)`). Delivered the **+3.70%** 128K hot-cache throughput gain below. [Write-up](https://akiyangdev.github.io/llm-inference-notes/articles/performance/engram-e8m0-int64-leftshift-ascend-950/)
-- **Fuse the Engram gate on Ascend 950 · Open.** [#53837](https://github.com/sgl-project/sglang/pull/53837) reuses the Triton gate for contiguous BF16 activations (4 HC copies, hidden 4096/5120, ≥256 rows) with FP32 reductions and bitwise-exact image-token residual pass-through. On Ascend 950DT (two calls/graph), replay dropped **389.6 → 153.5 µs** at 320×5120 and **538.2 → 153.1 µs** at 480×5120 (10/10 pairs faster), cutting device tasks **66 → 2** (`383.4 → 103.0 µs`).
+- **Fuse the Engram gate on Ascend 950 · Open.** [#53837](https://github.com/sgl-project/sglang/pull/53837) reuses the Triton gate for contiguous BF16 activations (4 HC copies, hidden 4096/5120, ≥256 rows) with FP32 reductions and bitwise-exact image-token residual pass-through. On Ascend 950DT (two calls/graph), replay dropped **389.42 → 153.12 µs** at 320×5120 and **538.24 → 153.50 µs** at 480×5120 (10/10 pairs faster), cutting device tasks **66 → 2** (`383.4 → 103.0 µs`).
 - **Keep DSpark `wo_a` operands in BF16 on Ascend 950 · Open.** [#53836](https://github.com/sgl-project/sglang/pull/53836) replaces per-call FP32 casting in `DSparkAttention._project_wo_a` (avoiding a 128 MiB temporary weight cast for 8 groups × 1024 × 4096) with BF16 grouped transpose BMM. Single-NPU replay fell **1,023.0 → 159.4 µs** (~6.4×) at 320 rows × 8 groups (256 rows: **777.8 → 158.3 µs**); on an 8× A5 DeepSeek-V4.1-Flash C128 check (256/256 requests), output throughput rose **854.3 → 984.6 tok/s** and TPOT fell **27.40 → 24.23 ms** (AL `2.896 → 2.901`, strict draft acceptance `44.46% → 44.75%`).
 - **Avoid MegaMoE for incompatible DSpark draft expert geometry · Open.** [#53715](https://github.com/sgl-project/sglang/pull/53715) resolves draft phase modes before AscendOps dispatcher construction on Ascend 950 when draft expert count or top-k differs from the target (e.g., 128/top-3 vs. 384/top-6), falling back from `fused_op` to `alltoallv` (prefill) and MC2 `low_latency` (decode) to prevent `aclnnMegaMoe EZ0024`. Validated on 8× Ascend 950DT (`416399706cdc`): all 8 ranks captured both graphs and served **1,536/1,536** 128K requests at concurrency 256 (**13,258.43 tok/s** full-run, **14,263.63 tok/s** steady-state, mean TPOT 14.97 ms).
 - **Cut graph-replay length & metadata overhead · Open.** [#53709](https://github.com/sgl-project/sglang/pull/53709) skips blocking device-to-host `seq_lens_cpu_int` copies during mirrorless DSpark draft verify replays (**109.92 → 39.19 µs** at B=32, saving ~70 µs/call; 66/66 tests, 24/24 128K retrieval). [#53835](https://github.com/sgl-project/sglang/pull/53835) drops redundant `FloorDiv` + `Cast` for unused `seqused_cmp_kv` in Ascend 950 CANNBot-DSL compressed attention (**114 → 38** device tasks across 38 calls, `-86 µs/replay`, bitwise-exact BF16 across 24 eager/graph checks).
+
+### Ascend 910C (A3) verify & extend optimizations
+
+- **Restrict Engram INT8 verify lookups to owned hash columns · Open.** [#53963](https://github.com/sgl-project/sglang/pull/53963) gathers and dequantizes only the 1–3 hash columns intersecting each TP rank's local shard instead of all 24 columns while keeping the full-width BF16 collective input (13 CPU tests pass; current-commit A3 validation pending). On an earlier Ascend 910C prototype, synthetic graph replay fell **3.742 → 0.316 ms** at 2,240 rows (reading 2/24 columns) and 8-card W4A8 64K steady-state output throughput rose **11,797.31 → 12,489.28 tok/s (+5.87%)**.
+- **Opt-in paged candidate scoring (LI V2) for A3 verify & short extends · Draft.** [#53965](https://github.com/sgl-project/sglang/pull/53965) (fixed-shape graph verify) and [#53977](https://github.com/sgl-project/sglang/pull/53977) (eager short extends with score-based native fallback) share a candidate-page planner that packs causally visible 8-token blocks for LightningIndexer V2. CPU oracle, dispatch, and fallback coverage is complete; current-commit Ascend 910C parity and serving measurements are pending.
+
+[Ascend 910C hot-prefix tuning guide](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/)
 
 ### 128K hot-cache serving on eight Ascend A5 devices
 
@@ -127,7 +133,7 @@ On November 28, two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://
 ## Host-path performance, runtime & operator contributions
 
 - **Merged · A3 prefill/decode C4 state handoff.** [SGLang #47934](https://github.com/sgl-project/sglang/pull/47934) fixes C4 compressor state transfer across unequal prefill and decode ring sizes (8 vs. 16 rows) via row-sized registration and peer-local addressing.
-- **Open · Long-context RadixCache, API validation & detokenize hot path.** [#53862](https://github.com/sgl-project/sglang/pull/53862) compares zero-copy NumPy views in `RadixKey.match_at()` for windows ≥ 8,192 tokens (avoiding 1.875 MiB of copies on a 128K match), cutting 128K single-edge `match_prefix()` **258.68 → 158.10 µs (-38.9%)** and full match **176.20 → 78.58 µs** on AArch64. [#53718](https://github.com/sgl-project/sglang/pull/53718) cuts 128K `/generate` validation **18.608 → 3.516 ms** (~5.3×), and [#53757](https://github.com/sgl-project/sglang/pull/53757) cuts 128K `/detokenize` **24.54 → 17.40 ms**.
+- **Open · Long-context RadixCache, API validation & detokenize hot path.** [#53862](https://github.com/sgl-project/sglang/pull/53862) compares zero-copy NumPy views with single-pass `argmax()` in `RadixKey.match_at()` for windows ≥ 8,192 tokens (avoiding 1.875 MiB of copies on a 128K match), cutting AArch64 128K single-edge `match_prefix()` from **258.68 → 146.40 µs** and `match_at()` from **176.20 → 73.37 µs**. [#53718](https://github.com/sgl-project/sglang/pull/53718) cuts 128K `/generate` validation **18.608 → 3.516 ms** (~5.3×), and [#53757](https://github.com/sgl-project/sglang/pull/53757) cuts 128K `/detokenize` **24.54 → 17.40 ms**.
 - **Open · Prefix-only benchmark & warm-cache host memory reuse.** [#53726](https://github.com/sgl-project/sglang/pull/53726), [#53760](https://github.com/sgl-project/sglang/pull/53760), [#53761](https://github.com/sgl-project/sglang/pull/53761), and [#53762](https://github.com/sgl-project/sglang/pull/53762) eliminate redundant per-request token-ID and prompt-string copies across GSP, one-batch, and HiCache benchmarks—cutting 128 × 128K GSP reload private memory **648.44 → 5.11 MiB** (cache `61.9 MB → 490 KB`), one-batch 100% warmup lists **16.78 MB → 262 KB**, and HiCache 100% prefix lists **35.84 MB → 562 KB**.
 - **Open · MoE ACL Graph task elimination.** [#53815](https://github.com/sgl-project/sglang/pull/53815) defers building `-1`-masked TopK recorder copies until an active gatherer is selected, cutting 40-call TopK replay on Ascend 950DT from **674.15 → 448.43 µs** at 320 rows (**-225.84 µs**, device tasks **320 → 160**) and **757.60 → 528.25 µs** at 480 rows. [#53838](https://github.com/sgl-project/sglang/pull/53838) removes duplicate HashTopK padding masking without Waterfill (**516.8 → 471.8 µs** across 12 calls, dropping 3 tasks/call).
 - **Open · Deduplicate Ascend Triton allocator compilations.** [sgl-kernel-npu #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) keys `alloc_extend` on the number of 2,048-token loop blocks instead of raw batch bounds. Across 15 fixed-batch inputs on Ascend 910C, Triton cache entries dropped **13 → 3**, first compile + replay fell **37.54 → 7.37 s**, and ~2.13 s stream-wide compile stalls observed in EP16 replay disappeared.
@@ -137,7 +143,7 @@ On November 28, two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://
 
 | Area | Engineering change & measured impact | PR | Status |
 | --- | --- | --- | --- |
-| RadixCache lookup | Zero-copy NumPy view comparison in `RadixKey.match_at()` for windows ≥ 8K (AArch64 128K `match_prefix` `258.68 → 158.10 µs`, `-38.9%`; `match_at` `176.20 → 78.58 µs`) | [#53862](https://github.com/sgl-project/sglang/pull/53862) | Open |
+| RadixCache lookup | Zero-copy NumPy view + single-pass `argmax()` in `RadixKey.match_at()` for windows ≥ 8K (AArch64 128K `match_prefix` `258.68 → 146.40 µs`, `match_at` `176.20 → 73.37 µs`) | [#53862](https://github.com/sgl-project/sglang/pull/53862) | Open |
 | API contract decoder | Exact-`int` fast path for generated `TokenIds` / `Int64List` / `MatchedTokens` decoders (`18.608 → 3.516 ms` for 128K IDs on Linux aarch64) | [#53718](https://github.com/sgl-project/sglang/pull/53718) | Open |
 | Detokenize API | Reuse Pydantic-validated token IDs without extra scan/copy (`24.54 → 17.40 ms` for 1 × 128K; `22.80 → 16.49 ms` for 8 × 16K) | [#53757](https://github.com/sgl-project/sglang/pull/53757) | Open |
 | GSP token-ID dataset | Share group prefix token list when `question_len=0` (128 × 128K generate `138.21 → 10.75 MiB`, reload `648.44 → 5.11 MiB`, pickle `61.9 MB → 490 KB`) | [#53726](https://github.com/sgl-project/sglang/pull/53726) | Open |
@@ -148,31 +154,16 @@ On November 28, two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://
 </details>
 
 <details>
-<summary>🔀 PD disaggregation, gateway lifecycle & benchmark timing (4 Open PRs)</summary>
-
-| Area | Engineering change | PR | Status |
-| --- | --- | --- | --- |
-| PD state (NPU) | Preserve empty PD state components across PP stages | [#47937](https://github.com/sgl-project/sglang/pull/47937) | Open |
-| PD state (AMD) | Transfer unified C4 state by request-local rows | [#47938](https://github.com/sgl-project/sglang/pull/47938) | Open |
-| Gateway lifecycle | Cancel pending prefill on early decode failures | [#49792](https://github.com/sgl-project/sglang/pull/49792) | Open |
-| Benchmark timing | Record PD decode handoff time for non-streaming metrics | [#47772](https://github.com/sgl-project/sglang/pull/47772) | Open |
-
-</details>
-
-<details>
-<summary>📦 SGLang MoE, memory bounds, attention & quantization patches (17 PRs: 14 Open, 3 Draft)</summary>
+<summary>📦 SGLang MoE, PD/gateway, memory, attention & quantization patches (14 PRs: 13 Open, 1 Draft)</summary>
 
 | Area | Engineering change | PR | Status |
 | --- | --- | --- | --- |
 | MoE graph | Skip unused TopK recorder masks when recording is inactive (`674.15 → 448.43 µs`, `320 → 160` tasks) | [#53815](https://github.com/sgl-project/sglang/pull/53815) | Open |
 | MoE graph | Avoid masking HashTopK padding twice without Waterfill (`516.8 → 471.8 µs`, `-3` tasks/call) | [#53838](https://github.com/sgl-project/sglang/pull/53838) | Open |
-| Decode memory | Bound DeepSeek-V4 SWA storage by request slots | [#47740](https://github.com/sgl-project/sglang/pull/47740) | Draft |
+| Gateway lifecycle | Cancel pending prefill on early decode failures | [#49792](https://github.com/sgl-project/sglang/pull/49792) | Open |
+| Benchmark timing | Record PD decode handoff time for non-streaming metrics | [#47772](https://github.com/sgl-project/sglang/pull/47772) | Open |
 | Context memory | Bound DeepSeek-V4 RoPE tables by serving context | [#47721](https://github.com/sgl-project/sglang/pull/47721) | Draft |
-| Prefill memory | Bound DeepSeek-V4 prefill query intermediates | [#47720](https://github.com/sgl-project/sglang/pull/47720) | Draft |
 | Memory cleanup | Release temporary DeepSeek-V4 RoPE tables | [#47718](https://github.com/sgl-project/sglang/pull/47718) | Open |
-| Indexer memory | Avoid unused packed indexer cache allocation | [#47647](https://github.com/sgl-project/sglang/pull/47647) | Open |
-| Metadata reuse | Reuse verify sequence lengths in DeepSeek-V4 | [#47713](https://github.com/sgl-project/sglang/pull/47713) | Open |
-| Metadata reuse | Generate compression positions with stepped `arange` | [#47665](https://github.com/sgl-project/sglang/pull/47665) | Open |
 | Metadata reuse | Reuse CPU query lengths for prefill metadata | [#47663](https://github.com/sgl-project/sglang/pull/47663) | Open |
 | MLA / KV cache | Preserve NZ cache data during CPU retraction | [#47659](https://github.com/sgl-project/sglang/pull/47659) | Open |
 | Sparse KV | Preserve shared prefixes in physical host slots | [#47654](https://github.com/sgl-project/sglang/pull/47654) | Open |
@@ -185,7 +176,7 @@ On November 28, two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://
 </details>
 
 <details>
-<summary>⚙️ NPU operator precision, tiling & graph replay in sgl-kernel-npu (10 Open PRs)</summary>
+<summary>⚙️ NPU operator precision, tiling & graph replay in sgl-kernel-npu (9 Open PRs)</summary>
 
 | Area | Engineering change | PR | Status |
 | --- | --- | --- | --- |
@@ -193,7 +184,6 @@ On November 28, two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://
 | GDN layout | Normalize strided GDN gating inputs | [#932](https://github.com/sgl-project/sgl-kernel-npu/pull/932) | Open |
 | Sparse indexer | Exclude padded lanes from non-power-of-two decode TopK minimum | [#935](https://github.com/sgl-project/sgl-kernel-npu/pull/935) | Open |
 | Indexer cache | Include sparse attributes in the indexer tiling cache key | [#926](https://github.com/sgl-project/sgl-kernel-npu/pull/926) | Open |
-| RMSNorm | Include dtypes in legacy add RMSNorm cache key | [#936](https://github.com/sgl-project/sgl-kernel-npu/pull/936) | Open |
 | RMSNorm | Compute weightless RMSNorm in float32 | [#934](https://github.com/sgl-project/sgl-kernel-npu/pull/934) | Open |
 | Graph replay | Preserve matmul tiling configurations across graph replays | [#930](https://github.com/sgl-project/sgl-kernel-npu/pull/930) | Open |
 | KV cache | Handle cache-location windows larger than 16 tokens | [#925](https://github.com/sgl-project/sgl-kernel-npu/pull/925) | Open |

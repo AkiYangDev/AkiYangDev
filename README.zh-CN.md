@@ -17,9 +17,9 @@
 
 **DeepSeek 推理系统与 Ascend NPU 工程**
 
-`SGLang` `sgl-kernel-npu` `DeepSeek` `Ascend 910C` `Ascend 950` `CANNBot-DSL` `Triton`
+`SGLang` `Ascend/sglang` `sgl-kernel-npu` `DeepSeek` `Ascend 910C` `Ascend 950` `CANNBot-DSL` `Triton`
 
-我在 **Ascend 910C 和 Ascend 950** 上做 DeepSeek 推理，参与 SGLang 和 sgl-kernel-npu。工作覆盖完整服务链路：从 MoE 专家布局、权重迁移和 PD 状态交接，到 NPU 算子与 ACL Graph 优化、RadixCache/API/压测宿主瓶颈优化，以及端到端性能实测。
+我在 **Ascend 910C 和 Ascend 950** 上做 DeepSeek 推理，参与 SGLang、Ascend/sglang 和 sgl-kernel-npu。工作覆盖完整服务链路：从 MoE 专家布局、权重迁移和 PD 状态交接，到 NPU 算子与 ACL Graph 优化、RadixCache/API/压测宿主瓶颈优化，以及端到端性能实测。
 
 <a id="at-a-glance"></a>
 
@@ -28,7 +28,7 @@
 | 方向 | 关键上游 PR | 实测结果 / 覆盖范围 |
 | --- | --- | --- |
 | **Ascend 动态 EPLB** | 已合入 [#47574](https://github.com/sgl-project/sglang/pull/47574)、[#49701](https://github.com/sgl-project/sglang/pull/49701)、[#48751](https://github.com/sgl-project/sglang/pull/48751)\* · 待合入 [#53290](https://github.com/sgl-project/sglang/pull/53290)、[#50784](https://github.com/sgl-project/sglang/pull/50784) · 草稿 [#50517](https://github.com/sgl-project/sglang/pull/50517) | 910C W8A8 PD 输出吞吐 **+36.93%**（`2,648.89 → 3,627.05 tok/s`）；`#53290` `auto` D128 在 8 卡 A5 PD 中位吞吐 **+29.4%**（`217.65 → 281.66`）；异步 HCCL 最慢单步 `11.48 → 3.79 ms` |
-| **Ascend 950 与 910C 上的 DeepSeek-V4.1** | 已合入 [#47660](https://github.com/sgl-project/sglang/pull/47660)\*、[kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*、[kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) · 待合入 [#53702](https://github.com/sgl-project/sglang/pull/53702)、[#53837](https://github.com/sgl-project/sglang/pull/53837)、[#53836](https://github.com/sgl-project/sglang/pull/53836)、[#53835](https://github.com/sgl-project/sglang/pull/53835)、[#53709](https://github.com/sgl-project/sglang/pull/53709)、[#53715](https://github.com/sgl-project/sglang/pull/53715)、[#53963](https://github.com/sgl-project/sglang/pull/53963) · 草稿 [#53965](https://github.com/sgl-project/sglang/pull/53965)、[#53977](https://github.com/sgl-project/sglang/pull/53977) | 7 个 CANNBot-DSL 算子；8 卡 A5 128K **29,553.51 tok/s**（`#53702` 贡献 `+3.70%`）；Engram gate `389.4 → 153.1 µs`（`66 → 2` 任务）；DSpark `wo_a` `1,023 → 159 µs`；A3 Engram 按所属列查表（`#53963`） |
+| **Ascend 950 与 910C 上的 DeepSeek-V4.1** | 已合入 [#47660](https://github.com/sgl-project/sglang/pull/47660)\*、[kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*、[kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012)、[Ascend #1530](https://github.com/Ascend/sglang/pull/1530) · 待合入 [#53702](https://github.com/sgl-project/sglang/pull/53702)、[#53837](https://github.com/sgl-project/sglang/pull/53837)、[#53835](https://github.com/sgl-project/sglang/pull/53835)、[#53709](https://github.com/sgl-project/sglang/pull/53709)/[Ascend #1536](https://github.com/Ascend/sglang/pull/1536)、[#53715](https://github.com/sgl-project/sglang/pull/53715)/[Ascend #1535](https://github.com/Ascend/sglang/pull/1535)、[#53963](https://github.com/sgl-project/sglang/pull/53963)/[Ascend #1532](https://github.com/Ascend/sglang/pull/1532) · 草稿 [#53965](https://github.com/sgl-project/sglang/pull/53965)/[Ascend #1537](https://github.com/Ascend/sglang/pull/1537)、[#53977](https://github.com/sgl-project/sglang/pull/53977) | 7 个 CANNBot-DSL 算子；8 卡 A5 128K **29,553.51 tok/s**（`#53702` / `Ascend #1530` 贡献 `+3.70%`）；Engram gate `389.4 → 153.1 µs`（`66 → 2` 任务）；A3 分页 LI V2 verify 单卡稳态吞吐 **+25.25%**（TPOT `43.85 → 34.14 ms`，`Ascend #1537`） |
 | **RadixCache、API 与压测宿主路径** | 待合入 [#53862](https://github.com/sgl-project/sglang/pull/53862)、[#53718](https://github.com/sgl-project/sglang/pull/53718)、[#53757](https://github.com/sgl-project/sglang/pull/53757)、[#53726](https://github.com/sgl-project/sglang/pull/53726)、[#53760](https://github.com/sgl-project/sglang/pull/53760)、[#53761](https://github.com/sgl-project/sglang/pull/53761)、[#53762](https://github.com/sgl-project/sglang/pull/53762) | 128K RadixCache 查找 `258.7 → 146.4 µs`（`match_at` `176.2 → 73.4 µs`）；`/generate` 校验 `18.61 → 3.52 ms`（约 5.3×）；`/detokenize` `24.54 → 17.40 ms`；128K 纯前缀重载 `648.44 → 5.11 MiB` |
 | **PD 交接、MoE 图优化与 NPU 算子** | 已合入 [#47934](https://github.com/sgl-project/sglang/pull/47934) · 待合入 [#53815](https://github.com/sgl-project/sglang/pull/53815)、[#53838](https://github.com/sgl-project/sglang/pull/53838)、[kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) + 21 项 SGLang / 算子定向修复 | 修复 A3 异构环长 C4 交接；跳过无用 TopK recorder 掩码 `-226 µs`（`320 → 160` 任务）；HashTopK `-45 µs`；Triton 分配器缓存 `13 → 3`（`37.54 → 7.37 s`） |
 
@@ -41,7 +41,7 @@
 
 专家并行的 MoE 里，一个 rank 分到了太多 token，其他 rank 也可能跟着等。动态 EPLB 根据近期路由计数决定专家副本放在哪里，只有慢卡上省下的时间能覆盖布局规划、搬权重和切换路由表的成本时，这套机制才真正划算。
 
-**[EPLB 专题入口](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/)** · [GPU 与 NPU 实现对照](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [沿 PR 看迁移路径的演进](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/) · [动态重平衡间隔调优设计](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-dynamic-eplb-interval-tuning-design/) · [异步 EPLB 的前台等待分析](https://akiyangdev.github.io/llm-inference-notes/articles/performance/async-eplb-foreground-wait/)
+**[EPLB 专题入口（34 篇）](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/)** · [GPU 与 NPU 实现对照](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [沿 PR 看迁移路径的演进](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/) · [动态重平衡间隔调优设计](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-dynamic-eplb-interval-tuning-design/) · [异步 EPLB 的前台等待分析](https://akiyangdev.github.io/llm-inference-notes/articles/performance/async-eplb-foreground-wait/)
 
 ### 已合入 SGLang
 
@@ -92,29 +92,28 @@
 
 ## Ascend 950 与 910C 上的 DeepSeek-V4.1
 
-### 已合入的后端与 CANNBot-DSL 算子
+### 已合入的后端、CANNBot-DSL 算子与发行版优化
 
 - **SGLang 后端。** [#47660](https://github.com/sgl-project/sglang/pull/47660) 在 Ascend A5 上接入低压缩比 KV、两级索引、混合量化稀疏注意力、图回放和 DSpark。我参与了迁移后算子 API 的对接和 metadata 校验；相关上游对齐见[草稿 #49005](https://github.com/sgl-project/sglang/pull/49005)。
 - **NPU CANNBot-DSL 算子。** 与 ClownBin 在 [sgl-kernel-npu #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964) 合作接入七个 CANNBot-DSL 计算与 metadata API（覆盖分发契约、PyTorch 参考实现与测试及 K 尾块存储修正）。我发起并合入的 [#1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) 将七个公开 wrapper、registry、测试和文档统一为显式 `_dsl` 命名。
+- **消除 Engram E8M0 scale 解码中的 `int64 LeftShift` · 已合入 Ascend/sglang，上游待合入。** [Ascend/sglang #1530](https://github.com/Ascend/sglang/pull/1530)（已合入 `release/20261215`）与 [SGLang #53702](https://github.com/sgl-project/sglang/pull/53702)（待合入）将 `(exps << 23)` 改为 `exponent * (1 << 23)`（256 个字节取值逐比特一致），消除 8 卡 Ascend 950DT 上单次 target-verify 重放中位耗时 **4.58 ms** 的 `int64 LeftShift` 算子（单卡辅助函数在 `(3,840, 24, 8)` 上由 **2.415 降至 0.055 ms**，在 `(25,728, 24, 8)` 上由 **58.716 降至 0.059 ms**），直接带来下方 128K 热缓存 **+3.70%** 的全程吞吐提升。[分析实录](https://akiyangdev.github.io/llm-inference-notes/articles/performance/engram-e8m0-int64-leftshift-ascend-950/)
 
 ### Ascend 950 推理优化与图捕获修复
 
-- **消除 Engram E8M0 scale 解码中的 `int64 LeftShift` · 待合入。** [#53702](https://github.com/sgl-project/sglang/pull/53702) 将 `(exps << 23)` 改为 `exponent * (1 << 23)`（256 个字节取值逐比特一致），消除 8 卡 Ascend 950DT 上单次 target-verify 重放中位耗时 **4.58 ms** 的 `int64 LeftShift` 算子（单卡辅助函数在 `(3,840, 24, 8)` 上由 **2.415 降至 0.055 ms**，在 `(25,728, 24, 8)` 上由 **58.716 降至 0.059 ms**），直接带来下方 128K 热缓存 **+3.70%** 的全程吞吐提升。[分析实录](https://akiyangdev.github.io/llm-inference-notes/articles/performance/engram-e8m0-int64-leftshift-ascend-950/)
 - **在 Ascend 950 上融合 Engram gate · 待合入。** [#53837](https://github.com/sgl-project/sglang/pull/53837) 对连续 BF16 激活（4 份 HC、隐藏维 4096/5120、≥256 行）复用 Triton 融合 gate，保持 FP32 归约与图像 token 残差逐比特直通。单卡 Ascend 950DT（每图 2 次调用）在 320×5120 由 **389.42 降至 153.12 µs**，480×5120 由 **538.24 降至 153.50 µs**（10/10 组提速），单次重放设备任务数由 **66 降至 2**（总任务时长 `383.4 → 103.0 µs`）。
-- **DSpark `wo_a` 在 Ascend 950 保持 BF16 运算 · 待合入。** [#53836](https://github.com/sgl-project/sglang/pull/53836) 在 `DSparkAttention._project_wo_a` 用 BF16 分组转置 BMM 替代每次调用的 FP32 类型转换（8 组 × 1024 × 4096 省去 128 MiB 临时权重转换）。单卡 320 行 × 8 组由 **1,023.0 降至 159.4 µs**（约 6.4×，256 行 **777.8 → 158.3 µs**）；8 卡 A5 DeepSeek-V4.1-Flash C128 实测（256/256 请求）输出吞吐由 **854.3 升至 984.6 tok/s**，TPOT 由 **27.40 降至 24.23 ms**（AL `2.896 → 2.901`，严格 draft 接受率 `44.46% → 44.75%`）。
-- **DSpark draft 与 MegaMoE 专家维度不兼容时回退 MC2 · 待合入。** [#53715](https://github.com/sgl-project/sglang/pull/53715) 在 Ascend 950 构造 AscendOps dispatcher 前解析草稿阶段模式：当 draft 专家数或 top-k 与 target 不同（如 128/top-3 对 384/top-6）时，将 `fused_op` 回退到 `alltoallv`（prefill）与 MC2 `low_latency`（decode），避免图捕获触发 `aclnnMegaMoe EZ0024`。当前提交（`416399706cdc`）已在 8 卡 A5 跑通全部 8 rank 双图捕获，并发 256 完成 **1,536/1,536** 条 128K 请求（全程 **13,258.43 tok/s**，稳态 **14,263.63 tok/s**，平均 TPOT 14.97 ms）。
-- **削减图重放中的长度拷贝与冗余算子 · 待合入。** [#53709](https://github.com/sgl-project/sglang/pull/53709) 在 Ascend 950 无宿主镜像的 DSpark draft verify 重放中跳过阻塞式 `seq_lens_cpu_int` 拷贝（B=32 由 **109.92 降至 39.19 µs**，单次省约 70 µs；66/66 单测通过，24/24 128K 精确检索）。[#53835](https://github.com/sgl-project/sglang/pull/53835) 移除 Ascend 950 CANNBot-DSL 压缩注意力中未使用的 `seqused_cmp_kv` 除法与类型转换（38 次调用设备任务由 **114 降至 38**，单次重放省 `86 µs`，24 组 eager/图对照 BF16 逐比特一致）。
+- **DSpark draft 与 MegaMoE 专家维度不兼容时回退 MC2 · 待合入。** [#53715](https://github.com/sgl-project/sglang/pull/53715) 与 [Ascend/sglang #1535](https://github.com/Ascend/sglang/pull/1535) 在 Ascend 950 构造 AscendOps dispatcher 前解析草稿阶段模式：当 draft 专家数或 top-k 与 target 不同（如 128/top-3 对 384/top-6）时，将 `fused_op` 回退到 `alltoallv`（prefill）与 MC2 `low_latency`（decode），避免图捕获触发 `aclnnMegaMoe EZ0024`。当前提交（`416399706cdc`）已在 8 卡 A5 跑通全部 8 rank 双图捕获，并发 256 完成 **1,536/1,536** 条 128K 请求（全程 **13,258.43 tok/s**，稳态 **14,263.63 tok/s**，平均 TPOT 14.97 ms）。
+- **削减图重放中的长度拷贝与冗余算子 · 待合入。** [#53709](https://github.com/sgl-project/sglang/pull/53709) 与 [Ascend/sglang #1536](https://github.com/Ascend/sglang/pull/1536) 在 Ascend 950 无宿主镜像的 DSpark draft verify 重放中跳过阻塞式 `seq_lens_cpu_int` 拷贝（B=32 由 **109.92 降至 39.19 µs**，单次省约 70 µs；66/66 单测通过，24/24 128K 精确检索）。[#53835](https://github.com/sgl-project/sglang/pull/53835) 移除 Ascend 950 CANNBot-DSL 压缩注意力中未使用的 `seqused_cmp_kv` 除法与类型转换（38 次调用设备任务由 **114 降至 38**，单次重放省 `86 µs`，24 组 eager/图对照 BF16 逐比特一致）。
 
 ### Ascend 910C（A3）验证与短扩展优化
 
-- **Engram INT8 verify 仅查询本卡所属哈希列 · 待合入。** [#53963](https://github.com/sgl-project/sglang/pull/53963) 仅对与本地 TP 分片相交的 1–3 个哈希列做查表与反量化，不再拉取全部 24 列，同时保持集合通信所需的完整 BF16 宽度（13 项 CPU 校验通过，当前提交的 A3 实机复测待补）。早期 Ascend 910C 原型中，2,240 行合成图重放由 **3.742 降至 0.316 ms**（读 2/24 列），8 卡 W4A8 64K 稳态输出吞吐由 **11,797.31 升至 12,489.28 tok/s（+5.87%）**。
-- **A3 verify 与短 extend 的可选分页候选打分（LI V2）· 草稿。** [#53965](https://github.com/sgl-project/sglang/pull/53965)（定长图 verify）与 [#53977](https://github.com/sgl-project/sglang/pull/53977)（带分数回退的 eager 短 extend）共享候选分页规划器，将因果可见的 8-token 块打包送入 LightningIndexer V2。已完成 CPU 正确性、分发与回退测试，当前提交的 Ascend 910C 对齐与实测待补。
+- **Engram INT8 哈希查表仅限本卡所属列 · 待合入。** [#53963](https://github.com/sgl-project/sglang/pull/53963) 及泛化回移版 [Ascend/sglang #1532](https://github.com/Ascend/sglang/pull/1532) 仅对与本地 TP 分片相交的哈希列（如 24 列中的 1–3 列）做查表与反量化，同时保持集合通信所需的完整 BF16 宽度（`#1532` 覆盖 TP2/4/8/16、DP、CP 与 ReduceScatter，通过 360 项逐比特校验；当前提交的实机复测待补）。早期 Ascend 910C 原型中，2,240 行合成图重放由 **3.742 降至 0.316 ms**，8 卡 W4A8 64K 单卡稳态输出吞吐由 **1,474.66 升至 1,561.16 tok/s（+5.87%）**（稳态 TPOT `22.144 → 20.872 ms`）。
+- **A3 verify 与短 extend 的可选分页候选重打分（LI V2）· 草稿。** [#53965](https://github.com/sgl-project/sglang/pull/53965)、[Ascend/sglang #1537](https://github.com/Ascend/sglang/pull/1537)（定长图 target verify）与 [#53977](https://github.com/sgl-project/sglang/pull/53977)（带分数回退的 eager 短 extend）将因果可见的 8-token 候选块打包送入 LightningIndexer V2。在 8 卡 Ascend 910C W4A8 64K/1K 热缓存（`1fc4f5ac4959`）上，`#1537` 将**单卡稳态输出吞吐提升 +25.25%**、稳态平均 TPOT 由 **43.85 降至 34.14 ms**（早期图微基准：10×6 `10.437 → 1.120 ms`，20×10 `26.048 → 2.644 ms`）。因截断处同分次序与贪心输出差异仍在评估，暂保留开关与草稿状态。
 
 [Ascend 910C 热前缀调优指南](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/)
 
 ### 八张 Ascend A5 卡的 128K 热缓存实测
 
-11 月 28 日，合入 [#53702](https://github.com/sgl-project/sglang/pull/53702) 后在同一负载下复测两轮 DeepSeek-V4.1-Flash，**合并全程输出吞吐达到 29,553.51 tok/s**，较前一版 28,500.16 tok/s 提高 **3.70%**。每轮 6,144 条请求、并发 768（输入 131,072、输出 1,024 token、设备前缀命中 99.90%），12,288 条请求全部成功，平均 **TTFT 3.42 s**、**TPOT 21.50 ms/token**（原 22.53 ms）、**E2E 25.42 s**（原 26.48 s）。
+11 月 28 日，合入 [#53702](https://github.com/sgl-project/sglang/pull/53702) / [Ascend #1530](https://github.com/Ascend/sglang/pull/1530) 后在同一负载下复测两轮 DeepSeek-V4.1-Flash，**合并全程输出吞吐达到 29,553.51 tok/s**，较前一版 28,500.16 tok/s 提高 **3.70%**。每轮 6,144 条请求、并发 768（输入 131,072、输出 1,024 token、设备前缀命中 99.90%），12,288 条请求全部成功，平均 **TTFT 3.42 s**、**TPOT 21.50 ms/token**（原 22.53 ms）、**E2E 25.42 s**（原 26.48 s）。
 
 **[128K 启动配置指南](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-launch-config/)** · [128K 解码调优实录（截至 28,500.16 tok/s）](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/) · [Engram E8M0 `int64 LeftShift` 分析](https://akiyangdev.github.io/llm-inference-notes/articles/performance/engram-e8m0-int64-leftshift-ascend-950/)
 
@@ -197,6 +196,6 @@
 ## 项目与技术笔记
 
 - **mini-DeepInfer** — 围绕 DeepInfer 执行设计的 14 课可运行教学推理引擎，覆盖调度、连续批处理、分块 prefill、KV 槽位回收和投机解码，支持 CPU 逐轮演示及 Ascend 910C 上的 Qwen3.5（0.8B draft / 2B target）实机生成。[项目仓库](https://github.com/AkiYangDev/mini-deepinfer)
-- **LLM Inference Notes** — 我的中文技术博客与工程文档库，覆盖 SGLang 源码、Ascend 部署、EPLB、投机解码与性能诊断，附源码定位和可运行实验。[技术博客](https://akiyangdev.github.io/llm-inference-notes/)
+- **LLM Inference Notes** — 我的中文技术博客与工程文档库（**124 篇文章**、**9 个可运行实验**），覆盖 GPU/NPU 架构、集合通信、算子融合、SGLang 源码、34 篇 EPLB 专题、投机解码与性能诊断。[技术博客](https://akiyangdev.github.io/llm-inference-notes/) · [四阶段阅读地图](https://akiyangdev.github.io/llm-inference-notes/series/)
 
 <p align="center"><b>欢迎来聊推理、算子，或者一个能复现的 bug 🐋</b></p>

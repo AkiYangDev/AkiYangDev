@@ -1,13 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="244" viewBox="0 0 1080 244" role="img" aria-labelledby="title desc">
-<title id="title">Physical expert storage migration</title>
-<desc id="desc">NZ and packed weights are exposed as writable expert-byte rows to the existing migration updater. Physical padding travels with each expert, with TP communication and scratch buffers. Model allocation addresses are preserved for graph replay.</desc>
-<style>text{font-family:'Segoe UI','Microsoft YaHei',sans-serif}.bg{fill:#f0f7ff}.box{fill:#fff;stroke:#b8d1ec;stroke-width:1.5}.ink{fill:#203653}.muted{fill:#476181}.line{stroke:#6c97c6;stroke-width:2;fill:none}.cell{fill:#6f9cda}.pad{fill:#c9dbf1}.accent{fill:#2b6c63}@media(prefers-color-scheme:dark){.bg{fill:#16263e}.box{fill:#1c324c;stroke:#466787}.ink{fill:#e4efff}.muted{fill:#b0c7e3}.line{stroke:#81a9d7}.cell{fill:#7faaf0}.pad{fill:#405e82}.accent{fill:#a1d7c9}}</style>
-<rect class="bg" x="0" y="0" width="1080" height="244" rx="22"/>
-<text x="30" y="36" font-size="19" class="muted">Expert weights move. Graph-referenced allocations stay.</text>
-<g><rect class="box" x="28" y="60" width="294" height="120" rx="12"/><rect class="cell" x="47" y="80" width="30" height="18" rx="3"/><rect class="cell" x="81" y="80" width="30" height="18" rx="3"/><rect class="pad" x="115" y="80" width="12" height="18" rx="2"/><text class="ink" x="47" y="129" font-size="23" font-weight="650">NZ / packed storage</text><text class="muted" x="47" y="157" font-size="17">Complete expert blocks + padding</text></g>
-<g class="line"><path d="M333 121H380"/><path d="M371 114l9 7-9 7"/></g>
-<g><rect class="box" x="392" y="60" width="294" height="120" rx="12"/><g class="cell"><rect x="411" y="80" width="27" height="18" rx="3"/><rect x="442" y="80" width="27" height="18" rx="3"/><rect x="473" y="80" width="27" height="18" rx="3"/></g><text class="ink" x="411" y="129" font-size="23" font-weight="650">Writable byte views</text><text class="muted" x="411" y="157" font-size="17">Same backing allocation</text></g>
-<g class="line"><path d="M697 121H744"/><path d="M735 114l9 7-9 7"/></g>
-<g><rect class="box" x="756" y="60" width="294" height="120" rx="12"/><text class="accent" x="775" y="97" font-size="18" font-weight="650">TP / HCCL + scratch</text><text class="ink" x="775" y="129" font-size="23" font-weight="650">Migration updater</text><text class="muted" x="775" y="157" font-size="17">Existing expert transfer algorithm</text></g>
-<text class="muted" x="30" y="216" font-size="18">Original dtype, shape, strides and storage format stay intact.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="246" viewBox="0 0 1040 246" role="img" aria-labelledby="eplb-title">
+  <title id="eplb-title">Physical expert storage migration</title>
+  <rect x="0.5" y="0.5" width="1039" height="245" rx="18" fill="#f6f9fe" stroke="#d4e2f4" stroke-width="1"/>
+  <text x="28" y="36" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="600" fill="#4b6282">Expert weights migrate in place — ACL Graph-referenced allocations stay fixed.</text>
+
+  <g transform="translate(28,56)">
+    <rect x="0" y="0" width="296" height="132" rx="12" fill="#ffffff" stroke="#c9dbf0" stroke-width="1.2"/>
+    <rect x="18" y="18" width="28" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="50" y="18" width="28" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="82" y="18" width="14" height="16" rx="3" fill="#c6daf4"/>
+    <text x="108" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="600" fill="#4b6282">Source layout</text>
+    <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">NZ / packed storage</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">Complete expert blocks + padding</text>
+  </g>
+
+  <g fill="none" stroke="#4f81c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M334 122 H360"/>
+    <path d="M353 116 L361 122 L353 128"/>
+  </g>
+
+  <g transform="translate(372,56)">
+    <rect x="0" y="0" width="296" height="132" rx="12" fill="#ffffff" stroke="#c9dbf0" stroke-width="1.2"/>
+    <rect x="18" y="18" width="24" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="46" y="18" width="24" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="74" y="18" width="24" height="16" rx="3" fill="#3b7ad9"/>
+    <text x="110" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="600" fill="#1d5bbf">Zero reallocation</text>
+    <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">Writable byte views</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">Same backing device allocation</text>
+  </g>
+
+  <g fill="none" stroke="#4f81c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M678 122 H704"/>
+    <path d="M697 116 L705 122 L697 128"/>
+  </g>
+
+  <g transform="translate(716,56)">
+    <rect x="0" y="0" width="296" height="132" rx="12" fill="#ffffff" stroke="#c9dbf0" stroke-width="1.2"/>
+    <rect x="18" y="17" width="10" height="18" rx="3" fill="#0f766e"/>
+    <text x="36" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="700" fill="#0f766e">TP / HCCL + scratch</text>
+    <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">Migration updater</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">Existing expert transfer path</text>
+  </g>
+
+  <text x="28" y="220" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="450" fill="#4b6282">Original dtype, shape, strides, and FRACTAL_NZ / FP4 format 50 layout stay intact.</text>
 </svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="246" viewBox="0 0 1040 246" role="img" aria-labelledby="eplb-title">
+  <title id="eplb-title">专家物理存储原位迁移</title>
+  <rect x="0.5" y="0.5" width="1039" height="245" rx="18" fill="#f6f9fe" stroke="#d4e2f4" stroke-width="1"/>
+  <text x="28" y="36" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="600" fill="#4b6282">专家权重原位迁移 — ACL Graph 引用的设备内存地址全程保持不变。</text>
+
+  <g transform="translate(28,56)">
+    <rect x="0" y="0" width="296" height="132" rx="12" fill="#ffffff" stroke="#c9dbf0" stroke-width="1.2"/>
+    <rect x="18" y="18" width="28" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="50" y="18" width="28" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="82" y="18" width="14" height="16" rx="3" fill="#c6daf4"/>
+    <text x="108" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="600" fill="#4b6282">源存储布局</text>
+    <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">NZ / 紧致物理存储</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">完整专家物理块 + 对齐 padding</text>
+  </g>
+
+  <g fill="none" stroke="#4f81c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M334 122 H360"/>
+    <path d="M353 116 L361 122 L353 128"/>
+  </g>
+
+  <g transform="translate(372,56)">
+    <rect x="0" y="0" width="296" height="132" rx="12" fill="#ffffff" stroke="#c9dbf0" stroke-width="1.2"/>
+    <rect x="18" y="18" width="24" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="46" y="18" width="24" height="16" rx="3" fill="#3b7ad9"/>
+    <rect x="74" y="18" width="24" height="16" rx="3" fill="#3b7ad9"/>
+    <text x="110" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="600" fill="#1d5bbf">地址零重分配</text>
+    <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">可写字节视图</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">复用原底层设备分配地址</text>
+  </g>
+
+  <g fill="none" stroke="#4f81c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M678 122 H704"/>
+    <path d="M697 116 L705 122 L697 128"/>
+  </g>
+
+  <g transform="translate(716,56)">
+    <rect x="0" y="0" width="296" height="132" rx="12" fill="#ffffff" stroke="#c9dbf0" stroke-width="1.2"/>
+    <rect x="18" y="17" width="10" height="18" rx="3" fill="#0f766e"/>
+    <text x="36" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="700" fill="#0f766e">TP / HCCL + 暂存区</text>
+    <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">权重迁移更新器</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">复用现有跨卡权重迁移算法</text>
+  </g>
+
+  <text x="28" y="220" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="450" fill="#4b6282">原始 dtype、shape、strides 及 FRACTAL_NZ / FP4 format 50 布局保持完整。</text>
+</svg>

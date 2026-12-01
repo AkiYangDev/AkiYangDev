@@ -122,14 +122,14 @@ All 3,072 paired generated texts match. For the separate comparison of old ND an
 
 ### Upstream EPLB contributions
 
-| Workstream | Mechanism &amp; measured impact | PR | Status |
-| --- | --- | --- | --- |
-| **Initial Ascend dynamic EPLB** | First NPU support with valid sender routing statistics and address-preserving weight updates | [#47574](https://github.com/sgl-project/sglang/pull/47574) | Merged |
-| **Isolate draft from target stats** | Reported rolling-window contamination in [#48603](https://github.com/sgl-project/sglang/issues/48603) &amp; initial fix [#47922](https://github.com/sgl-project/sglang/pull/47922) (closed); core fix merged in ch-wan's PR | [#48751](https://github.com/sgl-project/sglang/pull/48751)\* | Merged |
-| **In-place physical storage migration** | Moves complete physical blocks via writable byte views; preserves FRACTAL_NZ padding, graph allocations, TP/HCCL reuse, draft isolation, and 950PR FP4 NZ format 50 | [#49701](https://github.com/sgl-project/sglang/pull/49701) | Merged |
-| **Dynamic interval controller** | `recommend` / `auto` policies over rolling windows with cost &amp; P95 guardrails; 8× A5 PD `auto` D128 lifts median throughput **+29.4%** (`217.65 → 281.66 tok/s`, check `28.15 → 13.09 ms`) | [#53290](https://github.com/sgl-project/sglang/pull/53290) | Open |
-| **Async HCCL P2P migration** | Stages layers asynchronously over a dedicated P2P group while serving continues; EP16 worst step `11.48 → 3.79 ms` (step P95 `0.61 → 2.71 ms`) | [#50784](https://github.com/sgl-project/sglang/pull/50784) | Open |
-| **Per-batch replica selection (LPLB)** | Balances tokens across existing replicas per batch with in-place solver buffer refresh for captured graphs; earlier matched long-decode P/D test showed `-6.33%` throughput | [#50517](https://github.com/sgl-project/sglang/pull/50517) | Draft |
+| Workstream | Mechanism &amp; measured impact | PR &amp; status |
+| --- | --- | --- |
+| **Initial Ascend dynamic EPLB** | First NPU support with valid sender routing statistics and address-preserving weight updates | [#47574](https://github.com/sgl-project/sglang/pull/47574)<br><sub>Merged</sub> |
+| **Isolate draft from target stats** | Reported rolling-window contamination in [#48603](https://github.com/sgl-project/sglang/issues/48603) &amp; initial fix [#47922](https://github.com/sgl-project/sglang/pull/47922) (closed); core fix merged in ch-wan's PR | [#48751](https://github.com/sgl-project/sglang/pull/48751)\*<br><sub>Merged</sub> |
+| **In-place physical storage migration** | Moves complete physical blocks via writable byte views; preserves FRACTAL_NZ padding, graph allocations, TP/HCCL reuse, draft isolation, and 950PR FP4 NZ format 50 | [#49701](https://github.com/sgl-project/sglang/pull/49701)<br><sub>Merged</sub> |
+| **Dynamic interval controller** | `recommend` / `auto` policies over rolling windows with cost &amp; P95 guardrails; 8× A5 PD `auto` D128 lifts median throughput **+29.4%** (`217.65 → 281.66 tok/s`, check `28.15 → 13.09 ms`) | [#53290](https://github.com/sgl-project/sglang/pull/53290)<br><sub>Open</sub> |
+| **Async HCCL P2P migration** | Stages layers asynchronously over a dedicated P2P group while serving continues; EP16 worst step `11.48 → 3.79 ms` (step P95 `0.61 → 2.71 ms`) | [#50784](https://github.com/sgl-project/sglang/pull/50784)<br><sub>Open</sub> |
+| **Per-batch replica selection (LPLB)** | Balances tokens across existing replicas per batch with in-place solver buffer refresh for captured graphs; earlier matched long-decode P/D test showed `-6.33%` throughput | [#50517](https://github.com/sgl-project/sglang/pull/50517)<br><sub>Draft</sub> |
 
 <details>
 <summary>Additional benchmark details for #53290, #50784, and #50517</summary>
@@ -168,22 +168,22 @@ Two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://github.com/sgl-p
 
 ### Ascend 950 (A5) — backend, CANNBot-DSL & serving optimizations
 
-| Area | Engineering change &amp; measured impact | PR | Status |
-| --- | --- | --- | --- |
-| **SGLang A5 backend** | Low-ratio KV compression, two-level indexing, mixed-quant sparse attention, graph replay &amp; DSpark; contributed operator API integration &amp; metadata validation (upstream alignment in [draft #49005](https://github.com/sgl-project/sglang/pull/49005)) | [#47660](https://github.com/sgl-project/sglang/pull/47660)\* | Merged |
-| **CANNBot-DSL operators** | 7 compute &amp; metadata APIs with ClownBin (dispatch contracts, PyTorch refs/tests, K-tail fix) in [kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*; unified all 7 public wrappers, registry keys, tests &amp; docs under `_dsl` | [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012) | Merged |
-| **Engram E8M0 scale decode** | Replaces `(exps << 23)` with bitwise-exact `exponent * (1 << 23)`, cutting median **4.58 ms/verify** on 8× 950DT (helper `2.415 → 0.055 ms` at `3,840×24×8`, `58.716 → 0.059 ms` at `25,728×24×8`); drove **+3.70%** 128K gain | [Ascend #1530](https://github.com/Ascend/sglang/pull/1530) / [#53702](https://github.com/sgl-project/sglang/pull/53702) | Merged / Open |
-| **Engram Triton gate fusion** | Reuses Triton gate for contiguous BF16 (4 HC, hidden 4096/5120, ≥256 rows); 950DT replay `389.42 → 153.12 µs` (320×5120), `538.24 → 153.50 µs` (480×5120), device tasks **66 → 2** | [#53837](https://github.com/sgl-project/sglang/pull/53837) | Open |
-| **DSpark MegaMoE fallback** | Falls back from `fused_op` to `alltoallv` / MC2 `low_latency` when draft expert geometry differs (avoiding `aclnnMegaMoe EZ0024`); 8× A5 `416399706cdc` served **1,536/1,536** 128K reqs (**14,263.63 tok/s** steady, TPOT 14.97 ms) | [#53715](https://github.com/sgl-project/sglang/pull/53715) / [Ascend #1535](https://github.com/Ascend/sglang/pull/1535) | Open |
-| **Draft verify CPU copy skip** | Skips blocking D2H `seq_lens_cpu_int` copies during mirrorless DSpark verify replays (`109.92 → 39.19 µs` at B=32, ~70 µs saved/call; 66/66 tests, 24/24 128K retrieval) | [#53709](https://github.com/sgl-project/sglang/pull/53709) / [Ascend #1536](https://github.com/Ascend/sglang/pull/1536) | Open |
-| **Unused `seqused_cmp_kv` trim** | Drops redundant `FloorDiv` + `Cast` in 950 CANNBot-DSL compressed attention (**114 → 38** device tasks across 38 calls, `-86 µs/replay`, bitwise-exact BF16 across 24 checks) | [#53835](https://github.com/sgl-project/sglang/pull/53835) | Open |
+| Area | Engineering change &amp; measured impact | PR &amp; status |
+| --- | --- | --- |
+| **SGLang A5 backend** | Low-ratio KV compression, two-level indexing, mixed-quant sparse attention, graph replay &amp; DSpark; contributed operator API integration &amp; metadata validation (upstream alignment in [draft #49005](https://github.com/sgl-project/sglang/pull/49005)) | [#47660](https://github.com/sgl-project/sglang/pull/47660)\*<br><sub>Merged</sub> |
+| **CANNBot-DSL operators** | 7 compute &amp; metadata APIs with ClownBin (dispatch contracts, PyTorch refs/tests, K-tail fix) in [kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*; unified all 7 public wrappers, registry keys, tests &amp; docs under `_dsl` | [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012)<br><sub>Merged</sub> |
+| **Engram E8M0 scale decode** | Replaces `(exps << 23)` with bitwise-exact `exponent * (1 << 23)`, cutting median **4.58 ms/verify** on 8× 950DT (helper `2.415 → 0.055 ms` at `3,840×24×8`, `58.716 → 0.059 ms` at `25,728×24×8`); drove **+3.70%** 128K gain | [Ascend #1530](https://github.com/Ascend/sglang/pull/1530) <sub>Merged</sub><br>[#53702](https://github.com/sgl-project/sglang/pull/53702) <sub>Open</sub> |
+| **Engram Triton gate fusion** | Reuses Triton gate for contiguous BF16 (4 HC, hidden 4096/5120, ≥256 rows); 950DT replay `389.42 → 153.12 µs` (320×5120), `538.24 → 153.50 µs` (480×5120), device tasks **66 → 2** | [#53837](https://github.com/sgl-project/sglang/pull/53837)<br><sub>Open</sub> |
+| **DSpark MegaMoE fallback** | Falls back from `fused_op` to `alltoallv` / MC2 `low_latency` when draft expert geometry differs (avoiding `aclnnMegaMoe EZ0024`); 8× A5 `416399706cdc` served **1,536/1,536** 128K reqs (**14,263.63 tok/s** steady, TPOT 14.97 ms) | [#53715](https://github.com/sgl-project/sglang/pull/53715)<br>[Ascend #1535](https://github.com/Ascend/sglang/pull/1535)<br><sub>Open</sub> |
+| **Draft verify CPU copy skip** | Skips blocking D2H `seq_lens_cpu_int` copies during mirrorless DSpark verify replays (`109.92 → 39.19 µs` at B=32, ~70 µs saved/call; 66/66 tests, 24/24 128K retrieval) | [#53709](https://github.com/sgl-project/sglang/pull/53709)<br>[Ascend #1536](https://github.com/Ascend/sglang/pull/1536)<br><sub>Open</sub> |
+| **Unused `seqused_cmp_kv` trim** | Drops redundant `FloorDiv` + `Cast` in 950 CANNBot-DSL compressed attention (**114 → 38** device tasks across 38 calls, `-86 µs/replay`, bitwise-exact BF16 across 24 checks) | [#53835](https://github.com/sgl-project/sglang/pull/53835)<br><sub>Open</sub> |
 
 ### Ascend 910C (A3) — Engram lookup & paged verify optimizations
 
-| Area | Engineering change &amp; measured impact | PR | Status |
-| --- | --- | --- | --- |
-| **Owned-column Engram lookup** | Gathers/dequantizes only hash columns intersecting each TP shard (1–3 of 24 cols); `#1532` generalizes TP2/4/8/16, DP, CP &amp; ReduceScatter (360 bitwise checks; current-commit device re-test pending). Earlier 910C prototype: `3.742 → 0.316 ms` at 2,240 rows, 8-card W4A8 64K **+5.87%** (`1,474.66 → 1,561.16 tok/s/card`, TPOT `22.144 → 20.872 ms`) | [#53963](https://github.com/sgl-project/sglang/pull/53963) / [Ascend #1532](https://github.com/Ascend/sglang/pull/1532) | Open |
-| **Opt-in paged LI V2 rescoring** | Packs causally visible 8-token candidate blocks into pages for LightningIndexer V2 (`#53965` / `Ascend #1537` fixed-shape verify; `#53977` eager short extends). On 8× 910C W4A8 64K/1K (`1fc4f5ac4959`), `#1537` lifted steady tok/s/card **+25.25%** and cut TPOT **43.85 → 34.14 ms** (kept opt-in &amp; Draft while tie-cutoff variance is evaluated) | [#53965](https://github.com/sgl-project/sglang/pull/53965) / [Ascend #1537](https://github.com/Ascend/sglang/pull/1537) / [#53977](https://github.com/sgl-project/sglang/pull/53977) | Draft |
+| Area | Engineering change &amp; measured impact | PR &amp; status |
+| --- | --- | --- |
+| **Owned-column Engram lookup** | Gathers/dequantizes only hash columns intersecting each TP shard (1–3 of 24 cols); `#1532` generalizes TP2/4/8/16, DP, CP &amp; ReduceScatter (360 bitwise checks; current-commit device re-test pending). Earlier 910C prototype: `3.742 → 0.316 ms` at 2,240 rows, 8-card W4A8 64K **+5.87%** (`1,474.66 → 1,561.16 tok/s/card`, TPOT `22.144 → 20.872 ms`) | [#53963](https://github.com/sgl-project/sglang/pull/53963)<br>[Ascend #1532](https://github.com/Ascend/sglang/pull/1532)<br><sub>Open</sub> |
+| **Opt-in paged LI V2 rescoring** | Packs causally visible 8-token candidate blocks into pages for LightningIndexer V2 (`#53965` / `Ascend #1537` fixed-shape verify; `#53977` eager short extends). On 8× 910C W4A8 64K/1K (`1fc4f5ac4959`), `#1537` lifted steady tok/s/card **+25.25%** and cut TPOT **43.85 → 34.14 ms** (kept opt-in &amp; Draft while tie-cutoff variance is evaluated) | [#53965](https://github.com/sgl-project/sglang/pull/53965)<br>[Ascend #1537](https://github.com/Ascend/sglang/pull/1537)<br>[#53977](https://github.com/sgl-project/sglang/pull/53977)<br><sub>Draft</sub> |
 
 <sub>**Reading:** <a href="https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-launch-config/">128K launch configuration guide</a> · <a href="https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/">128K decode tuning (to 28,500.16 tok/s)</a> · <a href="https://akiyangdev.github.io/llm-inference-notes/articles/performance/engram-e8m0-int64-leftshift-ascend-950/">Engram E8M0 int64 LeftShift analysis</a> · <a href="https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/">Ascend 910C hot-prefix tuning guide</a></sub>
 
@@ -192,65 +192,65 @@ Two follow-up runs of DeepSeek-V4.1-Flash with [#53702](https://github.com/sgl-p
 
 ## Host-path performance, runtime & operators
 
-| Area | Engineering change &amp; measured impact | PR | Status |
-| --- | --- | --- | --- |
-| **A3 PD C4 state handoff** | Fixes C4 compressor transfer across unequal prefill/decode ring sizes (`8 vs. 16` rows) via row-sized registration &amp; peer-local addressing | [#47934](https://github.com/sgl-project/sglang/pull/47934) | Merged |
-| **128K RadixCache &amp; API hot path** | Zero-copy NumPy `argmax()` cuts 128K `match_prefix()` `258.68 → 146.40 µs` (`match_at` `176.20 → 73.37 µs`); `/generate` validation `18.608 → 3.516 ms` (~5.3×); `/detokenize` `24.54 → 17.40 ms` | [#53862](https://github.com/sgl-project/sglang/pull/53862), [#53718](https://github.com/sgl-project/sglang/pull/53718), [#53757](https://github.com/sgl-project/sglang/pull/53757) | Open |
-| **Prefix-only benchmark reuse** | Eliminates per-request token-ID &amp; prompt copies across GSP, one-batch &amp; HiCache; 128 × 128K GSP reload private memory **648.44 → 5.11 MiB** (`61.9 MB → 490 KB` cache) | [#53726](https://github.com/sgl-project/sglang/pull/53726), [#53760](https://github.com/sgl-project/sglang/pull/53760), [#53761](https://github.com/sgl-project/sglang/pull/53761), [#53762](https://github.com/sgl-project/sglang/pull/53762) | Open |
-| **MoE ACL Graph task elimination** | Defers `-1` TopK recorder masks when inactive (`674.15 → 448.43 µs` at 320 rows, **320 → 160** tasks; `757.60 → 528.25 µs` at 480 rows); removes duplicate HashTopK padding masks (`516.8 → 471.8 µs`) | [#53815](https://github.com/sgl-project/sglang/pull/53815), [#53838](https://github.com/sgl-project/sglang/pull/53838) | Open |
-| **Triton allocator cache dedup** | Keys `alloc_extend` on 2,048-token loop block count; across 15 fixed batches on 910C, Triton cache entries **13 → 3**, cold compile + replay **37.54 → 7.37 s** (removes ~2.13 s EP16 stalls) | [kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077) | Open |
+| Area | Engineering change &amp; measured impact | PR &amp; status |
+| --- | --- | --- |
+| **A3 PD C4 state handoff** | Fixes C4 compressor transfer across unequal prefill/decode ring sizes (`8 vs. 16` rows) via row-sized registration &amp; peer-local addressing | [#47934](https://github.com/sgl-project/sglang/pull/47934)<br><sub>Merged</sub> |
+| **128K RadixCache &amp; API hot path** | Zero-copy NumPy `argmax()` cuts 128K `match_prefix()` `258.68 → 146.40 µs` (`match_at` `176.20 → 73.37 µs`); `/generate` validation `18.608 → 3.516 ms` (~5.3×); `/detokenize` `24.54 → 17.40 ms` | [#53862](https://github.com/sgl-project/sglang/pull/53862), [#53718](https://github.com/sgl-project/sglang/pull/53718), [#53757](https://github.com/sgl-project/sglang/pull/53757)<br><sub>Open</sub> |
+| **Prefix-only benchmark reuse** | Eliminates per-request token-ID &amp; prompt copies across GSP, one-batch &amp; HiCache; 128 × 128K GSP reload private memory **648.44 → 5.11 MiB** (`61.9 MB → 490 KB` cache) | [#53726](https://github.com/sgl-project/sglang/pull/53726), [#53760](https://github.com/sgl-project/sglang/pull/53760), [#53761](https://github.com/sgl-project/sglang/pull/53761), [#53762](https://github.com/sgl-project/sglang/pull/53762)<br><sub>Open</sub> |
+| **MoE ACL Graph task elimination** | Defers `-1` TopK recorder masks when inactive (`674.15 → 448.43 µs` at 320 rows, **320 → 160** tasks; `757.60 → 528.25 µs` at 480 rows); removes duplicate HashTopK padding masks (`516.8 → 471.8 µs`) | [#53815](https://github.com/sgl-project/sglang/pull/53815), [#53838](https://github.com/sgl-project/sglang/pull/53838)<br><sub>Open</sub> |
+| **Triton allocator cache dedup** | Keys `alloc_extend` on 2,048-token loop block count; across 15 fixed batches on 910C, Triton cache entries **13 → 3**, cold compile + replay **37.54 → 7.37 s** (removes ~2.13 s EP16 stalls) | [kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077)<br><sub>Open</sub> |
 
 <details>
 <summary>RadixCache, API &amp; long-context benchmark host-path catalog (7 Open PRs)</summary>
 
-| Area | Engineering change &amp; measured impact | PR | Status |
-| --- | --- | --- | --- |
-| RadixCache lookup | Zero-copy NumPy view + single-pass `argmax()` in `RadixKey.match_at()` for windows ≥ 8K (AArch64 128K `match_prefix` `258.68 → 146.40 µs`, `match_at` `176.20 → 73.37 µs`) | [#53862](https://github.com/sgl-project/sglang/pull/53862) | Open |
-| API contract decoder | Exact-`int` fast path for generated `TokenIds` / `Int64List` / `MatchedTokens` decoders (`18.608 → 3.516 ms` for 128K IDs on Linux aarch64) | [#53718](https://github.com/sgl-project/sglang/pull/53718) | Open |
-| Detokenize API | Reuse Pydantic-validated token IDs without extra scan/copy (`24.54 → 17.40 ms` for 1 × 128K; `22.80 → 16.49 ms` for 8 × 16K) | [#53757](https://github.com/sgl-project/sglang/pull/53757) | Open |
-| GSP token-ID dataset | Share group prefix token list when `question_len=0` (128 × 128K generate `138.21 → 10.75 MiB`, reload `648.44 → 5.11 MiB`, pickle `61.9 MB → 490 KB`) | [#53726](https://github.com/sgl-project/sglang/pull/53726) | Open |
-| GSP text dataset | Reuse rendered first-turn text prompt &amp; length per group (32 × 32K encode calls `32 → 1`, pickle `4.09 MB → 129 KB`; 512-row sampler `5.59 → 1.10 ms`) | [#53760](https://github.com/sgl-project/sglang/pull/53760) | Open |
-| One-batch benchmark | Share fixed prompt IDs across generation and warmup batches (32 × 32K at 100% warmup `16.78 MB → 262 KB`) | [#53761](https://github.com/sgl-project/sglang/pull/53761) | Open |
-| HiCache benchmark | Reuse full shared prefix list at `--pcts 100` and release temporary 99% warmup slice (64 × 70K lists `64 → 1`, `35.84 MB → 562 KB`) | [#53762](https://github.com/sgl-project/sglang/pull/53762) | Open |
+| Area | Engineering change &amp; measured impact | PR &amp; status |
+| --- | --- | --- |
+| RadixCache lookup | Zero-copy NumPy view + single-pass `argmax()` in `RadixKey.match_at()` for windows ≥ 8K (AArch64 128K `match_prefix` `258.68 → 146.40 µs`, `match_at` `176.20 → 73.37 µs`) | [#53862](https://github.com/sgl-project/sglang/pull/53862)<br><sub>Open</sub> |
+| API contract decoder | Exact-`int` fast path for generated `TokenIds` / `Int64List` / `MatchedTokens` decoders (`18.608 → 3.516 ms` for 128K IDs on Linux aarch64) | [#53718](https://github.com/sgl-project/sglang/pull/53718)<br><sub>Open</sub> |
+| Detokenize API | Reuse Pydantic-validated token IDs without extra scan/copy (`24.54 → 17.40 ms` for 1 × 128K; `22.80 → 16.49 ms` for 8 × 16K) | [#53757](https://github.com/sgl-project/sglang/pull/53757)<br><sub>Open</sub> |
+| GSP token-ID dataset | Share group prefix token list when `question_len=0` (128 × 128K generate `138.21 → 10.75 MiB`, reload `648.44 → 5.11 MiB`, pickle `61.9 MB → 490 KB`) | [#53726](https://github.com/sgl-project/sglang/pull/53726)<br><sub>Open</sub> |
+| GSP text dataset | Reuse rendered first-turn text prompt &amp; length per group (32 × 32K encode calls `32 → 1`, pickle `4.09 MB → 129 KB`; 512-row sampler `5.59 → 1.10 ms`) | [#53760](https://github.com/sgl-project/sglang/pull/53760)<br><sub>Open</sub> |
+| One-batch benchmark | Share fixed prompt IDs across generation and warmup batches (32 × 32K at 100% warmup `16.78 MB → 262 KB`) | [#53761](https://github.com/sgl-project/sglang/pull/53761)<br><sub>Open</sub> |
+| HiCache benchmark | Reuse full shared prefix list at `--pcts 100` and release temporary 99% warmup slice (64 × 70K lists `64 → 1`, `35.84 MB → 562 KB`) | [#53762](https://github.com/sgl-project/sglang/pull/53762)<br><sub>Open</sub> |
 
 </details>
 
 <details>
 <summary>SGLang MoE, PD/gateway, memory, attention &amp; quantization patches (14 PRs: 13 Open, 1 Draft)</summary>
 
-| Area | Engineering change | PR | Status |
-| --- | --- | --- | --- |
-| MoE graph | Skip unused TopK recorder masks when recording is inactive (`674.15 → 448.43 µs`, `320 → 160` tasks) | [#53815](https://github.com/sgl-project/sglang/pull/53815) | Open |
-| MoE graph | Avoid masking HashTopK padding twice without Waterfill (`516.8 → 471.8 µs`, `-3` tasks/call) | [#53838](https://github.com/sgl-project/sglang/pull/53838) | Open |
-| Gateway lifecycle | Cancel pending prefill on early decode failures | [#49792](https://github.com/sgl-project/sglang/pull/49792) | Open |
-| Benchmark timing | Record PD decode handoff time for non-streaming metrics | [#47772](https://github.com/sgl-project/sglang/pull/47772) | Open |
-| Context memory | Bound DeepSeek-V4 RoPE tables by serving context | [#47721](https://github.com/sgl-project/sglang/pull/47721) | Draft |
-| Memory cleanup | Release temporary DeepSeek-V4 RoPE tables | [#47718](https://github.com/sgl-project/sglang/pull/47718) | Open |
-| Metadata reuse | Reuse CPU query lengths for prefill metadata | [#47663](https://github.com/sgl-project/sglang/pull/47663) | Open |
-| MLA / KV cache | Preserve NZ cache data during CPU retraction | [#47659](https://github.com/sgl-project/sglang/pull/47659) | Open |
-| Sparse KV | Preserve shared prefixes in physical host slots | [#47654](https://github.com/sgl-project/sglang/pull/47654) | Open |
-| MLA attention | Slice MLA latent K after TP all-gather | [#47634](https://github.com/sgl-project/sglang/pull/47634) | Open |
-| MoE | Honor SwiGLU clamp for BF16 and INT8 experts | [#47656](https://github.com/sgl-project/sglang/pull/47656) | Open |
-| MoE routing | Honor simple TopK scoring and routing scale | [#47629](https://github.com/sgl-project/sglang/pull/47629) | Open |
-| Quantization | Preserve AWQ weight dtype in linear fallback | [#47639](https://github.com/sgl-project/sglang/pull/47639) | Open |
-| Quantization | Correct GPTQ linear zero-point offset sign | [#47637](https://github.com/sgl-project/sglang/pull/47637) | Open |
+| Area | Engineering change | PR &amp; status |
+| --- | --- | --- |
+| MoE graph | Skip unused TopK recorder masks when recording is inactive (`674.15 → 448.43 µs`, `320 → 160` tasks) | [#53815](https://github.com/sgl-project/sglang/pull/53815)<br><sub>Open</sub> |
+| MoE graph | Avoid masking HashTopK padding twice without Waterfill (`516.8 → 471.8 µs`, `-3` tasks/call) | [#53838](https://github.com/sgl-project/sglang/pull/53838)<br><sub>Open</sub> |
+| Gateway lifecycle | Cancel pending prefill on early decode failures | [#49792](https://github.com/sgl-project/sglang/pull/49792)<br><sub>Open</sub> |
+| Benchmark timing | Record PD decode handoff time for non-streaming metrics | [#47772](https://github.com/sgl-project/sglang/pull/47772)<br><sub>Open</sub> |
+| Context memory | Bound DeepSeek-V4 RoPE tables by serving context | [#47721](https://github.com/sgl-project/sglang/pull/47721)<br><sub>Draft</sub> |
+| Memory cleanup | Release temporary DeepSeek-V4 RoPE tables | [#47718](https://github.com/sgl-project/sglang/pull/47718)<br><sub>Open</sub> |
+| Metadata reuse | Reuse CPU query lengths for prefill metadata | [#47663](https://github.com/sgl-project/sglang/pull/47663)<br><sub>Open</sub> |
+| MLA / KV cache | Preserve NZ cache data during CPU retraction | [#47659](https://github.com/sgl-project/sglang/pull/47659)<br><sub>Open</sub> |
+| Sparse KV | Preserve shared prefixes in physical host slots | [#47654](https://github.com/sgl-project/sglang/pull/47654)<br><sub>Open</sub> |
+| MLA attention | Slice MLA latent K after TP all-gather | [#47634](https://github.com/sgl-project/sglang/pull/47634)<br><sub>Open</sub> |
+| MoE | Honor SwiGLU clamp for BF16 and INT8 experts | [#47656](https://github.com/sgl-project/sglang/pull/47656)<br><sub>Open</sub> |
+| MoE routing | Honor simple TopK scoring and routing scale | [#47629](https://github.com/sgl-project/sglang/pull/47629)<br><sub>Open</sub> |
+| Quantization | Preserve AWQ weight dtype in linear fallback | [#47639](https://github.com/sgl-project/sglang/pull/47639)<br><sub>Open</sub> |
+| Quantization | Correct GPTQ linear zero-point offset sign | [#47637](https://github.com/sgl-project/sglang/pull/47637)<br><sub>Open</sub> |
 
 </details>
 
 <details>
 <summary>NPU operator precision, tiling &amp; graph replay in sgl-kernel-npu (9 Open PRs)</summary>
 
-| Area | Engineering change | PR | Status |
-| --- | --- | --- | --- |
-| GDN numerics | Preserve Softplus accuracy in GDN gating and decode | [#933](https://github.com/sgl-project/sgl-kernel-npu/pull/933) | Open |
-| GDN layout | Normalize strided GDN gating inputs | [#932](https://github.com/sgl-project/sgl-kernel-npu/pull/932) | Open |
-| Sparse indexer | Exclude padded lanes from non-power-of-two decode TopK minimum | [#935](https://github.com/sgl-project/sgl-kernel-npu/pull/935) | Open |
-| Indexer cache | Include sparse attributes in the indexer tiling cache key | [#926](https://github.com/sgl-project/sgl-kernel-npu/pull/926) | Open |
-| RMSNorm | Compute weightless RMSNorm in float32 | [#934](https://github.com/sgl-project/sgl-kernel-npu/pull/934) | Open |
-| Graph replay | Preserve matmul tiling configurations across graph replays | [#930](https://github.com/sgl-project/sgl-kernel-npu/pull/930) | Open |
-| KV cache | Handle cache-location windows larger than 16 tokens | [#925](https://github.com/sgl-project/sgl-kernel-npu/pull/925) | Open |
-| Sampling | Handle fully masked leading tiles in argmax probability | [#924](https://github.com/sgl-project/sgl-kernel-npu/pull/924) | Open |
-| Compressor | Preserve arch22 accumulation order across batch sizes | [#922](https://github.com/sgl-project/sgl-kernel-npu/pull/922) | Open |
+| Area | Engineering change | PR &amp; status |
+| --- | --- | --- |
+| GDN numerics | Preserve Softplus accuracy in GDN gating and decode | [#933](https://github.com/sgl-project/sgl-kernel-npu/pull/933)<br><sub>Open</sub> |
+| GDN layout | Normalize strided GDN gating inputs | [#932](https://github.com/sgl-project/sgl-kernel-npu/pull/932)<br><sub>Open</sub> |
+| Sparse indexer | Exclude padded lanes from non-power-of-two decode TopK minimum | [#935](https://github.com/sgl-project/sgl-kernel-npu/pull/935)<br><sub>Open</sub> |
+| Indexer cache | Include sparse attributes in the indexer tiling cache key | [#926](https://github.com/sgl-project/sgl-kernel-npu/pull/926)<br><sub>Open</sub> |
+| RMSNorm | Compute weightless RMSNorm in float32 | [#934](https://github.com/sgl-project/sgl-kernel-npu/pull/934)<br><sub>Open</sub> |
+| Graph replay | Preserve matmul tiling configurations across graph replays | [#930](https://github.com/sgl-project/sgl-kernel-npu/pull/930)<br><sub>Open</sub> |
+| KV cache | Handle cache-location windows larger than 16 tokens | [#925](https://github.com/sgl-project/sgl-kernel-npu/pull/925)<br><sub>Open</sub> |
+| Sampling | Handle fully masked leading tiles in argmax probability | [#924](https://github.com/sgl-project/sgl-kernel-npu/pull/924)<br><sub>Open</sub> |
+| Compressor | Preserve arch22 accumulation order across batch sizes | [#922](https://github.com/sgl-project/sgl-kernel-npu/pull/922)<br><sub>Open</sub> |
 
 </details>
 

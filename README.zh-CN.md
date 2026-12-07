@@ -40,7 +40,7 @@
         <li>8 卡 950DT 128K Prefill 推至 16K <b>28,949 tok/s/NPU</b>（忙率 99.4%）、32K <b>28,905</b>（<a href="https://github.com/AkiYangDev/sglang/issues/8">性能拆解 #8</a>）</li>
         <li>拆清 BS=8 Decode 对标 vLLM-Ascend 的 8.12 ms 差距（<a href="https://github.com/AkiYangDev/sglang/issues/7">差距分析 #7</a>）；Draft <code>wo_a</code> 提速 <b>8.6×</b>、单核准备提速 <b>2.35×</b></li>
       </ul>
-      <sub>已合入：<a href="https://github.com/Ascend/sglang/pull/1530">Ascend #1530</a>/<a href="https://github.com/Ascend/sglang/pull/1535">#1535</a>/<a href="https://github.com/Ascend/sglang/pull/1543">#1543</a>、<a href="https://github.com/randgun/sglang/pull/128">randgun #128</a>/<a href="https://github.com/randgun/sglang/pull/57">#57</a>/<a href="https://github.com/randgun/sglang/pull/55">#55</a>/<a href="https://github.com/randgun/sglang/pull/41">#41</a> · 最新：<a href="https://github.com/randgun/sglang/pull/138">#138</a>、<a href="https://github.com/randgun/sglang/pull/142">#142</a>、<a href="https://github.com/randgun/sglang/pull/143">#143</a></sub>
+      <sub>已合入：<a href="https://github.com/Ascend/sglang/pull/1530">Ascend #1530</a>/<a href="https://github.com/Ascend/sglang/pull/1535">#1535</a>/<a href="https://github.com/Ascend/sglang/pull/1543">#1543</a>、<a href="https://github.com/randgun/sglang/pull/138">randgun #138</a>/<a href="https://github.com/randgun/sglang/pull/128">#128</a>/<a href="https://github.com/randgun/sglang/pull/57">#57</a>/<a href="https://github.com/randgun/sglang/pull/55">#55</a>/<a href="https://github.com/randgun/sglang/pull/41">#41</a> · 最新：<a href="https://github.com/randgun/sglang/pull/142">#142</a>、<a href="https://github.com/randgun/sglang/pull/143">#143</a>、<a href="https://github.com/randgun/sglang/pull/147">#147</a></sub>
     </td>
     <td width="50%" valign="top">
       <b><a href="#user-content-npu-kernels">Ascend NPU 算子核与确定性</a></b><br />
@@ -94,7 +94,7 @@
 
 | 方向 | 工程改动与实测收益 | PR 与状态 |
 | --- | --- | --- |
-| **16K / 32K Prefill 峰值方案** | MegaMoE 物理 staging 扩至 16K 并用 NPU event 延后末块同步，复用 mHC FP32 工作区与 `Wq_a`/`Wkv` 共享 MXFP8 量化，按需捕获 YOCO 尾图并原位覆写元数据；8 卡 950DT（`prefill-deferred-fence-20261207`）实测 16K **28,949.21**（`565.96 ms`）、32K **28,905.00 新算 tok/s/NPU**（`1,133.64 ms`，最新提交待八卡复测） | [randgun #138](https://github.com/randgun/sglang/pull/138)<br><sub>草稿</sub> |
+| **16K / 32K Prefill 峰值方案** | MegaMoE 物理 staging 扩至 16K 并用 NPU event 延后末块同步，复用 mHC FP32 工作区与 `Wq_a`/`Wkv` 共享 MXFP8 量化，按需捕获 YOCO 尾图并原位覆写元数据；8 卡 950DT 实测 16K **28,949.21**（`565.96 ms`）、32K **28,905.00 新算 tok/s/NPU**（`1,133.64 ms`，跨机 32K 已跑通） | [randgun #138](https://github.com/randgun/sglang/pull/138)<br><sub>已合入</sub> |
 | **16K / 32K 工作区收紧** | 在 8 卡 950DT CANN 9.3 上对 ≥16K chunk 复用 4,096 行 MegaMoE 对称缓冲与单份 Engram FP32 工作区，16K 由 **3,205.36 提至 25,391.57 新算 tok/s/NPU（7.9×）**，32K 从 **OOM 跑通至 26,320.26 新算 tok/s/NPU** | [randgun #128](https://github.com/randgun/sglang/pull/128)<br><sub>已合入</sub> |
 | **DSpark Draft BF16 `wo_a` 与单核准备** | 承接 [#7](https://github.com/AkiYangDev/sglang/issues/7) 拆解落地：`#142` 用 CANN transpose BMM 将 Draft 3 层 `wo_a` 保留在 BF16（B=3 `479.42 → 168.60 µs`，B=24 `603.68 → 170.49 µs`，B=192 **1,943.47 → 225.28 µs / 8.6×**，接 `wo_b` 后相对 L2 ≤0.07%）；`#143` 用单次 Triton 启动合并槽位收集、位置与锚点写入（B=64 **81.30 → 34.62 µs / 2.35×**，三项输出精确一致） | [randgun #142](https://github.com/randgun/sglang/pull/142)<br><sub>草稿</sub><br>[randgun #143](https://github.com/randgun/sglang/pull/143)<br><sub>草稿</sub> |
 | **DeepGEMM MegaMoE 与共享专家融合** | `#41` / `Ascend #1548` 接入 DeepGEMM-Ascend MegaMoE Prefill（较 AllGather **+21.8%**，`13,035.87 → 15,872.72 tok/s/NPU`）；`#57` 将本地 MXFP8 共享专家融合进同一次 MegaMoE（4K Prefill **+2.84%**，固定输入 Decode **+6.54% / +7.87%**，配合 `#1146` 实现 **80/80** 全词表 logits 逐位一致） | [randgun #41](https://github.com/randgun/sglang/pull/41)<br><sub>已合入</sub><br>[randgun #57](https://github.com/randgun/sglang/pull/57)<br><sub>已合入</sub><br>[Ascend #1548](https://github.com/Ascend/sglang/pull/1548)<br><sub>草稿</sub> |
@@ -121,10 +121,11 @@
 </details>
 
 <details>
-<summary>Ascend 950DT CANN 9.3 Prefill 探索与复现工程清单（randgun/sglang，19 个 PR：2 待合入，17 草稿）</summary>
+<summary>Ascend 950DT CANN 9.3 Prefill 探索与复现工程清单（randgun/sglang，20 个 PR：2 待合入，18 草稿）</summary>
 
 | 方向 | 工程改动与验证范围 | PR 与状态 |
 | --- | --- | --- |
+| **Prefill 工作区 MXFP8 同步屏障** | 将 `#138` 延后等待前置到 Mega-mHC MXFP8 直写（`#139`）或 MegaGate/staging 首次写入前，省去整块单 tile 切片，通过 16K/32K CANN 9.3 启动预检与 CPU 回归 | [randgun #147](https://github.com/randgun/sglang/pull/147)<br><sub>草稿</sub> |
 | **mHC 尾图状态保持** | 在 eager Prefill 尾图输入中保留归一化激活与混合系数并加 chunk 门限；16K 精度由 `172/192` 恢复至 **192/192** 逐位一致且吞吐 **+4.94%**（`25,355.17 → 26,608.52 tok/s/NPU`） | [randgun #134](https://github.com/randgun/sglang/pull/134)<br><sub>草稿</sub> |
 | **Engram FP32 工作区复用** | 4,096 行分块复用单份 FP32 工作区（额外峰值 `1,536 → 576 MiB`，单卡 `2.444 → 0.942 ms`）；8 卡 950DT 8K **27,696.81**（+2.20%）与 32K **27,014.87**（+1.94%），logits SHA-256 逐字节一致 | [randgun #116](https://github.com/randgun/sglang/pull/116)<br><sub>草稿</sub> |
 | **MXFP4 直排 CANN NZ** | 将 MegaMoE 打包权重直接重排为 CANN FRACTAL_NZ（单层 `10.174 → 0.960 ms`，峰值省 `238 MiB`，GMM 逐位一致；8 卡 16K 原型 `+19.39%`，32K `+7.07%/+4.47%`） | [randgun #105](https://github.com/randgun/sglang/pull/105)<br><sub>草稿</sub> |

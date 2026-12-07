@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="222" viewBox="0 0 1040 222" role="img" aria-label="8 卡 Ascend 950DT DeepSeek-V4.1 推理与大块 Prefill 实测吞吐对照">
+  <rect x="0.5" y="0.5" width="507" height="221" rx="16" fill="#0f1a2b" stroke="#253854" stroke-width="1"/>
+  <rect x="532.5" y="0.5" width="507" height="221" rx="16" fill="#0f1a2b" stroke="#253854" stroke-width="1"/>
+
+  <!-- Left panel: Decode / Colocated 128K -->
+  <g transform="translate(22,20)">
+    <rect x="0" y="2" width="4" height="16" rx="2" fill="#6cb4ff"/>
+    <text x="12" y="16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#e8f1ff">8 卡 Ascend A5 · 128K 热缓存整机服务</text>
+    <text x="0" y="38" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="450" fill="#9bb3d1">DeepSeek-V4.1-Flash · 并发 768 · 12,288 / 12,288 全部成功</text>
+
+    <text x="0" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#9bb3d1">基线版本</text>
+    <rect x="106" y="62" width="232" height="22" rx="6" fill="#1b2c44"/>
+    <rect x="106" y="62" width="213.3" height="22" rx="6" fill="#395275"/>
+    <text x="348" y="78" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="13" font-weight="600" fill="#9bb3d1">28,500.16</text>
+
+    <text x="0" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="700" fill="#e8f1ff">Ascend #1530</text>
+    <rect x="106" y="104" width="232" height="22" rx="6" fill="#1b2c44"/>
+    <rect x="106" y="104" width="221.2" height="22" rx="6" fill="#6cb4ff"/>
+    <text x="348" y="120" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="13.5" font-weight="750" fill="#6cb4ff">29,553.51</text>
+
+    <line x1="0" y1="158" x2="464" y2="158" stroke="#253854" stroke-width="1"/>
+    <text x="0" y="182" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#9bb3d1">TPOT 22.53 → 21.50 ms  ·  E2E 26.48 → 25.42 s  ·  +3.70%</text>
+  </g>
+
+  <!-- Right panel: 128K Prefill Workspace -->
+  <g transform="translate(554,20)">
+    <rect x="0" y="2" width="4" height="16" rx="2" fill="#3fd2b6"/>
+    <text x="12" y="16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="700" fill="#e8f1ff">8 卡 Ascend 950DT · 128K Prefill 工作区收紧 (#128)</text>
+    <text x="0" y="38" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="450" fill="#9bb3d1">CANN 9.3 · DP8/EP8 · 124K 命中 + 4K 新算（新算 tok/s/NPU）</text>
+
+    <text x="0" y="69" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#9bb3d1">16K 基线</text>
+    <rect x="78" y="56" width="248" height="17" rx="5" fill="#1b2c44"/>
+    <rect x="78" y="56" width="28.4" height="17" rx="5" fill="#395275"/>
+    <text x="336" y="69" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="12.5" font-weight="600" fill="#9bb3d1">3,205</text>
+
+    <text x="0" y="93" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#e8f1ff">16K #128</text>
+    <rect x="78" y="80" width="248" height="17" rx="5" fill="#1b2c44"/>
+    <rect x="78" y="80" width="224.9" height="17" rx="5" fill="#3fd2b6"/>
+    <text x="336" y="93" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="12.5" font-weight="750" fill="#3fd2b6">25,392</text>
+
+    <text x="0" y="119" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#9bb3d1">32K 基线</text>
+    <rect x="78" y="106" width="248" height="17" rx="5" fill="#2e2416" stroke="#594322" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="90" y="119" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#f5b864">OOM（仅剩 1.55 GiB）</text>
+
+    <text x="0" y="143" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#e8f1ff">32K #128</text>
+    <rect x="78" y="130" width="248" height="17" rx="5" fill="#1b2c44"/>
+    <rect x="78" y="130" width="233.1" height="17" rx="5" fill="#3fd2b6"/>
+    <text x="336" y="143" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="12.5" font-weight="750" fill="#3fd2b6">26,320</text>
+
+    <line x1="0" y1="158" x2="464" y2="158" stroke="#253854" stroke-width="1"/>
+    <text x="0" y="182" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#9bb3d1">16K 提速 7.9×（645 ms/步） ·  MegaMoE +21.8%  ·  列交换 +4.89%</text>
+  </g>
+</svg>

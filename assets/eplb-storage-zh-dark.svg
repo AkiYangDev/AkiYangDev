@@ -38,8 +38,8 @@
     <rect x="18" y="17" width="10" height="18" rx="3" fill="#3fd2b6"/>
     <text x="36" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="700" fill="#3fd2b6">TP / HCCL + 暂存区</text>
     <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#e8f1ff">权重迁移更新器</text>
-    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#9bb3d1">复用现有跨卡权重迁移算法</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#9bb3d1">与 GMM / MegaMoE 共享视图</text>
   </g>
 
-  <text x="28" y="220" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="450" fill="#9bb3d1">原始 dtype、shape、strides 及 FRACTAL_NZ / FP4 format 50 布局保持完整。</text>
+  <text x="28" y="220" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" font-weight="450" fill="#9bb3d1">原始 dtype、shape、strides、FRACTAL_NZ / FP4 format 50 及 arch22 MegaMoE 专家视图保持完整。</text>
 </svg>

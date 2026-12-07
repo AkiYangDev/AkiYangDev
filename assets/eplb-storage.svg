@@ -38,8 +38,8 @@
     <rect x="18" y="17" width="10" height="18" rx="3" fill="#0f766e"/>
     <text x="36" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="700" fill="#0f766e">TP / HCCL + scratch</text>
     <text x="18" y="76" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#0f2342">Migration updater</text>
-    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">Existing expert transfer path</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#4b6282">Shared with GMM &amp; MegaMoE</text>
   </g>
 
-  <text x="28" y="220" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="450" fill="#4b6282">Original dtype, shape, strides, and FRACTAL_NZ / FP4 format 50 layout stay intact.</text>
+  <text x="28" y="220" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" font-weight="450" fill="#4b6282">Original dtype, shape, strides, FRACTAL_NZ / FP4 format 50, and arch22 MegaMoE descriptors stay intact.</text>
 </svg>

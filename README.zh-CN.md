@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hello-zh-dark.svg" />
-    <img src="assets/hello-zh.svg" width="100%" alt="Hi, I'm Aki — Ascend 950DT / 910C 上的 DeepSeek-V4.1 性能工程、动态 EPLB 与算子核。" />
+    <img src="assets/hello-zh.svg" width="100%" alt="Hi, I'm Aki — 大模型推理系统、分布式 MoE 引擎优化与底层算子工程。" />
   </picture>
 </p>
 
@@ -18,7 +18,7 @@
   <a href="#user-content-projects">项目与技术笔记</a>
 </p>
 
-我在 **Ascend 950DT 和 Ascend 910C** 上从事 DeepSeek-V4.1 推理性能与底层算子工程，持续贡献于 SGLang、Ascend/sglang、DeepGEMM-Ascend 与 sgl-kernel-npu。核心方向是以实机 trace 和逐核拆解驱动优化：128K 大块 Prefill 吞吐爬坡、DSpark 投机解码与 ACL Graph 图回放、MoE 动态专家负载均衡，以及 NPU 算子确定性排障。
+我是一名**大模型推理系统工程师**，持续贡献于 SGLang、Ascend/sglang、DeepGEMM-Ascend 与 sgl-kernel-npu。工作覆盖推理引擎全链路：长上下文前缀缓存与宿主热路径、分布式 MoE 负载均衡（EPLB）、PD 分离调度、投机解码、计算图回放以及底层算子与 kernel 性能工程，近期重点落地在 Ascend NPU 上的 DeepSeek 大规模推理优化。
 
 <p align="center">
   <picture>

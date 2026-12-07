@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hello-dark.svg" />
-    <img src="assets/hello.svg" width="100%" alt="Hi, I'm Aki — DeepSeek-V4.1 Prefill and Decode, Dynamic EPLB, and Ascend NPU kernels." />
+    <img src="assets/hello.svg" width="100%" alt="Hi, I'm Aki — LLM inference systems, distributed MoE serving, and kernel engineering." />
   </picture>
 </p>
 
@@ -18,7 +18,7 @@
   <a href="#user-content-projects">Projects &amp; Notes</a>
 </p>
 
-I work on **DeepSeek-V4.1 inference performance and Ascend NPU engineering** across SGLang, Ascend/sglang, DeepGEMM-Ascend, and sgl-kernel-npu. My focus is profiling-driven runtime and operator optimization on Ascend 950DT and 910C: large-batch 128K Prefill scaling, DSpark speculative Decode & ACL Graph replay, dynamic MoE expert load balancing, and NPU kernel determinism.
+I am an **LLM inference systems engineer**, contributing across SGLang, Ascend/sglang, DeepGEMM-Ascend, and sgl-kernel-npu. My work spans the full serving stack: long-context prefix caching and host runtimes, distributed MoE load balancing (EPLB), prefill/decode disaggregation, speculative decoding, compute-graph replay, and custom operator & kernel optimization — currently focused on large-scale DeepSeek serving on Ascend NPUs.
 
 <p align="center">
   <picture>

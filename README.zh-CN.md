@@ -19,7 +19,7 @@
   <a href="#user-content-host-and-runtime">完整归档</a>
 </p>
 
-我是一名**大模型推理系统工程师**，持续贡献于 `sgl-project/sglang`、`Ascend/sglang`、`deepseek-ai/FlashMLA`、`DeepGEMM-Ascend` 与 `sgl-kernel-npu`。工作贯通推理引擎全链路：从长上下文 RadixCache 热路径、PD 分离与 128 卡超节点拓扑选型，到分布式 MoE 动态专家负载均衡（EPLB）、投机解码（DSpark）、全 ACLGraph 回放以及 Ascend C / TileLang / CANNBot-DSL 底层算子与 kernel 优化，近期重点落地在 Ascend NPU 上的 DeepSeek 大规模推理工程。
+我是一名**大模型推理系统工程师**，持续贡献于 `sgl-project/sglang`、`Ascend/sglang`、`deepseek-ai/FlashMLA`、`DeepGEMM-Ascend` 与 `sgl-kernel-npu`。工作贯通推理引擎全链路：从长上下文前缀缓存与请求调度、PD 分离与多机集合通信，到分布式 MoE 动态专家负载均衡（EPLB）、投机解码、全计算图捕获回放与多流重叠，以及 Ascend C / TileLang / CANNBot-DSL 底层算子与 kernel 性能工程，近期重点落地在 Ascend NPU 上的 DeepSeek 大规模推理优化。
 
 <a id="at-a-glance"></a>
 

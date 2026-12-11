@@ -19,7 +19,7 @@
   <a href="#user-content-host-and-runtime">Archive</a>
 </p>
 
-I am an **LLM inference systems engineer** contributing across `sgl-project/sglang`, `Ascend/sglang`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and `sgl-kernel-npu`. My engineering work spans the entire serving stack — from long-context RadixCache hot paths, PD disaggregation, and 128-card supernode topology sizing, down through dynamic MoE expert load balancing (EPLB), speculative decoding (DSpark), full ACLGraph replay, and custom Ascend C / TileLang / CANNBot-DSL device kernels — currently focused on large-scale DeepSeek serving on Ascend NPUs.
+I am an **LLM inference systems engineer** contributing across `sgl-project/sglang`, `Ascend/sglang`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and `sgl-kernel-npu`. My engineering work spans the entire serving stack — from long-context prefix caching, request scheduling, PD disaggregation, and multi-node collectives, down through dynamic MoE expert load balancing (EPLB), speculative decoding, full compute-graph replay with multi-stream overlap, and custom Ascend C / TileLang / CANNBot-DSL device kernels — currently focused on large-scale DeepSeek serving on Ascend NPUs.
 
 <a id="at-a-glance"></a>
 

@@ -1,45 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="242" viewBox="0 0 1040 242" role="img" aria-labelledby="eplb-title">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="248" viewBox="0 0 1040 248" role="img" aria-labelledby="eplb-title">
   <title id="eplb-title">Physical expert storage migration</title>
-  <rect x="0.5" y="0.5" width="1039" height="241" rx="18" fill="#0f1a2b" stroke="#253854" stroke-width="1"/>
-  <text x="28" y="36" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" font-weight="600" fill="#9bb3d1">Expert weights migrate in place — ACL Graph-referenced allocations stay fixed.</text>
+  <rect x="0.5" y="0.5" width="1039" height="247" rx="18" fill="#0d1524" stroke="#22344f" stroke-width="1"/>
+  <rect x="28" y="21" width="4" height="16" rx="2" fill="#2dd4bf"/>
+  <text x="40" y="34" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="600" fill="#d2e0f5">Expert weights migrate in place — ACLGraph-referenced allocations stay fixed across rebalances.</text>
 
-  <g transform="translate(28,54)">
-    <rect x="0" y="0" width="296" height="130" rx="12" fill="#162438" stroke="#2f4769" stroke-width="1.2"/>
-    <rect x="18" y="18" width="28" height="16" rx="3" fill="#63a4f5"/>
-    <rect x="50" y="18" width="28" height="16" rx="3" fill="#63a4f5"/>
-    <rect x="82" y="18" width="14" height="16" rx="3" fill="#355175"/>
-    <text x="108" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="600" fill="#9bb3d1">Source layout</text>
-    <text x="18" y="75" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#e8f1ff">NZ / packed storage</text>
-    <text x="18" y="104" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#9bb3d1">Complete expert blocks + padding</text>
+  <g transform="translate(28,56)">
+    <rect x="0" y="0" width="296" height="134" rx="13" fill="#132036" stroke="#2c4365" stroke-width="1.2"/>
+    <rect x="18" y="18" width="26" height="16" rx="3" fill="#60a5fa"/>
+    <rect x="48" y="18" width="26" height="16" rx="3" fill="#60a5fa"/>
+    <rect x="78" y="18" width="14" height="16" rx="3" fill="#2f4b70"/>
+    <text x="104" y="30.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.8" font-weight="700" fill="#8fa9cc">01 · SOURCE LAYOUT</text>
+    <text x="18" y="77" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="20.5" font-weight="700" fill="#eef4ff">NZ / packed storage</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.2" font-weight="450" fill="#8fa9cc">Complete expert blocks + padding</text>
   </g>
 
-  <g fill="none" stroke="#74aae8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M334 119 H360"/>
-    <path d="M353 113 L361 119 L353 125"/>
+  <g fill="none" stroke="#68a3e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M334 123 H360"/>
+    <path d="M353 117 L361 123 L353 129"/>
   </g>
 
-  <g transform="translate(372,54)">
-    <rect x="0" y="0" width="296" height="130" rx="12" fill="#162438" stroke="#2f4769" stroke-width="1.2"/>
-    <rect x="18" y="18" width="24" height="16" rx="3" fill="#63a4f5"/>
-    <rect x="46" y="18" width="24" height="16" rx="3" fill="#63a4f5"/>
-    <rect x="74" y="18" width="24" height="16" rx="3" fill="#63a4f5"/>
-    <text x="110" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="600" fill="#6cb4ff">Zero reallocation</text>
-    <text x="18" y="75" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#e8f1ff">Writable byte views</text>
-    <text x="18" y="104" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#9bb3d1">Same backing device allocation</text>
+  <g transform="translate(372,56)">
+    <rect x="0" y="0" width="296" height="134" rx="13" fill="#132036" stroke="#2c4365" stroke-width="1.2"/>
+    <rect x="18" y="18" width="22" height="16" rx="3" fill="#60a5fa"/>
+    <rect x="44" y="18" width="22" height="16" rx="3" fill="#60a5fa"/>
+    <rect x="70" y="18" width="22" height="16" rx="3" fill="#60a5fa"/>
+    <text x="104" y="30.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.8" font-weight="700" fill="#60a5fa">02 · ZERO REALLOC</text>
+    <text x="18" y="77" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="20.5" font-weight="700" fill="#eef4ff">Writable byte views</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.2" font-weight="450" fill="#8fa9cc">Same backing device allocation</text>
   </g>
 
-  <g fill="none" stroke="#74aae8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M678 119 H704"/>
-    <path d="M697 113 L705 119 L697 125"/>
+  <g fill="none" stroke="#68a3e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M678 123 H704"/>
+    <path d="M697 117 L705 123 L697 129"/>
   </g>
 
-  <g transform="translate(716,54)">
-    <rect x="0" y="0" width="296" height="130" rx="12" fill="#162438" stroke="#2f4769" stroke-width="1.2"/>
-    <rect x="18" y="17" width="10" height="18" rx="3" fill="#3fd2b6"/>
-    <text x="36" y="31" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="11.5" font-weight="700" fill="#3fd2b6">TP / HCCL + scratch</text>
-    <text x="18" y="75" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="21" font-weight="700" fill="#e8f1ff">Migration updater</text>
-    <text x="18" y="104" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="450" fill="#9bb3d1">Shared with GMM &amp; MegaMoE</text>
+  <g transform="translate(716,56)">
+    <rect x="0" y="0" width="296" height="134" rx="13" fill="#132036" stroke="#2c4365" stroke-width="1.2"/>
+    <rect x="18" y="17" width="10" height="18" rx="3" fill="#2dd4bf"/>
+    <text x="36" y="30.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.8" font-weight="700" fill="#2dd4bf">03 · HCCL + SCRATCH</text>
+    <text x="18" y="77" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="20.5" font-weight="700" fill="#eef4ff">Migration updater</text>
+    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.2" font-weight="450" fill="#8fa9cc">Shared with GMM &amp; MegaMoE</text>
   </g>
 
-  <text x="28" y="216" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" font-weight="450" fill="#9bb3d1">Original dtype, shape, strides, FRACTAL_NZ / FP4 format 50, and arch22 MegaMoE descriptors stay intact.</text>
+  <text x="28" y="222" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.2" font-weight="450" fill="#8fa9cc">Original dtype, shape, strides, FRACTAL_NZ / FP4 format 50, and arch22 MegaMoE descriptors stay intact.</text>
 </svg>

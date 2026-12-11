@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hello-dark.svg" />
-    <img src="assets/hello.svg" width="100%" alt="Hi, I'm Aki — LLM inference systems, distributed MoE serving, and kernel engineering." />
+    <img src="assets/hello.svg" width="100%" alt="Hi, I'm Aki — Full-stack LLM inference systems, distributed MoE serving, and custom kernels." />
   </picture>
 </p>
 
@@ -10,22 +10,32 @@
 </p>
 
 <p align="center">
+  <a href="#user-content-stack-map">Architecture</a> &nbsp;·&nbsp;
   <a href="#user-content-decode-work">Decode &amp; DSpark</a> &nbsp;·&nbsp;
   <a href="#user-content-prefill-work">Prefill &amp; Telemetry</a> &nbsp;·&nbsp;
   <a href="#user-content-npu-kernels">NPU Kernels</a> &nbsp;·&nbsp;
   <a href="#user-content-eplb-work">Dynamic EPLB</a> &nbsp;·&nbsp;
   <a href="#user-content-projects">Projects &amp; Writing</a> &nbsp;·&nbsp;
-  <a href="#user-content-host-and-runtime">Host &amp; Archive</a>
+  <a href="#user-content-host-and-runtime">Archive</a>
 </p>
 
-I am an **LLM inference systems engineer**, contributing across SGLang, Ascend/sglang, DeepGEMM-Ascend, and sgl-kernel-npu. My work spans the full serving stack — long-context prefix caching, distributed MoE load balancing, PD disaggregation and supernode topology design, speculative decoding, full compute-graph replay, and device-side operator optimization — currently focused on large-scale DeepSeek serving on Ascend NPUs.
+I am an **LLM inference systems engineer** contributing across `sgl-project/sglang`, `Ascend/sglang`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and `sgl-kernel-npu`. My engineering work spans the entire serving stack — from long-context RadixCache hot paths, PD disaggregation, and 128-card supernode topology sizing, down through dynamic MoE expert load balancing (EPLB), speculative decoding (DSpark), full ACLGraph replay, and custom Ascend C / TileLang / CANNBot-DSL device kernels — currently focused on large-scale DeepSeek serving on Ascend NPUs.
 
 <a id="at-a-glance"></a>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-en-dark.svg" />
-    <img src="assets/metrics-en-light.svg" width="100%" alt="Headline verified metrics: 28,949 tok/s/NPU 8x 950DT 16K Prefill, 15.74 ms/step 8x 950DT 128K Decode (1,834 tok/s/NPU), 0/4,096 QLI TopK drift fixed, and +36.93% Dynamic EPLB throughput." />
+    <img src="assets/metrics-en-light.svg" width="100%" alt="Headline verified metrics: 28,949 tok/s/NPU 8x 950DT 16K Prefill, 15.74 ms/step 8x 950DT 128K Decode (1,834-1,890 tok/s), 0/4,096 QLI TopK drift fixed, and +36.93% Dynamic EPLB throughput." />
+  </picture>
+</p>
+
+<a id="stack-map"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-map-en-dark.svg" />
+    <img src="assets/stack-map-en-light.svg" width="100%" alt="Full-stack LLM inference systems map across Serving & Topology, Execution & Graph Fusion, Distributed MoE & EPLB, and Custom Device Kernels." />
   </picture>
 </p>
 
@@ -33,11 +43,11 @@ I am an **LLM inference systems engineer**, contributing across SGLang, Ascend/s
 
 ## Prefill, Decode & supernode performance engineering
 
-Trace-driven SGLang optimization benchmarked head-to-head against DeepInfer and vLLM-Ascend across 8× Ascend 950DT (CANN 9.3), 4-node EP32 / 8-node EP64 clusters, and Ascend 910C.
+Trace-driven SGLang optimization benchmarked head-to-head against DeepInfer and vLLM-Ascend across 8× Ascend 950DT (CANN 9.3), 4-node EP32 / 8-node EP64 clusters, and Ascend 910C. Every performance PR ships with reproducible A/B launchers, bitwise or token-ID regression gates, and downloadable Perfetto / MindStudio traces.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/bench-950dt-en-dark.svg" />
-  <img src="assets/bench-950dt-en-light.svg" width="100%" alt="Left: 8x 950DT 128K Prefill scaling to 28,949 tok/s/NPU at 16K and 28,905 at 32K (#138 Merged). Right: Verified Decode and DSpark kernel cuts — Draft WoA 8.6x, Engram Gate 7.1x, Main KV Fusion 4.9x, and Draft HcPre 2.9x." />
+  <img src="assets/bench-950dt-en-light.svg" width="100%" alt="Left: 8x 950DT 128K Prefill scaling to 28,949 tok/s/NPU at 16K, 28,905 at 32K, and 28,544 at 4K tail (#138 Merged). Right: Verified Decode and Metadata kernel speedups — C1/C2 Prep 13.7x, Verify Lengths 9.9x, Draft WoA 8.6x, Engram Gate 7.1x, and Main KV Fusion 4.9x." />
 </picture>
 
 <table>
@@ -45,17 +55,17 @@ Trace-driven SGLang optimization benchmarked head-to-head against DeepInfer and 
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/7">Decode Gap vs. vLLM-Ascend (#7)</a></b><br />
       <sub>4-node EP32 BS=8 / 64 · 128K trace audit</sub>
-      <p>Decomposes SGLang's <b>14.253 ms</b> clean step (99.4% busy, 1,421 kernels) vs. vLLM-Ascend <code>d5b83dd</code> (<code>10.727 ms</code> EP64): isolates <code>1.33 ms</code> EP32/sim offset, <code>~1.7 ms</code> cross-node jitter, and the top P0 fusion levers.</p>
+      <p>Decomposes SGLang's <b>14.253 ms</b> clean step (99.4% device busy, 1,421 kernels) against vLLM-Ascend <code>d5b83dd</code> (<code>10.727 ms</code> EP64): separates <code>1.33 ms</code> EP32 weight/sim offset from the true <code>~2.20 ms</code> kernel gap, pinpoints <code>~1.7 ms</code> 32-card cross-node jitter, and ranks the top P0 fusion levers.</p>
     </td>
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/8">Prefill Scaling vs. DeepInfer (#8)</a></b><br />
       <sub>8× 950DT 128K · 2,519 DCMI V2 samples</sub>
-      <p>Kernel-by-kernel roadmap taking 16K Prefill from <code>3,205 → 28,949</code> and 32K from <code>OOM → 28,905 tok/s/NPU</code>, plus telemetry proof that late-layer slowdown (<code>r = -0.93</code>) is <code>SW_EDP</code> current throttling (~950 W / 62°C).</p>
+      <p>Kernel-by-kernel roadmap scaling 16K Prefill from <code>3,205 → 28,949</code> and 32K from <code>OOM → 28,905 tok/s/NPU</code> (4K tail <code>28,544</code>), plus 2,519 DCMI V2 power/clock samples proving late-layer MegaMoE slowdown (<code>r = -0.93</code>) is <code>SW_EDP</code> current throttling at ~950 W / 62°C.</p>
     </td>
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/9">128-Card Supernode: EP64 vs. EP128 (#9)</a></b><br />
       <sub><code>950DT-PC16 UBL128</code> · HBM &amp; UB trade-off</sub>
-      <p>Combines Pareto curves, HBM budgeting (<code>~90–100 GiB</code> KV headroom at EP64), MegaMoE compute ceilings, and Draft AllToAll fan-out to recommend contiguous half-plane <b>2×EP64</b> over <b>1×EP128</b>.</p>
+      <p>Synthesizes DeepInfer Pareto curves, per-rank HBM budgeting (<code>~90–100 GiB</code> KV headroom left at EP64 on 144 GB HBM), MegaMoE compute ceilings near BS=64, Draft AllToAll fan-out, and UB fault domains to recommend contiguous half-plane <b>2×EP64</b> over <b>1×EP128</b>.</p>
     </td>
   </tr>
 </table>
@@ -64,38 +74,42 @@ Trace-driven SGLang optimization benchmarked head-to-head against DeepInfer and 
 
 ### Decode, DSpark & full-graph fusion (8× 950DT & EP32 / EP64)
 
-Eliminating eager tail bubbles, per-layer KV copies, and redundant quantization/RoPE launches across 40 Target + 3 DSpark Draft layers — with downloadable Perfetto / MindStudio traces attached to each PR.
+Systematically eliminating eager tail bubbles, per-layer SWA KV copies, redundant quantization/RoPE launches, and metadata launch storms across 40 Target layers + 3 DSpark Draft layers.
 
 | Workstream | Mechanism &amp; measured impact | PR &amp; status |
 | --- | --- | --- |
-| **DSpark 528B SWA &amp; Draft MegaMoE** | BF16 transpose-BMM `wo_a` (**8.6×** at B=192), single-launch Triton verify prep (**2.35×**), 5-boundary MegaMHC, 528B FlashMLA SWA (E2E P50 **-38%**), Draft FFN→MegaMoE fusion (`-0.15 ms/step`, 0 extra `DynamicMxQuant`), shared 3-layer commit RoPE &amp; direct SWA slots (`76.4 → 26.5 µs`, opt-in byte-exact test); joint 128K Decode **+14.55%** (`685 → 785 tok/s/NPU`), 5-arm stack down to **16.53 ms** (`1,723 tok/s/NPU`) | [randgun #142](https://github.com/randgun/sglang/pull/142), [#143](https://github.com/randgun/sglang/pull/143), [#148](https://github.com/randgun/sglang/pull/148), [#149](https://github.com/randgun/sglang/pull/149), [#155](https://github.com/randgun/sglang/pull/155), [#167](https://github.com/randgun/sglang/pull/167), [#172](https://github.com/randgun/sglang/pull/172)<br><sub>Merged</sub> |
-| **Verify metadata side-stream overlap** | Launches a dedicated NPU side stream before model prelude to overlap **173 serialized metadata tasks** (`380.6–403.3 µs`) with embedding/RoPE and share Indexer lengths; 8× 950DT 128K step **-5.88% to -6.95%** (`-1.2–1.4 ms/step`, `+4.53%–8.04%` throughput; 0 stall on 4-node EP32) | [randgun #153](https://github.com/randgun/sglang/pull/153)<br><sub>Merged</sub> |
-| **Unified Decode &amp; Draft entry fusion** | Splits DSA projections for dual-stream Norm/RoPE overlap (**23/24** overlaps with GEMM), fuses Target Sinkhorn/post-ops &amp; Draft entry `HcPre → RmsNorm` (**2.9×**, `82.53 → 28.90 µs`, 0 extra `DynamicMxQuant` across 9/9 Gate→MoE intervals); 8× 950DT 128K joint stack reaches **15.74 ms/step** (**1,833.90 tok/s/NPU**, repeat `1,721.15`) | [randgun #156](https://github.com/randgun/sglang/pull/156)<br><sub>Open</sub> |
-| **TileLang Main KV &amp; Indexer `QW` fusion** | Single-kernel C1/C2 `RMSNorm + RoPE + FP4` Main KV store preserving CANN 9.3 reduction order (**4.9×**, `108.1 → 22.2 µs/step`, 4,114 rows exact); strided TileLang Index-Q RoPE + MXFP4 + W scaling (`4.53 µs/call`, 212K rows byte-exact; 8× 950DT step `-3.64%`, throughput **+6.53%**) | [randgun #164](https://github.com/randgun/sglang/pull/164), [#166](https://github.com/randgun/sglang/pull/166)<br><sub>Open</sub> |
-| **Persistent SWA ring, Engram gate &amp; reuse** | Direct persistent SWA ring eliminates **160 KV copies/step** (`-587.85 µs` across 40 layers, bitwise-exact); unified Decode Engram gate cuts 2L gate **7.1×** (`216.3 → 30.3 µs`, `34 → 5` kernels/layer); Target int32 index &amp; Draft RoPE reuse cuts step `-2.42%` (`+4.15%` tok/s/NPU) | [randgun #165](https://github.com/randgun/sglang/pull/165), [#171](https://github.com/randgun/sglang/pull/171), [#169](https://github.com/randgun/sglang/pull/169)<br><sub>Open</sub> |
-| **8-host EP64 topology &amp; multi-node Decode** | Parameterizes offline Decode launcher for 8-host EP64 (eliminating invalid 416/64 expert splits), adds atomic cross-node failure propagation &amp; delayed rank-63 profiler sync, and routes split Engram columns over fixed-slot AllToAll for multi-node TP32 | [randgun #178](https://github.com/randgun/sglang/pull/178), [#179](https://github.com/randgun/sglang/pull/179) <sub>Open</sub><br>[#152](https://github.com/randgun/sglang/pull/152) <sub>Draft</sub> |
+| **DSpark 528B SWA &amp; Draft fusion core** | BF16 transpose-BMM `wo_a` (**8.6×**, `1,943 → 225 µs` at B=192), single-launch Triton verify input prep (**2.35×**, `81.3 → 34.6 µs`), 5-boundary MegaMHC, 528B FlashMLA SWA (E2E P50 **-38%**, steady **+10.59%**), and Draft FFN→MegaMoE fusion (`-0.15 ms/step`, zero extra `DynamicMxQuant`); joint 8× 950DT 128K Decode **+14.55%** (`685.3 → 785.0 tok/s/NPU`, step `-6.53%`) | [randgun #142](https://github.com/randgun/sglang/pull/142), [#143](https://github.com/randgun/sglang/pull/143), [#148](https://github.com/randgun/sglang/pull/148), [#149](https://github.com/randgun/sglang/pull/149), [#155](https://github.com/randgun/sglang/pull/155)<br><sub>Merged</sub> |
+| **528B Draft KV commit &amp; static-Verify metadata** | Shared 3-layer Draft commit RoPE &amp; direct SWA read slots (`76.4 → 26.5 µs`, 5-arm combined stack down to **16.53 ms / 1,723 tok/s/NPU**, opt-in byte-exact test); single-kernel C1/C2 Verify compression-row prep (**13.7×** BS8 `57.19 → 4.17 µs`, **6.1×** BS64, 65/65 exact), paged index-length skip (**3.8×** BS8 `10.90 → 2.86 µs`), direct C1 page-table write, and multi-block BS128/256 parallel prep (**4.0×–12.2×**, 77/77 exact) | [randgun #167](https://github.com/randgun/sglang/pull/167), [#172](https://github.com/randgun/sglang/pull/172), [sglang1 #4](https://github.com/BourneSun0527/sglang1/pull/4), [#7](https://github.com/BourneSun0527/sglang1/pull/7)<br><sub>Merged</sub> |
+| **Verify metadata side-stream overlap** | Launches a dedicated NPU side stream before model prelude to overlap **173 serialized metadata tasks** (`380.6–403.3 µs`) with embedding/RoPE and share Indexer lengths across layers; 8× 950DT 128K step **-5.88% to -6.95%** (`-1.2–1.4 ms/step`, `+4.53%–8.04%` throughput; 0 stall on 4-node EP32) | [randgun #153](https://github.com/randgun/sglang/pull/153)<br><sub>Merged</sub> |
+| **Unified Decode, DSA dual-stream &amp; static ring commit** | Splits DSA projections for dual-stream Norm/RoPE overlap (**23/24** overlaps with GEMM), fuses Target Sinkhorn/post-ops &amp; Draft entry `HcPre → RmsNorm` (**2.9×**, `82.53 → 28.90 µs`, 0 extra `DynamicMxQuant` across 9/9 Gate→MoE windows), and folds 528B static-Verify SWA commit glue (`-11` tasks/step); 8× 950DT 128K stack reaches **15.74 ms/step** (**1,833.90 tok/s/NPU**, peak **15,116.34 tok/s** across 8 cards) | [randgun #156](https://github.com/randgun/sglang/pull/156), [sglang1 #1](https://github.com/BourneSun0527/sglang1/pull/1)<br><sub>Open</sub> |
+| **TileLang Main KV (`Norm+RoPE+FP4`) &amp; Indexer `QW`** | Single-kernel C1/C2 Main KV store preserving CANN 9.3 reduction order (**4.9×**, `108.1 → 22.2 µs/step`, 4,114 rows exact across rotary widths 64/128); strided TileLang Index-Q RoPE + MXFP4 + W scaling (`4.53 µs/call`, 212,064 rows byte-exact; 8× 950DT step `-3.64%`, throughput **+6.53%**) | [randgun #164](https://github.com/randgun/sglang/pull/164), [#166](https://github.com/randgun/sglang/pull/166)<br><sub>Open</sub> |
+| **Persistent SWA ring, Engram gate &amp; layer reuse** | Direct persistent SWA ring eliminates **160 KV copies/step** (`-587.85 µs` across 40 Target layers, bitwise-exact); unified Decode Engram gate cuts 2L gate **7.1×** (`216.3 → 30.3 µs`, `34 → 5` kernels/layer); Target int32 index &amp; Draft RoPE reuse cuts step `-2.42%` (`+4.15%` tok/s/NPU) | [randgun #165](https://github.com/randgun/sglang/pull/165), [#171](https://github.com/randgun/sglang/pull/171), [#169](https://github.com/randgun/sglang/pull/169)<br><sub>Open</sub> |
+| **DeepGEMM POD/URMA, 28-AIC MTE &amp; MegaGate fusion** | Integrates POD/URMA Combine (EP32/EP64 V0/V5 buckets, 384/416 slots), 28-AIC MTE dispatch (20/28 AIC), low-latency `kInterleaveNZ` FP4 MegaMoE pinning (`sglang1 #2`), FlashMLA Verify window + C1/C2 TopK length fusion (**9.9×** BS64 `17.27 → 1.75 µs`, 60/60 exact, `#8`), and round-robin routing inside `MegaGate` (simulator `43 → 0`, `460.4 → 227.6 µs`, `#12`) | [sglang1 #2](https://github.com/BourneSun0527/sglang1/pull/2) <sub>Open</sub><br>[randgun #189](https://github.com/randgun/sglang/pull/189), [sglang1 #14](https://github.com/BourneSun0527/sglang1/pull/14), [#8](https://github.com/BourneSun0527/sglang1/pull/8), [#12](https://github.com/BourneSun0527/sglang1/pull/12) <sub>Draft</sub> |
+| **8-host EP64 topology, failure sync &amp; TP32 Engram** | Parameterizes offline Decode launcher for 8-host EP64 (avoiding invalid 416/64 expert splits), adds atomic cross-node failure propagation &amp; delayed DP63 profiler sync, and extends fixed-slot split-column Engram AllToAll to multi-node TP32 Decode | [randgun #178](https://github.com/randgun/sglang/pull/178), [#179](https://github.com/randgun/sglang/pull/179) <sub>Open</sub><br>[#152](https://github.com/randgun/sglang/pull/152) <sub>Draft</sub> |
 
 <a id="prefill-work"></a>
 
-### Prefill scaling & Ascend release landings
+### Prefill scaling, hardware telemetry & Ascend release landings
 
 | Workstream | Mechanism &amp; measured impact | PR &amp; status |
 | --- | --- | --- |
-| **16K / 32K peak Prefill stack** | 16K MegaMoE physical staging, deferred NPU event fence, mHC FP32 workspace reuse &amp; YOCO tail graphs lift 8× 950DT 16K **`3,205 → 28,949`** (99.4% busy) and 32K **`OOM → 28,905 tok/s/NPU`** (4K tail `28,544`) | [randgun #138](https://github.com/randgun/sglang/pull/138), [#128](https://github.com/randgun/sglang/pull/128)<br><sub>Merged</sub> |
-| **DeepGEMM MegaMoE &amp; shared expert** | Fused Prefill DeepGEMM MegaMoE (**+21.8%** over AllGather) and fused local MXFP8 shared FFN (**+2.84%** Prefill, **+6.54–7.87%** Decode, 80/80 bitwise logits) | [randgun #41](https://github.com/randgun/sglang/pull/41), [#57](https://github.com/randgun/sglang/pull/57)<br><sub>Merged</sub> |
-| **Direct Engram AllToAll &amp; CPU affinity** | Direct column-shard Engram exchange lifts 128K/4K Prefill **+4.89%** (`-236 MiB` peak, bitwise-exact); per-device 12-core affinity stabilizes steady prefill (8/8 ranks verified) | [randgun #55](https://github.com/randgun/sglang/pull/55), [#125](https://github.com/randgun/sglang/pull/125), [#80](https://github.com/randgun/sglang/pull/80)<br><sub>Merged</sub> |
-| **Ascend/sglang release landings** | Eliminated Engram `LeftShift` int64 bottleneck to push 8× A5 128K serving to **29,553.51 tok/s (+3.70%)**, isolated DSpark phase config to fix `EZ0024`, and landed 910C hot-prefix optimizations | [Ascend #1530](https://github.com/Ascend/sglang/pull/1530), [#1535](https://github.com/Ascend/sglang/pull/1535), [#1543](https://github.com/Ascend/sglang/pull/1543)<br><sub>Merged</sub> |
+| **16K / 32K peak Prefill stack** | 16K MegaMoE physical staging, deferred NPU event fence, mHC FP32 workspace reuse &amp; YOCO tail graphs lift 8× 950DT 16K **`3,205 → 28,949`** (99.4% busy), 32K **`OOM → 28,905 tok/s/NPU`**, and 4K tail to **`28,544`**; paired with 2,519 DCMI V2 telemetry samples isolating `SW_EDP` throttling | [randgun #138](https://github.com/randgun/sglang/pull/138), [#128](https://github.com/randgun/sglang/pull/128)<br><sub>Merged</sub> |
+| **DeepGEMM MegaMoE &amp; shared expert** | Fused Prefill DeepGEMM MegaMoE (**+21.8%** over AllGather) and fused local MXFP8 shared-expert FFN (**+2.84%** Prefill, **+6.54–7.87%** Decode, 80/80 bitwise logits) | [randgun #41](https://github.com/randgun/sglang/pull/41), [#57](https://github.com/randgun/sglang/pull/57)<br><sub>Merged</sub> |
+| **Direct Engram AllToAll &amp; CPU affinity** | Direct column-shard Engram exchange lifts 128K/4K Prefill **+4.89%** (`-236 MiB` peak, bitwise-exact); per-device 12-core affinity stabilizes steady prefill across all 8 ranks | [randgun #55](https://github.com/randgun/sglang/pull/55), [#125](https://github.com/randgun/sglang/pull/125), [#80](https://github.com/randgun/sglang/pull/80)<br><sub>Merged</sub> |
+| **Ascend/sglang release landings** | Eliminated Engram `LeftShift` int64 bottleneck to push 8× A5 128K serving to **29,553.51 tok/s (+3.70%)**, isolated DSpark phase config to fix `EZ0024` crash, and landed 910C hot-prefix optimizations | [Ascend #1530](https://github.com/Ascend/sglang/pull/1530), [#1535](https://github.com/Ascend/sglang/pull/1535), [#1543](https://github.com/Ascend/sglang/pull/1543)<br><sub>Merged</sub> |
 
 <a id="npu-kernels"></a>
 
-## Ascend NPU kernels & determinism
+## Ascend NPU kernels & upstream operator engineering
 
-Device-side Ascend C, DeepGEMM-Ascend, CANNBot-DSL, and Triton kernel work focused on deterministic numerics, ABI extensions, and graph-capture compilation hygiene.
+Device-side Ascend C, FlashMLA, DeepGEMM-Ascend, CANNBot-DSL, and Triton kernel development focused on deterministic numerics, hardware-aware tiling, fused routing/combine ABIs, and graph-capture compilation hygiene.
 
-| Operator / area | Mechanism &amp; measured impact | PR &amp; status |
+| Operator / repository | Mechanism &amp; measured impact | PR &amp; status |
 | --- | --- | --- |
-| **QLI DMA TopK determinism** | Replaced scalar GM seed reads with one aligned 32-byte MTE2 DMA into UB, cutting tie drift **995 → 0** &amp; **1,058 → 0** rows (~0.3% cost) and unlocking **768/768** exact first tokens &amp; **256/256** bitwise FP32 logits | [kernel #1146](https://github.com/sgl-project/sgl-kernel-npu/pull/1146)<br><sub>Open</sub> |
-| **DeepGEMM-Ascend MegaMoE** | Optional `shared_input=(x, sf)` ABI for independent FP8 shared scales (`#50`) &amp; row-group Prefill Linear2 release (`#51`, **-4.14%** mixed rank sizes, 8/8 bitwise BF16) | [DeepGEMM #50](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/50)<br>[DeepGEMM #51](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51)<br><sub>Draft</sub> |
+| **`deepseek-ai/FlashMLA` FP8 scale transpose** | Parallelizes FP8 output-scale transpose in Ascend fused sparse decode for 64-head small batches fitting in one wave; 950DT 128K 3-layer attention replay **`21.47 → 20.93 µs/call`** | [FlashMLA #262](https://github.com/deepseek-ai/FlashMLA/pull/262)<br><sub>Open</sub> |
+| **DeepGEMM-Ascend MegaMoE, 28-AIC &amp; `MegaMHC + MegaGate`** | Optional `shared_input=(x, sf)` ABI (`#50`), row-group Prefill Linear2 release (`#51`, **-4.14%** mixed rank sizes, 8/8 bitwise BF16), plus SGLang Decode shared-expert Combine, 20/28-AIC MTE (6/6 exact) &amp; single-launch 24-AIC `MegaMHC + MegaGate` (`18.19 → 16.86 µs`, **-7.3%** at 32-row Verify, `#37`) | [DeepGEMM #50](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/50), [#51](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51)<br>[DeepGEMM-pub #37](https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/37)<br><sub>Draft</sub> |
+| **QLI DMA TopK determinism** | Replaced scalar GM seed reads with one aligned 32-byte MTE2 DMA into UB, eliminating tie drift **995 → 0** &amp; **1,058 → 0** rows (~0.3% cost) and unlocking **768/768** exact first tokens &amp; **256/256** bitwise FP32 logits | [kernel #1146](https://github.com/sgl-project/sgl-kernel-npu/pull/1146)<br><sub>Open</sub> |
+| **Large-tile greedy Markov sampling** | Switches greedy 129,280-vocab DSpark sampling to 4,096-element tiles (per-row partials **127 → 32**), cutting ACLGraph latency **BS8 `26.65 → 19.86 µs` (-25.5%)** &amp; **BS256 `581.04 → 329.55 µs` (1.76×)** with exact token-ID match and prebuilt 950DT wheel | [kernel #1181](https://github.com/sgl-project/sgl-kernel-npu/pull/1181)<br><sub>Draft</sub> |
 | **CANNBot-DSL DSv4.1 operators** | Co-built 7 compute &amp; metadata APIs ([kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*, [SGLang #47660](https://github.com/sgl-project/sglang/pull/47660)\*) and unified all public wrappers &amp; registry keys under `_dsl` | [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012)<br><sub>Merged</sub> |
 | **Triton allocator cache dedup** | Keys `alloc_extend` on 2,048-token loop blocks: cache entries **13 → 3**, cold compile + replay **37.54 → 7.37 s**, eliminating ~2.13 s EP16 stalls | [kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077)<br><sub>Open</sub> |
 
@@ -104,7 +118,7 @@ Device-side Ascend C, DeepGEMM-Ascend, CANNBot-DSL, and Triton kernel work focus
 
 ## Dynamic EPLB on Ascend
 
-In expert-parallel MoE, dynamic load balancing only pays off when gains on overloaded ranks exceed planning, weight migration, and routing-switch overhead.
+In expert-parallel MoE, dynamic load balancing only pays off when gains on overloaded ranks exceed planning, weight migration, and routing-switch overhead — while keeping ACLGraph-captured device pointers valid across rebalances.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/eplb-storage-dark.svg" />
@@ -113,7 +127,7 @@ In expert-parallel MoE, dynamic load balancing only pays off when gains on overl
 
 | Workstream | Mechanism &amp; measured impact | PR &amp; status |
 | --- | --- | --- |
-| **In-place NZ migration &amp; draft isolation** | Writable byte-view migration preserving FRACTAL_NZ padding, graph addresses &amp; FP4 format 50; **+36.93%** 910C W8A8 PD throughput (`2,648.89 → 3,627.05 tok/s`, E2E `50.49 → 36.39 s`) | [#47574](https://github.com/sgl-project/sglang/pull/47574), [#48751](https://github.com/sgl-project/sglang/pull/48751)\*, [#49701](https://github.com/sgl-project/sglang/pull/49701)<br><sub>Merged</sub> |
+| **In-place NZ migration &amp; draft isolation** | Writable byte-view migration preserving FRACTAL_NZ padding, graph addresses &amp; FP4 format 50, paired with speculative draft-stats isolation; **+36.93%** 910C W8A8 PD throughput (`2,648.89 → 3,627.05 tok/s`, E2E `50.49 → 36.39 s`, 3,072/3,072 identical texts) | [#47574](https://github.com/sgl-project/sglang/pull/47574), [#48751](https://github.com/sgl-project/sglang/pull/48751)\*, [#49701](https://github.com/sgl-project/sglang/pull/49701)<br><sub>Merged</sub> |
 | **Arch22 MegaMoE + EPLB shared weights** | Backs W13/W2 with one batched NZ allocation &amp; per-expert 2D views across 910C EP16 HCCL rebalances (zero double allocation or pointer shift) | [Ascend #1546](https://github.com/Ascend/sglang/pull/1546)<br><sub>Merged</sub> |
 | **Adaptive rebalance interval controller** | Rolling-window `recommend`/`auto` policies with P95 guardrails; 8× A5 PD `auto` D128 lifts median throughput **+29.4%** (`217.65 → 281.66 tok/s`, check `28.15 → 13.09 ms`) | [#53290](https://github.com/sgl-project/sglang/pull/53290)<br><sub>Open</sub> |
 | **Async HCCL P2P migration** | Stages weights layer-by-layer over a dedicated P2P group; EP16 worst forward step **11.48 → 3.79 ms** (step P95 `0.61 → 2.71 ms`) | [#50784](https://github.com/sgl-project/sglang/pull/50784)<br><sub>Open</sub> |
@@ -146,13 +160,21 @@ Paired run at `08865d168`: Ascend 910C, 16 cards / 32 chips (P+D), TP16/EP16/DP1
     <td width="50%" valign="top">
       <b><a href="https://github.com/AkiYangDev/mini-deepinfer">mini-DeepInfer</a></b><br />
       <sub>14 runnable lessons · CPU walkthroughs &amp; Ascend 910C</sub>
-      <p>A compact, runnable teaching inference engine tracing DeepInfer's execution design — scheduling, continuous batching, chunked prefill, KV-slot reclamation, and speculative decoding — running real Qwen3.5 (0.8B / 2B) generation on Ascend 910C.</p>
+      <p>A compact, runnable teaching inference engine tracing DeepInfer's execution design end to end — request scheduling, continuous batching, chunked prefill, KV-slot reclamation, and speculative decoding — running real Qwen3.5 (0.8B / 2B) generation on Ascend 910C.</p>
+      <ul>
+        <li>Step-by-step CPU trace lessons isolating one engine mechanism per stage</li>
+        <li>Real Ascend 910C backend running Qwen3.5 weights with deterministic verification</li>
+      </ul>
       <a href="https://github.com/AkiYangDev/mini-deepinfer">Explore repository</a>
     </td>
     <td width="50%" valign="top">
       <b><a href="https://akiyangdev.github.io/llm-inference-notes/">LLM Inference Notes</a></b><br />
       <sub>133 articles · 9 runnable labs · 34-article EPLB &amp; DeepInfer 950DT series</sub>
       <p>Long-form technical blog and engineering archive covering GPU/NPU architecture, collective communication, TileLang &amp; CANNBot-DSL kernels, SGLang &amp; DeepInfer internals, speculative decoding, and serving diagnostics.</p>
+      <ul>
+        <li><b>DeepInfer 950DT source series:</b> UDMA EPLB, 34 TileLang ops, mHC/Engram &amp; SGLang porting</li>
+        <li><b>34-article EPLB study guide:</b> GPU vs. NPU internals, physical storage migration &amp; interval control</li>
+      </ul>
       <a href="https://akiyangdev.github.io/llm-inference-notes/">Read blog</a> &nbsp;·&nbsp; <a href="https://akiyangdev.github.io/llm-inference-notes/series/">Reading atlas</a> &nbsp;·&nbsp; <a href="https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/">EPLB guide</a> &nbsp;·&nbsp; <a href="https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis/">DeepInfer 950DT</a>
     </td>
   </tr>
@@ -163,7 +185,7 @@ Paired run at `08865d168`: Ascend 910C, 16 cards / 32 chips (P+D), TP16/EP16/DP1
 
 ## Host path, runtime & full PR archive
 
-Beyond device kernels, serving efficiency depends on eliminating Python/host bottlenecks, redundant graph masks, and long-context prefix copy overhead.
+Beyond device kernels, serving efficiency depends on removing Python/host bottlenecks, trimming redundant ACLGraph masks, and preventing per-request copies in long-context prefix workloads.
 
 | Area | Engineering change &amp; measured impact | PR &amp; status |
 | --- | --- | --- |

@@ -53,14 +53,14 @@
 <table>
   <tr>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/7">128K Decode 瓶颈与跨机抖动拆解（#7）</a></b><br />
-      <sub>4 机 EP32 BS=8 / 64 · 128K 逐核拆解</sub>
-      <p>逐核拆解 4 机 EP32 上 SGLang 干净稳态单步 <b>14.253 ms</b>（忙率 99.4%，1,421 核）的算子构成：定量剥离并行拓扑与调度口径，定位 <code>~1.7 ms</code> 32 卡跨节点同步抖动根因，并排定最高收益的 P0 融合路径。</p>
+      <b>128K Decode 全图执行与多流重叠</b><br />
+      <sub>8 卡 950DT 与 4 机 EP32 · 17 项已合入</sub>
+      <p>通过 Verify 元数据侧流重叠、持久 SWA Ring 直读与 TileLang 核融合，将 4 机 EP32 稳态单步压至 <b>14.253 ms</b>（忙率 99.4%），8 卡 950DT 联合栈达 <b>15.74 ms / 1,834–1,890 tok/s/卡</b>。</p>
     </td>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/8">128K Prefill 爬坡与 SW_EDP 遥测定位（#8）</a></b><br />
+      <b>128K Prefill 爬坡与 SW_EDP 根因定位</b><br />
       <sub>8 卡 950DT 128K · 2,519 组 DCMI V2 遥测</sub>
-      <p>完整记录 16K Prefill 从 <code>3,205 → 28,949</code>、32K 从 <code>OOM → 28,905 tok/s/NPU</code>（4K 尾图 <code>28,544</code>）的逐核路线，并以 2,519 组 DCMI V2 功率/频率采样实证后十层 MegaMoE 变慢（<code>r = -0.93</code>）源于 ~950 W / 62°C 下的 <code>SW_EDP</code> 电流降频。</p>
+      <p>将 16K Prefill 从 <code>3,205 → 28,949</code>、32K 从 <code>OOM → 28,905 tok/s/NPU</code>（4K 尾图 <code>28,544</code>，<a href="https://github.com/randgun/sglang/pull/138">#138</a> <sub>已合入</sub>），并以 2,519 组 DCMI V2 采样实证后十层变慢（<code>r = -0.93</code>）源于 ~950 W / 62°C 的 <code>SW_EDP</code> 降频。</p>
     </td>
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/9">128 卡超节点：EP64 还是 EP128（#9）</a></b><br />

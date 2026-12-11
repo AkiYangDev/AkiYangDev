@@ -4,7 +4,7 @@
 
   <g transform="translate(22,20)">
     <rect x="0" y="2" width="4" height="16" rx="2" fill="#0f766e"/>
-    <text x="12" y="16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0d1b2e">8 卡 950DT · 128K Prefill 爬坡 (#8)</text>
+    <text x="12" y="16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0d1b2e">8 卡 950DT · 128K Prefill 爬坡</text>
     <rect x="374" y="0" width="90" height="20" rx="6" fill="#e4f6f3" stroke="#b2e2da" stroke-width="0.8"/>
     <text x="419" y="13.8" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#0f766e">已合入 #138</text>
     <text x="0" y="39" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="450" fill="#526785">CANN 9.3 · DP8/EP8 · 124K 命中 + 4K 新算（新算 tok/s/NPU）</text>
@@ -16,7 +16,7 @@
 
   <g transform="translate(553,20)">
     <rect x="0" y="2" width="4" height="16" rx="2" fill="#1d4ed8"/>
-    <text x="12" y="16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0d1b2e">950DT · Decode 与元数据核加速 (#7)</text>
+    <text x="12" y="16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0d1b2e">950DT · Decode 与元数据核加速</text>
     <rect x="364" y="0" width="100" height="20" rx="6" fill="#e8f0fe" stroke="#bfd5fb" stroke-width="0.8"/>
     <text x="414" y="13.8" text-anchor="middle" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#1d4ed8">TRACE 实测</text>
     <text x="0" y="39" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="450" fill="#526785">ACLGraph / 设备中位耗时（色条越短越快，青色=已合入）</text>

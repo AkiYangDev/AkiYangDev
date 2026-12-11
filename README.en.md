@@ -53,14 +53,14 @@ First-principles, trace-driven SGLang performance engineering across 8× Ascend 
 <table>
   <tr>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/7">128K Decode Bottleneck &amp; Jitter Audit (#7)</a></b><br />
-      <sub>4-node EP32 BS=8 / 64 · 128K trace audit</sub>
-      <p>Kernel-level audit of SGLang's <b>14.253 ms</b> clean 128K Decode step (99.4% device busy, 1,421 kernels) on 4-node EP32: decomposes per-operator device time, isolates <code>~1.7 ms</code> 32-card cross-node synchronization jitter, and quantifies the highest-leverage P0 fusion targets.</p>
+      <b>128K Decode &amp; Full-Graph Execution</b><br />
+      <sub>8× 950DT &amp; 4-node EP32 · 17 Merged PRs</sub>
+      <p>Drives 128K Decode down to <b>14.253 ms</b> clean step (99.4% busy on EP32) and <b>15.74 ms / 1,834–1,890 tok/s/NPU</b> on 8× 950DT via side-stream metadata overlap, persistent SWA rings, and TileLang kernel fusion.</p>
     </td>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/8">128K Prefill Scaling &amp; SW_EDP Telemetry (#8)</a></b><br />
+      <b>128K Prefill Scaling &amp; SW_EDP Telemetry</b><br />
       <sub>8× 950DT 128K · 2,519 DCMI V2 samples</sub>
-      <p>Kernel-by-kernel roadmap scaling 16K Prefill from <code>3,205 → 28,949</code> and 32K from <code>OOM → 28,905 tok/s/NPU</code> (4K tail <code>28,544</code>), plus 2,519 DCMI V2 power/clock samples proving late-layer MegaMoE slowdown (<code>r = -0.93</code>) is <code>SW_EDP</code> current throttling at ~950 W / 62°C.</p>
+      <p>Scales 16K Prefill from <code>3,205 → 28,949</code> and 32K from <code>OOM → 28,905 tok/s/NPU</code> (4K tail <code>28,544</code>, <a href="https://github.com/randgun/sglang/pull/138">#138</a> <sub>Merged</sub>), with 2,519 DCMI V2 samples proving late-layer slowdown (<code>r = -0.93</code>) is <code>SW_EDP</code> current throttling at ~950 W / 62°C.</p>
     </td>
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/9">128-Card Supernode: EP64 vs. EP128 (#9)</a></b><br />

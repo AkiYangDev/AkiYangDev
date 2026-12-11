@@ -62,9 +62,9 @@
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <b>128K Decode 多流重叠与核融合</b><br />
+      <b>128K Decode 多流重叠与全图执行</b><br />
       <sub>8 卡 950DT 与 EP32 · 10 项已合入</sub>
-      <p>侧流掩盖 173 个 Verify 元数据任务（单步 <b>-1.2–1.4 ms</b>，<a href="https://github.com/randgun/sglang/pull/153">#153</a>）、528B Draft SWA 与 MegaMoE 融合（<b>+14.55%</b>）、TileLang 主 KV（<b>4.9×</b>）与持久 SWA Ring（省 160 次搬运），联合栈跑到 <b>15.74 ms / 1,834 tok/s/卡</b>（<a href="https://github.com/randgun/sglang/pull/156">#156</a>）。</p>
+      <p>侧流掩盖 173 个 Verify 元数据任务（单步 <b>-1.2–1.4 ms</b>，<a href="https://github.com/randgun/sglang/pull/153">#153</a>）、528B Draft SWA 与 MegaMoE 融合（<b>+14.55%</b>，E2E P50 <b>-38%</b>，<a href="https://github.com/randgun/sglang/pull/148">#148</a>、<a href="https://github.com/randgun/sglang/pull/155">#155</a>），配合 DSA 双流与 Draft <code>HcPre</code>（<b>2.9×</b>），联合栈跑到 <b>15.74 ms / 1,834–1,890 tok/s/卡</b>（<a href="https://github.com/randgun/sglang/pull/156">#156</a>、<a href="https://github.com/BourneSun0527/sglang1/pull/1">sglang1 #1</a>）。</p>
     </td>
     <td width="33%" valign="top">
       <b>128K Prefill 峰值与 SW_EDP 定位</b><br />
@@ -72,9 +72,9 @@
       <p>通过 16K MegaMoE 物理分块、延迟同步与 YOCO 尾图，把 16K 从 <code>3,205</code> 拉到 <b>28,949</b>（忙率 99.4%）、32K 从 OOM 拉到 <b>28,905 tok/s/NPU</b>（<a href="https://github.com/randgun/sglang/pull/138">#138</a>），并以 2,519 组 DCMI 读数查实 <code>SW_EDP</code> 电流降频。</p>
     </td>
     <td width="33%" valign="top">
-      <b>教学引擎与 133 篇系统工程笔记</b><br />
-      <sub><code>mini-DeepInfer</code> · <code>LLM Inference Notes</code></sub>
-      <p>开源 14 课可运行引擎 <a href="https://github.com/AkiYangDev/mini-deepinfer">mini-DeepInfer</a>（CPU 逐步拆解 + 910C 实机跑 Qwen3.5），并长期维护 133 篇 <a href="https://akiyangdev.github.io/llm-inference-notes/">推理工程博客</a>（含 9 个实验、34 篇 EPLB 与 950DT 专题）。</p>
+      <b>Decode 核融合与持久 SWA Ring</b><br />
+      <sub>TileLang · Triton · ACLGraph</sub>
+      <p>单核完成 C1/C2 <code>Norm+RoPE+FP4</code> 主 KV 写回（<b>4.9×</b>，4,114 行逐位一致，<a href="https://github.com/randgun/sglang/pull/164">#164</a>）与 Indexer <code>QW</code> 融合（<b>+6.53%</b>，<a href="https://github.com/randgun/sglang/pull/166">#166</a>）；持久 SWA Ring 直读省 <b>160 次</b>搬运（<a href="https://github.com/randgun/sglang/pull/165">#165</a>），C1/C2 压缩行融合提速 <b>13.7×</b>（<a href="https://github.com/BourneSun0527/sglang1/pull/4">sglang1 #4</a>）。</p>
     </td>
   </tr>
 </table>

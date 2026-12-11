@@ -62,9 +62,9 @@ I am an **LLM inference systems engineer** contributing to `sgl-project/sglang`,
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <b>128K Decode Overlap &amp; Kernel Fusion</b><br />
+      <b>128K Decode Overlap &amp; Full-Graph Exec</b><br />
       <sub>8× 950DT &amp; EP32 · 10 Merged PRs</sub>
-      <p>Overlapped 173 Verify metadata tasks on a side stream (<b>-1.2–1.4 ms/step</b>, <a href="https://github.com/randgun/sglang/pull/153">#153</a>), landed 528B Draft SWA &amp; MegaMoE (<b>+14.55%</b>), TileLang Main KV (<b>4.9×</b>), and direct SWA rings (-160 copies), reaching <b>15.74 ms / 1,834 tok/s/NPU</b> (<a href="https://github.com/randgun/sglang/pull/156">#156</a>).</p>
+      <p>Overlapped 173 Verify metadata tasks on a side stream (<b>-1.2–1.4 ms/step</b>, <a href="https://github.com/randgun/sglang/pull/153">#153</a>), landed 528B Draft SWA &amp; MegaMoE (<b>+14.55%</b>, E2E P50 <b>-38%</b>, <a href="https://github.com/randgun/sglang/pull/148">#148</a>, <a href="https://github.com/randgun/sglang/pull/155">#155</a>), plus DSA dual-stream &amp; Draft <code>HcPre</code> (<b>2.9×</b>), reaching <b>15.74 ms / 1,834–1,890 tok/s/NPU</b> (<a href="https://github.com/randgun/sglang/pull/156">#156</a>, <a href="https://github.com/BourneSun0527/sglang1/pull/1">sglang1 #1</a>).</p>
     </td>
     <td width="33%" valign="top">
       <b>128K Prefill Peak &amp; SW_EDP Root-Cause</b><br />
@@ -72,9 +72,9 @@ I am an **LLM inference systems engineer** contributing to `sgl-project/sglang`,
       <p>16K MegaMoE physical staging, deferred event fences, and YOCO tail graphs scaled 16K <code>3,205 → 28,949</code> (99.4% busy) and 32K <code>OOM → 28,905 tok/s/NPU</code> (<a href="https://github.com/randgun/sglang/pull/138">#138</a>), backed by 2,519 DCMI samples proving <code>SW_EDP</code> current throttling.</p>
     </td>
     <td width="33%" valign="top">
-      <b>Teaching Engine &amp; 133 Engineering Notes</b><br />
-      <sub><code>mini-DeepInfer</code> · <code>LLM Inference Notes</code></sub>
-      <p>Built 14-lesson runnable engine <a href="https://github.com/AkiYangDev/mini-deepinfer">mini-DeepInfer</a> (CPU walkthroughs + real Qwen3.5 on 910C) and maintain 133 <a href="https://akiyangdev.github.io/llm-inference-notes/">inference engineering articles</a> (9 labs, 34-article EPLB &amp; 950DT series).</p>
+      <b>Decode Kernel Fusion &amp; Direct SWA Ring</b><br />
+      <sub>TileLang · Triton · ACLGraph</sub>
+      <p>Single-kernel C1/C2 <code>Norm+RoPE+FP4</code> Main KV writeback (<b>4.9×</b>, 4,114 rows exact, <a href="https://github.com/randgun/sglang/pull/164">#164</a>) &amp; Indexer <code>QW</code> epilogue (<b>+6.53%</b>, <a href="https://github.com/randgun/sglang/pull/166">#166</a>); direct persistent SWA ring cuts <b>160</b> copies/step (<a href="https://github.com/randgun/sglang/pull/165">#165</a>) and fused C1/C2 row prep hits <b>13.7×</b> (<a href="https://github.com/BourneSun0527/sglang1/pull/4">sglang1 #4</a>).</p>
     </td>
   </tr>
 </table>

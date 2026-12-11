@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#user-content-highlights">核心代表作</a> &nbsp;·&nbsp;
+  <a href="#user-content-highlights">重点工作</a> &nbsp;·&nbsp;
   <a href="#user-content-eplb-work">动态 EPLB</a> &nbsp;·&nbsp;
   <a href="#user-content-npu-kernels">上游算子核</a> &nbsp;·&nbsp;
   <a href="#user-content-deepseek-v41">Decode 与 Prefill</a> &nbsp;·&nbsp;
@@ -40,9 +40,7 @@
 
 <a id="highlights"></a>
 
-## 核心代表作
-
-先把最有代表性的六项工作放在前面，细节和完整 PR 列表在下面各节展开。
+## 重点工作
 
 <table>
   <tr>

@@ -40,9 +40,7 @@ I am an **LLM inference systems engineer** contributing to `sgl-project/sglang`,
 
 <a id="highlights"></a>
 
-## Selected highlights
-
-Six representative pieces of work up front; details and the full PR list follow below.
+## Highlights
 
 <table>
   <tr>

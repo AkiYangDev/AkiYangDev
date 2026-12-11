@@ -42,7 +42,7 @@ I am an **LLM inference systems engineer** contributing to `sgl-project/sglang`,
 
 ## Selected highlights
 
-Six flagship pieces of work ranked by **technical depth, measured impact, and upstream reach** across core repos, device kernels, and cluster-scale serving:
+Six representative pieces of work up front; details and the full PR list follow below.
 
 <table>
   <tr>
@@ -123,7 +123,7 @@ Paired run at `08865d168`: Ascend 910C, 16 cards / 32 chips (P+D), TP16/EP16/DP1
 
 ## Ascend NPU kernels & upstream operators
 
-Kernel work across `sgl-kernel-npu`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and CANNBot-DSL — ordered by engineering depth: numerical determinism, small-batch tiling, fused ABIs, and graph-capture compile hygiene.
+Kernel work across `sgl-kernel-npu`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and CANNBot-DSL — mostly fixing numerical nondeterminism, small-batch tiling, fused ABIs, and graph-capture compile bloat.
 
 | Operator / repository | What changed &amp; measured result | PR &amp; status |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ Most of this work runs on 8× Ascend 950DT (CANN 9.3), 4-node EP32 / 8-node EP64
 
 ### Decode, DSpark & full-graph fusion (8× 950DT & EP32 / EP64)
 
-Across 40 Target layers and 3 DSpark Draft layers, low-latency Decode step time is rarely limited by GEMMs alone — eager tail gaps, per-layer KV copies, redundant quantization, and small metadata launches add up fast. Ordered from merged core wins to high-impact open fusions (benchmark launchers and routing simulators live in the archive drawer below):
+Across 40 Target layers and 3 DSpark Draft layers, low-latency Decode step time is rarely limited by GEMMs alone — eager tail gaps, per-layer KV copies, redundant quantization, and small metadata launches add up fast. Merged changes are listed first, followed by active fusions (benchmark launchers and routing simulators live in the archive drawer below):
 
 | Workstream | What changed &amp; measured result | PR &amp; status |
 | --- | --- | --- |

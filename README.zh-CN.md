@@ -43,7 +43,7 @@
 
 ## Prefill、Decode 与超节点性能工程
 
-在 8 卡 Ascend 950DT（CANN 9.3）、4 机 EP32 / 8 机 EP64 集群以及 Ascend 910C 上，面向 DeepInfer 与 vLLM-Ascend 开展逐核 trace 对标与端到端优化；每个性能 PR 均附可复现 A/B 脚本、逐位或逐 token 回归门禁，以及可直接导入 Perfetto / MindStudio 的设备 trace。
+在 8 卡 Ascend 950DT（CANN 9.3）、4 机 EP32 / 8 机 EP64 集群以及 Ascend 910C 上，围绕 SGLang 开展基于硬件遥测与逐核 trace 的全链路性能工程；每个性能 PR 均附可复现 A/B 脚本、逐位或逐 token 回归门禁，以及可直接导入 Perfetto / MindStudio 的设备 trace。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/bench-950dt-zh-dark.svg" />
@@ -53,19 +53,19 @@
 <table>
   <tr>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/7">Decode 对标 vLLM-Ascend（#7）</a></b><br />
+      <b><a href="https://github.com/AkiYangDev/sglang/issues/7">128K Decode 瓶颈与跨机抖动拆解（#7）</a></b><br />
       <sub>4 机 EP32 BS=8 / 64 · 128K 逐核拆解</sub>
-      <p>拆解 SGLang 干净稳态单步 <b>14.253 ms</b>（忙率 99.4%，1,421 核）对比 vLLM-Ascend <code>d5b83dd</code>（<code>10.727 ms</code> EP64）：剥离 <code>1.33 ms</code> EP32 权重/模拟差得到 <code>~2.20 ms</code> 纯净差距，定位 <code>~1.7 ms</code> 跨机抖动并排定 P0 融合优先级。</p>
+      <p>逐核拆解 4 机 EP32 上 SGLang 干净稳态单步 <b>14.253 ms</b>（忙率 99.4%，1,421 核）的算子构成：定量剥离并行拓扑与调度口径，定位 <code>~1.7 ms</code> 32 卡跨节点同步抖动根因，并排定最高收益的 P0 融合路径。</p>
     </td>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/8">Prefill 对标 DeepInfer（#8）</a></b><br />
+      <b><a href="https://github.com/AkiYangDev/sglang/issues/8">128K Prefill 爬坡与 SW_EDP 遥测定位（#8）</a></b><br />
       <sub>8 卡 950DT 128K · 2,519 组 DCMI V2 遥测</sub>
       <p>完整记录 16K Prefill 从 <code>3,205 → 28,949</code>、32K 从 <code>OOM → 28,905 tok/s/NPU</code>（4K 尾图 <code>28,544</code>）的逐核路线，并以 2,519 组 DCMI V2 功率/频率采样实证后十层 MegaMoE 变慢（<code>r = -0.93</code>）源于 ~950 W / 62°C 下的 <code>SW_EDP</code> 电流降频。</p>
     </td>
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/9">128 卡超节点：EP64 还是 EP128（#9）</a></b><br />
       <sub><code>950DT-PC16 UBL128</code> · 显存、通信与故障域</sub>
-      <p>综合 DeepInfer Pareto 曲线、144 GB HBM 预算（EP64 仍有 <code>~90–100 GiB</code> KV 余量）、BS=64 算力上限、Draft AllToAll 小包扇出与 UB 故障域，论证连续半区 <b>2×EP64</b> 优于整机 <b>1×EP128</b>。</p>
+      <p>综合硬件 Pareto 拐点、144 GB HBM 预算（EP64 仍有 <code>~90–100 GiB</code> KV 余量）、BS=64 算力上限、Draft AllToAll 小包扇出与 UB 故障域，论证连续半区 <b>2×EP64</b> 优于整机 <b>1×EP128</b>。</p>
     </td>
   </tr>
 </table>

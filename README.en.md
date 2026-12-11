@@ -43,7 +43,7 @@ I am an **LLM inference systems engineer** contributing across `sgl-project/sgla
 
 ## Prefill, Decode & supernode performance engineering
 
-Trace-driven SGLang optimization benchmarked head-to-head against DeepInfer and vLLM-Ascend across 8× Ascend 950DT (CANN 9.3), 4-node EP32 / 8-node EP64 clusters, and Ascend 910C. Every performance PR ships with reproducible A/B launchers, bitwise or token-ID regression gates, and downloadable Perfetto / MindStudio traces.
+First-principles, trace-driven SGLang performance engineering across 8× Ascend 950DT (CANN 9.3), 4-node EP32 / 8-node EP64 clusters, and Ascend 910C. Every performance PR ships with reproducible A/B launchers, bitwise or token-ID regression gates, and downloadable Perfetto / MindStudio traces.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/bench-950dt-en-dark.svg" />
@@ -53,19 +53,19 @@ Trace-driven SGLang optimization benchmarked head-to-head against DeepInfer and 
 <table>
   <tr>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/7">Decode Gap vs. vLLM-Ascend (#7)</a></b><br />
+      <b><a href="https://github.com/AkiYangDev/sglang/issues/7">128K Decode Bottleneck &amp; Jitter Audit (#7)</a></b><br />
       <sub>4-node EP32 BS=8 / 64 · 128K trace audit</sub>
-      <p>Decomposes SGLang's <b>14.253 ms</b> clean step (99.4% device busy, 1,421 kernels) against vLLM-Ascend <code>d5b83dd</code> (<code>10.727 ms</code> EP64): separates <code>1.33 ms</code> EP32 weight/sim offset from the true <code>~2.20 ms</code> kernel gap, pinpoints <code>~1.7 ms</code> 32-card cross-node jitter, and ranks the top P0 fusion levers.</p>
+      <p>Kernel-level audit of SGLang's <b>14.253 ms</b> clean 128K Decode step (99.4% device busy, 1,421 kernels) on 4-node EP32: decomposes per-operator device time, isolates <code>~1.7 ms</code> 32-card cross-node synchronization jitter, and quantifies the highest-leverage P0 fusion targets.</p>
     </td>
     <td width="33%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/sglang/issues/8">Prefill Scaling vs. DeepInfer (#8)</a></b><br />
+      <b><a href="https://github.com/AkiYangDev/sglang/issues/8">128K Prefill Scaling &amp; SW_EDP Telemetry (#8)</a></b><br />
       <sub>8× 950DT 128K · 2,519 DCMI V2 samples</sub>
       <p>Kernel-by-kernel roadmap scaling 16K Prefill from <code>3,205 → 28,949</code> and 32K from <code>OOM → 28,905 tok/s/NPU</code> (4K tail <code>28,544</code>), plus 2,519 DCMI V2 power/clock samples proving late-layer MegaMoE slowdown (<code>r = -0.93</code>) is <code>SW_EDP</code> current throttling at ~950 W / 62°C.</p>
     </td>
     <td width="33%" valign="top">
       <b><a href="https://github.com/AkiYangDev/sglang/issues/9">128-Card Supernode: EP64 vs. EP128 (#9)</a></b><br />
       <sub><code>950DT-PC16 UBL128</code> · HBM &amp; UB trade-off</sub>
-      <p>Synthesizes DeepInfer Pareto curves, per-rank HBM budgeting (<code>~90–100 GiB</code> KV headroom left at EP64 on 144 GB HBM), MegaMoE compute ceilings near BS=64, Draft AllToAll fan-out, and UB fault domains to recommend contiguous half-plane <b>2×EP64</b> over <b>1×EP128</b>.</p>
+      <p>Synthesizes hardware Pareto ceilings, per-rank HBM budgeting (<code>~90–100 GiB</code> KV headroom left at EP64 on 144 GB HBM), MegaMoE compute limits near BS=64, Draft AllToAll fan-out, and UB fault domains to recommend contiguous half-plane <b>2×EP64</b> over <b>1×EP128</b>.</p>
     </td>
   </tr>
 </table>

@@ -19,11 +19,11 @@
   <a href="https://akiyangdev.github.io/llm-inference-notes/">Notes</a>
 </p>
 
-I’m an **LLM inference systems engineer**.
+I’m an **LLM inference systems engineer** focused on **deploying and optimizing DeepSeek at scale on Ascend NPUs**.
 
-I built **dynamic expert load balancing (EPLB)** for SGLang on Ascend, optimized cross-device weight migration and implemented **asynchronous EPLB**. My work in `sgl-project/sglang` and `Ascend/sglang` also covers long-context scheduling, prefix caching, disaggregated serving, multi-node communication and DSpark speculative decoding.
+I developed [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [**asynchronous EPLB**](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while expert weights move. My work also covers serving 128K contexts, separating prefill from decode, optimizing multi-node communication and running DSpark speculative decoding with multi-stream graph replay.
 
-I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) and ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235). I contribute to `deepseek-ai/FlashMLA`, write Ascend C, TileLang and CANNBot-DSL kernels, and test the reliability of `InferRSI` benchmarks.
+I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722), I fix benchmark errors and write regression tests for cases such as inflated token counts and truncated responses.
 
 <a id="at-a-glance"></a>
 
@@ -32,7 +32,7 @@ I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/dee
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/metrics-en-mobile-dark.svg" />
     <source media="(max-width: 600px)" srcset="assets/metrics-en-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-en-dark.svg" />
-    <img src="assets/metrics-en-light.svg" width="100%" alt="EPLB output throughput +36.93%, 4.14% lower MegaMoE latency in a mixed-row EP8 test, 3,744.71 steady-state output tok/s/NPU with 99.90% prefix reuse in 128K decode and 28,949 new tok/s/NPU in prefill." />
+    <img src="assets/metrics-en-light.svg" width="100%" alt="Enabling dynamic EPLB raised service output throughput by 36.93%. In an EP8 replay with mixed row counts, MegaMoE kernel latency fell 4.14% versus the initial PR. At 128K, steady decode reached 3,744.71 output tok/s/NPU with 576 concurrent requests and 99.90% prefix reuse. Round-robin prefill reached 28,949 new tok/s/NPU at 16K per step and 4K new tokens per request." />
   </picture>
 </p>
 
@@ -62,7 +62,7 @@ I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/dee
     <td width="33%" valign="top">
       <b>Large-batch prefill</b><br />
       <sub><code>randgun/sglang</code></sub>
-      <p>I tiled MegaMoE and reused Engram buffers to fit 32K chunks. Full 32K steps later reached <b>28,905 new tok/s/NPU</b> with round-robin routing.</p>
+      <p>Tiling and buffer reuse let 32K chunks fit in memory. With round-robin routing, 16K and 32K steps reached <b>28,949</b> and <b>28,905 new tok/s/NPU</b>, respectively.</p>
       <sub><a href="https://github.com/randgun/sglang/pull/128">#128</a> · <a href="https://github.com/randgun/sglang/pull/138">#138</a></sub>
     </td>
     <td width="33%" valign="top">
@@ -127,12 +127,12 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </tr>
   <tr>
     <td><b>Weight migration</b></td>
-    <td>Move complete NZ and packed FP4 blocks through byte views. Reuse the TP group when it spans all ranks and exclude draft graph warmup and capture from target statistics. Median prefill rebalance time fell from <b>696 to 611 ms</b>.</td>
+    <td>Move complete NZ and packed FP4 blocks through byte views. Reuse the TP group when it spans all ranks and exclude draft graph warmup and capture from target statistics. With EPLB on in both runs, median prefill rebalance time over three rounds fell from <b>696 to 611 ms</b>.</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/49701">#49701</a></td>
   </tr>
   <tr>
     <td><b>Async migration</b></td>
-    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. Identical layer replays took <b>120.91 → 13.45 ms</b> at the median.</td>
+    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. In an isolated replay of 32 single-layer changes with 26 staging rows, median transfer and installation time fell from <b>120.91 to 13.45 ms</b>.</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></td>
   </tr>
 </table>
@@ -146,7 +146,7 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </picture>
 </p>
 
-On a DeepSeek V4 Flash copy workload with 16 Ascend 910Cs, enabling EPLB raised output throughput **36.93%** and cut mean end-to-end latency **27.91%**. Mean time per output token rose **18.82%**. Outputs matched across all 3,072 request pairs.
+**Dynamic EPLB on vs. off** — On a DeepSeek V4 Flash long-text copy task across 16 Ascend 910Cs, enabling EPLB raised service output throughput by **36.93%** over the same 300-second window. Mean end-to-end latency fell **27.91%**, while mean time per output token rose **18.82%**. All 3,072 pairs of outputs matched.
 
 <details>
 <summary>EPLB measurements · throughput, latency and migration costs</summary>
@@ -235,12 +235,12 @@ The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, eac
   </tr>
   <tr>
     <td><b>Shared prefixes</b></td>
-    <td>I reduced copies during prefix insertion, reused DSpark commit kernels and overlapped part of the Q and KV computation. All 2,304 requests succeeded. The 1,719 requests in the steady window yielded <b>3,744.71 output tok/s/NPU</b> at a mean TPOT of 17.637 ms.</td>
+    <td>I reduced copies during prefix insertion, reused DSpark commit kernels and overlapped part of the Q and KV computation. All 2,304 requests succeeded. The 1,719 requests in the 58.76-second steady-state window yielded <b>3,744.71 output tok/s/NPU</b> at a mean TPOT of 17.637 ms.</td>
     <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1603">#1603</a><br /><a href="https://github.com/AkiYangDev/sglang/issues/12">Run logs</a><br /><a href="https://github.com/AkiYangDev/sglang/blob/eb080b7aa25240cf5b376454500c87e00d9d1106/s576m-verified.json">Window data</a></td>
   </tr>
   <tr>
     <td><b>Target verification</b></td>
-    <td>Graph replay queued 173 metadata tasks before embedding. I moved verification setup to a side stream to overlap it with embedding and RoPE. With four requests per DP rank on eight 950DTs, mean model step time fell by <b>6.95%</b> and <b>5.88%</b> in two comparisons.</td>
+    <td>Graph replay queued 173 metadata tasks before embedding. I moved verification setup to a side stream to overlap it with embedding and RoPE. With four requests per DP rank on eight 950DTs, mean decode step time fell in two full-model tests by <b>6.95%</b> and <b>5.88%</b>.</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/153">#153</a></td>
   </tr>
   <tr>
@@ -276,7 +276,7 @@ The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, eac
 
 ### Prefill · Chunking and communication across NPUs
 
-Each **128K** request reused 124K cached tokens, leaving **4K** to compute. With round-robin routing on eight 950DTs, each DP rank processed four or eight requests per step, giving **16K or 32K** new tokens. Throughput counts only new tokens over ten full steps after warmup.
+Each **128K** request reused 124K cached tokens, leaving **4K** to compute. With EPLB off and round-robin routing on eight 950DTs, each DP rank processed four or eight requests per step, giving **16K or 32K** new tokens. Throughput counts only new tokens over ten full steps after warmup.
 
 <table>
   <tr>
@@ -387,7 +387,7 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
   </tr>
   <tr>
     <td><b>Shared expert</b></td>
-    <td>I fused shared and routed expert execution. On eight 950DTs, 4K prefill throughput rose <b>2.84%</b>. Two fixed-input decode runs gained <b>6.54%</b> and <b>7.87%</b>.</td>
+    <td>I fused shared and routed expert execution. In full-model tests on eight 950DTs with 4K new tokens per request, prefill throughput rose <b>2.84%</b>. Two fixed-input decode runs gained <b>6.54%</b> and <b>7.87%</b>.</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/41">#41</a> <a href="https://github.com/randgun/sglang/pull/57">#57</a></td>
   </tr>
   <tr>
@@ -486,11 +486,11 @@ MoE outputs matched layer by layer with shared-expert fusion on and off. But two
 
 <a id="host-and-runtime"></a>
 
-## InferRSI · Performance measurement and output quality
+## InferRSI · Benchmark reliability
 
-I filed [**12 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted **four fixes** across Qwen4 disaggregated serving, time to first token and Qwen3-TTS. I used fixed inputs, controlled timestamps and injected failures to test whether the benchmarks could distinguish speedups from measurement errors and failed requests.
+I filed [**16 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted [**10 pull requests**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev) for benchmarks covering Qwen4 disaggregated serving, Qwen4 time to first token and Qwen3-TTS. I used CPU replays and local test servers to reproduce scoring errors, then turned those cases into regression tests.
 
-How did decode throughput rise **54.24%** when both requests finished later? In a [Qwen4 PD CPU replay](https://github.com/InferMatrixLab/InferRSI/issues/1684), I held output lengths fixed and varied only the timestamps. The first token arrived 250 ms later and the last just 35.5 ms later, shortening the decode window. Wall throughput, including 10 ms of overhead, fell **4.69%**.
+In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues/1684), I sent two requests together, each with 32 output tokens. I changed only the timestamps. Both requests finished later, yet **decode throughput rose 54.24%**. The first token arrived 250 ms later and the last just 35.5 ms later, shrinking the decode window. Measured from dispatch through the end of the run, **output throughput fell 4.69%**.
 
 <p align="center">
   <picture>
@@ -501,75 +501,83 @@ How did decode throughput rise **54.24%** when both requests finished later? In 
   </picture>
 </p>
 
-### Qwen4 fixes I submitted
+### Timing and request collection
 
 <table>
   <tr>
-    <th align="left" width="156">Area</th>
-    <th align="left" width="530">Reproduction and fix</th>
-    <th align="left" width="160">Issue → PR</th>
+    <th align="left" width="196">Issue → PR</th>
+    <th align="left" width="650">What I reproduced and changed</th>
   </tr>
   <tr>
-    <td><b>Needle recall</b></td>
-    <td>Appending a letter to every confirmation code still scored <b>6/6</b>. My fix checks the entire code while allowing adjacent Chinese characters.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a></td>
+    <td><b>Token counts</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1716">#1716</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1722">#1722</a></sub></td>
+    <td>With a 128-token cap and a fixed 280 ms span, reporting 129 tokens changed TPOT from <b>2.2047 to 2.1875 ms/token</b>, enough to pass a 2.2 ms/token limit. My fix rejects excess counts at collection and marks the replay inconclusive.</td>
   </tr>
   <tr>
-    <td><b>Throughput</b></td>
-    <td>Workers wrote JSON while requests waited in the queue. I moved writes past the timer and final metric snapshots to keep disk latency out of throughput.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></td>
+    <td><b>Throughput timing</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></sub></td>
+    <td>Workers wrote JSON while requests waited in the queue. I moved writes past the timer and final metric snapshots to keep disk latency out of the measurement.</td>
   </tr>
   <tr>
-    <td><b>Latency limits</b></td>
-    <td>Runs failed at the exact minimum TTFT improvement or maximum TPOT. I corrected both boundary checks.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></td>
+    <td><b>Pass thresholds</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1719">#1719</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></sub></td>
+    <td>At fixed output length, cutting decode time from 13.2 s to 12 s raised throughput by exactly <b>10%</b>. Rounding turned that pass into a failure. I corrected the throughput, TTFT and TPOT checks and tested the throughput cutoff at ±1 ns.</td>
   </tr>
   <tr>
-    <td><b>Repetition</b></td>
-    <td>Removing spaces from 32 repetitions of one word bypassed the 5-gram check. My fix raised the detected repetition score from 0% to 96.88% on that synthetic sample.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></td>
+    <td><b>Local requests</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1715">#1715</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1721">#1721</a></sub></td>
+    <td>Readiness checks passed, but benchmark requests went to a proxy. I made probes, tokenization and generation use the same proxy rules. All <b>seven</b> local requests went directly to the server in each tokenizer mode.</td>
   </tr>
 </table>
 
-### Further findings in Qwen3-TTS and Qwen4
+### Output quality and response integrity
 
 <table>
   <tr>
-    <th align="left" width="156">Area</th>
-    <th align="left" width="530">What I reproduced</th>
-    <th align="left" width="160">Issue</th>
+    <th align="left" width="196">Issue → PR</th>
+    <th align="left" width="650">What I reproduced and changed</th>
   </tr>
   <tr>
-    <td><b>TTS timeout</b></td>
-    <td>One of 12 requests ended with a timeout, yet the run passed and reported a speedup. I reproduced it with and without HTTP chunking.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a></td>
+    <td><b>Stream completion</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1717">#1717</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1723">#1723</a></sub></td>
+    <td>A later <code>stop</code> could hide an earlier <code>length</code>. I updated both Qwen4 collectors to reject conflicting finish reasons for the same choice in either order and record both values.</td>
   </tr>
   <tr>
-    <td><b>Truncated WAV</b></td>
-    <td>An 8-byte WAV returned an inconclusive verdict. A 4-byte header raised EOFError and produced no JSON result.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></td>
+    <td><b>Qwen3-TTS</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1720">#1720</a></sub></td>
+    <td>One of 12 requests returned valid audio but timed out. The run still earned a speedup. My fix requires an explicit <code>stop</code> on the final audio event. A timeout makes the replay inconclusive.</td>
   </tr>
   <tr>
-    <td><b>Decode threshold</b></td>
-    <td>Two runs gained exactly 10%, but only one passed. Recomputing both ratios from integer nanoseconds isolated a rounding error.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a></td>
+    <td><b>Needle recall</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1718">#1718</a></sub></td>
+    <td>One of six codes had an extra character, yet all six earned credit. I made collection and replay match complete codes in both tasks. Recall fell from <b>6/6 to 5/6</b> on that test, while valid codes next to Chinese text still matched.</td>
   </tr>
   <tr>
-    <td><b>TTFT recall</b></td>
-    <td>In the separate TTFT task, I appended a letter to each of six codes. All six wrong answers still received full credit.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a></td>
+    <td><b>Repetition</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></sub></td>
+    <td>Writing <code>repeat</code> 32 times without spaces scored 0% repetition. I added a periodicity check that scored the same synthetic sample at <b>96.88%</b>. Both scorers agreed on all 128 real outputs I compared.</td>
+  </tr>
+</table>
+
+<details>
+<summary>Further findings · MTP counters, TTFT P95 and audio evaluation</summary>
+
+<table>
+  <tr>
+    <th align="left" width="196">Issue</th>
+    <th align="left" width="650">What I reproduced</th>
   </tr>
   <tr>
-    <td><b>TTFT P95</b></td>
+    <td><b>Missing counters</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></sub></td>
+    <td>One missing sample inflated accepted tokens per draft from 1.5 to 11.5 in a synthetic 1P1D replay. Another missing counter was treated as a negative delta and halted collection.</td>
+  </tr>
+  <tr>
+    <td><b>TTFT P95</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></sub></td>
     <td>With a 100 ms baseline and a 15% allowance, the evaluator and both iterative checks rejected exactly 115 ms.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></td>
   </tr>
   <tr>
-    <td><b>Missing counters</b></td>
-    <td>One missing sample inflated accepted tokens per draft from 1.5 to 11.5 in a 1P1D replay. Another missing counter was treated as a negative delta and halted collection.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></td>
+    <td><b>Audio thresholds</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a></sub></td>
+    <td>The evaluator rejected a 5% duration change and a 10% improvement in real-time factor even though each met its respective limit.</td>
+  </tr>
+  <tr>
+    <td><b>Truncated WAV</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></sub></td>
+    <td>An 8-byte WAV returned an inconclusive verdict. A 4-byte header raised EOFError and produced no JSON result.</td>
   </tr>
 </table>
+
+</details>
 
 <a id="projects"></a>
 

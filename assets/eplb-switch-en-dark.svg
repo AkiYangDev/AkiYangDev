@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="230" viewBox="0 0 1040 230" role="img" aria-label="Async EPLB · Switching between steps">
+<title>Async EPLB · Switching between steps</title>
+<desc>Inference uses the current layout while HCCL stages expert weights for one layer. Only after all ranks agree does the runtime switch weights and routing together between forwards.</desc>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<rect x="0" y="0" width="1040" height="230" rx="15" fill="#121e2c"/>
+<text x="22" y="37" font-size="24" font-weight="650" fill="#e6edf7" text-anchor="start">Async EPLB · Switching between steps</text>
+<text x="1018" y="36" font-size="17" font-weight="500" fill="#a9bed5" text-anchor="end">One layer · Schematic, not to scale</text>
+<text x="22" y="94" font-size="18" font-weight="620" fill="#e6edf7" text-anchor="start">Model</text>
+<text x="22" y="166" font-size="18" font-weight="620" fill="#e6edf7" text-anchor="start">Worker</text>
+<rect x="143" y="67" width="216" height="41" rx="7" fill="#203e5e"/>
+<text x="251.0" y="94" font-size="18" font-weight="610" fill="#91c2ff" text-anchor="middle">Step 1 · Current layout</text>
+<rect x="367" y="67" width="216" height="41" rx="7" fill="#203e5e"/>
+<text x="475.0" y="94" font-size="18" font-weight="610" fill="#91c2ff" text-anchor="middle">Step 2 · Current layout</text>
+<rect x="143" y="139" width="440" height="41" rx="7" fill="#173e45"/>
+<text x="363.0" y="166" font-size="18" font-weight="610" fill="#6ddbd2" text-anchor="middle">Stage missing weights over HCCL</text>
+<path d="M585 87 H629 m-5 -5 5 5 -5 5" fill="none" stroke="#6ddbd2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M585 159 H629 m-5 -5 5 5 -5 5" fill="none" stroke="#6ddbd2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="633" y="67" width="175" height="113" rx="8" fill="#173e45"/>
+<text x="720.5" y="94" font-size="18" font-weight="650" fill="#6ddbd2" text-anchor="middle">All ranks ready</text>
+<path d="M645 108h151" fill="none" stroke="#6ddbd2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720.5" y="136" font-size="18" font-weight="600" fill="#e6edf7" text-anchor="middle">Update weights</text>
+<text x="720.5" y="161" font-size="17" font-weight="500" fill="#e6edf7" text-anchor="middle">and routes in place</text>
+<path d="M809 87 H841 m-5 -5 5 5 -5 5" fill="none" stroke="#91c2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="845" y="67" width="173" height="41" rx="7" fill="#91c2ff"/>
+<text x="931.5" y="94" font-size="18" font-weight="610" fill="#0d1117" text-anchor="middle">New layout</text>
+<text x="22" y="210" font-size="17" font-weight="500" fill="#a9bed5" text-anchor="start">If a rank is still busy, the old layout stays active. Weight addresses stay fixed when all ranks switch.</text>
+</g>
+</svg>

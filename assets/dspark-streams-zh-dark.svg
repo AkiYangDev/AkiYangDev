@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="256" viewBox="0 0 1040 256" role="img" aria-label="DSpark · 校验准备与前向计算并行">
+<title>DSpark · 校验准备与前向计算并行</title>
+<desc>主流执行 embedding 和 RoPE 时，侧流准备校验数据。Attention 的数据先就绪，Indexer 的页表稍后就绪，各自在首次使用时等待。</desc>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<rect x="0" y="0" width="1040" height="256" rx="15" fill="#121e2c"/>
+<text x="22" y="37" font-size="24" font-weight="650" fill="#e6edf7" text-anchor="start">DSpark · 校验准备与前向计算并行</text>
+<text x="1018" y="36" font-size="17" font-weight="500" fill="#a9bed5" text-anchor="end">两次就绪通知 · 时序示意，不按比例</text>
+<text x="22" y="93" font-size="19" font-weight="620" fill="#e6edf7" text-anchor="start">主流</text>
+<text x="22" y="176" font-size="19" font-weight="620" fill="#e6edf7" text-anchor="start">侧流</text>
+<rect x="151" y="66" width="346" height="41" rx="7" fill="#203e5e"/>
+<text x="324.0" y="93" font-size="18" font-weight="610" fill="#91c2ff" text-anchor="middle">Embedding  +  RoPE</text>
+<rect x="505" y="66" width="297" height="41" rx="7" fill="#91c2ff"/>
+<text x="653.5" y="93" font-size="18" font-weight="610" fill="#0d1117" text-anchor="middle">Attention</text>
+<rect x="810" y="66" width="208" height="41" rx="7" fill="#91c2ff"/>
+<text x="914.0" y="93" font-size="18" font-weight="610" fill="#0d1117" text-anchor="middle">Indexer</text>
+<rect x="151" y="149" width="351" height="41" rx="7" fill="#173e45"/>
+<text x="326.5" y="176" font-size="18" font-weight="610" fill="#6ddbd2" text-anchor="middle">KV 槽位、RoPE 位置与注意力元数据</text>
+<rect x="510" y="149" width="297" height="41" rx="7" fill="#173e45"/>
+<text x="658.5" y="176" font-size="18" font-weight="610" fill="#6ddbd2" text-anchor="middle">Indexer 页表与调度表</text>
+<path d="M492 149 V141 Q492 135 498 135 H511 Q517 135 517 129 V110 m-4 5 4 -5 4 5" fill="none" stroke="#6ddbd2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="492" cy="149" r="3.3" fill="#6ddbd2"/>
+<path d="M797 149 V141 Q797 135 803 135 H816 Q822 135 822 129 V110 m-4 5 4 -5 4 5" fill="none" stroke="#6ddbd2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="797" cy="149" r="3.3" fill="#6ddbd2"/>
+<path d="M22 208 H1018" fill="none" stroke="#324961" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22" y="234" font-size="18" font-weight="500" fill="#a9bed5" text-anchor="start">注意力元数据就绪后，主流即可开始计算，无需等待侧流完成 Indexer 页表。</text>
+</g>
+</svg>

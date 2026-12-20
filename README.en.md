@@ -82,13 +82,13 @@ I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert
     <td width="33%" valign="top">
       <b>Sliding-window KV</b><br />
       <sub><code>randgun/sglang</code></sub>
-      <p>Direct KV ring access cut <b>160 copies per step</b> on eight NPUs. A teammate integrated my changes into four-node EP32 decode.</p>
+      <p>Direct KV ring access eliminated <b>160 KV transfers per step</b> across 40 layers in the DP0 trace on one EP8 node. A teammate integrated the change into four-node EP32 decode.</p>
       <sub><a href="https://github.com/randgun/sglang/pull/165">#165</a> · <a href="https://github.com/randgun/sglang/pull/156">#156</a> · <a href="https://github.com/randgun/sglang/pull/186">EP32 #186</a></sub>
     </td>
     <td width="33%" valign="top">
       <b>Sparse attention</b><br />
       <sub><code>sgl-kernel-npu</code></sub>
-      <p>I fixed unstable TopK ties. With expert fusion on and off, first tokens and logits matched bit for bit on <b>80 prompts</b>.</p>
+      <p>I stabilized TopK selection for tied BF16 scores. With shared-expert fusion on and off, first tokens and logits matched bit for bit on <b>80 prompts</b>.</p>
       <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">#1146</a> · <a href="https://github.com/randgun/sglang/pull/57">randgun #57</a></sub>
     </td>
   </tr>
@@ -146,12 +146,14 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </picture>
 </p>
 
-**Dynamic EPLB on vs. off** — On a DeepSeek V4 Flash long-text copy task across 16 Ascend 910Cs, enabling EPLB raised service output throughput by **36.93%** over the same 300-second window. Mean end-to-end latency fell **27.91%**, while mean time per output token rose **18.82%**. All 3,072 pairs of outputs matched.
+**Load balance with async EPLB.** In a [full-model test of DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/50784) on eight NPUs, all eight ranks agreed on the same 28 weight updates. All 64,000 weight fields matched their original logical experts. Holding token-to-expert assignments fixed, I counted the tokens handled by the busiest rank in each layer and window. The sum was **7.52% lower** with the updated layouts than with the initial layout.
+
+**Serving performance with dynamic EPLB.** I ran a [long-text copy benchmark](https://github.com/sgl-project/sglang/pull/49701) with DeepSeek V4 Flash on 16 Ascend 910C cards. Over seconds 60–360 of each run, enabling EPLB raised output throughput by **36.93%**. Mean end-to-end latency fell **27.91%**, while mean time per output token rose **18.82%**.
 
 <details>
 <summary>EPLB measurements · throughput, latency and migration costs</summary>
 
-**EPLB off vs on.** DeepSeek V4 Flash W8A8 on 16 Ascend 910C cards, split evenly between prefill and decode. Long-text copy, 16K input, 1K output, concurrency 128, no prefix hits. The window spans seconds 60–360. Latencies are means.
+**EPLB off vs. on.** DeepSeek V4 Flash W8A8 on eight 910C cards for prefill and eight for decode. I ran 128 concurrent requests with 16K input tokens, 1K output tokens and no prefix hits. Each full run completed **3,072 requests** without failures. All paired outputs matched.
 
 | Metric | OFF | ON | Change |
 | --- | ---: | ---: | ---: |
@@ -160,11 +162,13 @@ Expert migration has to preserve the weight addresses captured by the graph and 
 | TPOT (ms) | 8.85 | 10.52 | +18.82% |
 | E2E (s) | 50.49 | 36.39 | −27.91% |
 
-Both runs completed 3,072 requests without failures. All paired texts matched. Strict draft acceptance was 100% on this copy workload.
+Throughput counts output tokens the client received during the 300-second window. Mean latencies cover requests started in that window, **770 with EPLB off** and **1,062 with it on**, including the time they took to finish after the window closed. Strict draft acceptance was 100% in both groups.
 
 **Migration only.** With EPLB enabled in both arms, moving physical blocks cut median prefill rebalance time across three rounds. Full-run output throughput in this separate comparison fell 2.23%.
 
-**Async replay.** Six runs of the same 32 layer changes used synthetic weights of matching sizes and 26 staging rows. The timer covered transfer and installation, excluding planning and forward overlap. On the live model, all eight ranks agreed on 28 installs and all 64,000 weight fields matched.
+**Full-model validation.** On eight Ascend 950 NPUs with DP8 and 26 staging rows per rank, 14 layer changes took 28 updates across nine windows. The first window used the initial layout. For windows 2–9, I took the maximum token count across ranks for each layer in each window, then summed those maxima.
+
+**Migration replay.** I replayed the same 32 single-layer changes six times with matching-size synthetic weights and 26 staging rows. I timed transfer and installation only, excluding planning, with no concurrent forward pass.
 
 </details>
 
@@ -260,7 +264,7 @@ The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, eac
   </tr>
   <tr>
     <td><b>SWA and EP32</b></td>
-    <td>Direct access to the sliding-window ring across 40 attention layers removed <b>160 KV copies per step</b> on one EP8 node. I combined it with paged Index-K and fused Indexer QW. A teammate integrated the changes into four-node EP32 decode.</td>
+    <td>I made the graph read and write the sliding-window ring directly. The DP0 trace on one EP8 node showed <b>160 fewer KV transfers per step</b> averaged over three consecutive full-batch steps. Each of 40 target layers saved two gather/scatter pairs, one to load KV history and one to write back new KV. I combined this with paged Index-K and fused Indexer QW in #156. A teammate integrated the changes into four-node EP32 decode.</td>
     <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/165">#165</a> <a href="https://github.com/randgun/sglang/pull/166">#166</a><br /><a href="https://github.com/randgun/sglang/pull/156">#156</a> → <a href="https://github.com/randgun/sglang/pull/186">#186</a></td>
   </tr>
 </table>
@@ -408,7 +412,7 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
   </picture>
 </p>
 
-MoE outputs matched layer by layer with shared-expert fusion on and off. But two full-model runs with fusion disabled still disagreed on 12 first tokens. I traced the discrepancy to how sparse attention visited tied pages. After the selector fix, **first tokens and full-vocabulary logits matched bit for bit on all 80 prompts** across fusion modes.
+MoE outputs matched layer by layer with shared-expert fusion on and off. Yet two full-model runs with fusion disabled disagreed on the first token for 12 prompts. I traced the difference to the sparse attention selector. When more keys tied at the BF16 cutoff than there were slots left in the top 512, page traversal order determined which token IDs the kernel selected. After I stabilized that order, **first tokens and full-vocabulary logits matched bit for bit on all 80 prompts** with fusion on and off.
 
 <table>
   <tr>

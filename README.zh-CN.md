@@ -82,13 +82,13 @@
     <td width="33%" valign="top">
       <b>滑窗 KV 缓存</b><br />
       <sub><code>randgun/sglang</code></sub>
-      <p>让计算图直接读写环形缓存，八卡实测每步减少 <b>160 次 KV 搬运</b>。同事将这组改动集成到四机 EP32 解码。</p>
+      <p>让计算图直接读写滑窗环形缓存。单机 EP8 的 DP0 时间线上，40 层每步少了 <b>160 次 KV 搬运</b>。同事将改动集成到四机 EP32 解码。</p>
       <sub><a href="https://github.com/randgun/sglang/pull/165">#165</a> · <a href="https://github.com/randgun/sglang/pull/156">#156</a> · <a href="https://github.com/randgun/sglang/pull/186">四机集成 #186</a></sub>
     </td>
     <td width="33%" valign="top">
       <b>稀疏注意力精度排查</b><br />
       <sub><code>sgl-kernel-npu</code></sub>
-      <p>修复 TopK 同分时的选页漂移。融合前后，<b>80 条请求</b>的首 token 和全词表 logits 逐比特一致。</p>
+      <p>修复 BF16 同分时 TopK 结果不稳定的问题。分别开启和关闭共享专家融合，<b>80 条请求</b>的首 token 和全词表 logits 逐比特一致。</p>
       <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">#1146</a> · <a href="https://github.com/randgun/sglang/pull/57">randgun #57</a></sub>
     </td>
   </tr>
@@ -146,12 +146,14 @@
   </picture>
 </p>
 
-我在 16 张 Ascend 910C 上用 DeepSeek V4 Flash 做长文本复制，分别测试了开启和关闭**动态 EPLB** 的效果。在相同的 300 秒窗口内，开启 EPLB 后服务输出吞吐提高 **36.93%**，平均端到端延迟降低 **27.91%**，平均 TPOT 增加 **18.82%**。两组各完成 3,072 条请求，输出逐条一致。
+**异步 EPLB 的负载变化**。在 [DeepSeek V4.1 Flash 八卡整模验证](https://github.com/sgl-project/sglang/pull/50784)中，8 个 rank 一致完成了 28 次权重切换，64,000 个权重字段与原始逻辑专家逐一匹配。在相同的逻辑路由下，我统计了每层、每个窗口中最忙的 rank 处理的 token 数。与初始布局相比，调整布局后这一总量下降了 **7.52%**。
+
+**动态 EPLB 的服务表现**。我在 16 张 Ascend 910C 上用 DeepSeek V4 Flash 做[长文本复制对照](https://github.com/sgl-project/sglang/pull/49701)。两组都取第 60 至 360 秒，开启 EPLB 后服务输出吞吐提高 **36.93%**，平均端到端延迟降低 **27.91%**，平均 TPOT 增加 **18.82%**。
 
 <details>
 <summary>展开实测对照 · 服务吞吐、延迟与迁移成本</summary>
 
-**EPLB 开关对照**。DeepSeek V4 Flash W8A8，16 张 Ascend 910C，P、D 各 8 张。长文本复制，16K 输入、1K 输出，并发 128，前缀命中率为 0。两组都取第 60 至 360 秒，延迟取均值。
+**EPLB 开关对照**。DeepSeek V4 Flash W8A8，Prefill 和 Decode 各 8 张 910C。输入 16K，输出 1K，并发 128，前缀命中率为 0。两组整轮各完成 **3,072 条请求**，零失败，输出文本逐条一致。
 
 | 指标 | 关闭 | 开启 | 变化 |
 | --- | ---: | ---: | ---: |
@@ -160,11 +162,13 @@
 | TPOT（ms） | 8.85 | 10.52 | +18.82% |
 | E2E（s） | 50.49 | 36.39 | −27.91% |
 
-两组各完成 3,072 条请求，零失败，输出文本逐条一致。该复制负载的严格草稿接受率为 100%。
+吞吐按 300 秒内客户端实际收到的输出 token 数计算。延迟只统计窗口内发起的请求，关闭 EPLB 时为 **770 条**，开启时为 **1,062 条**。跨过窗口终点的请求也计至完成。两组的严格草稿接受率均为 100%。
 
 **单独比较迁移实现**。两组都开启 EPLB，三轮 Prefill 重平衡耗时的中位数从 696 降至 611 ms。这组实验的全程输出吞吐下降了 2.23%。
 
-**异步回放**。用等尺寸模拟权重、26 行暂存空间，将同样的 32 次单层变更重复回放 6 轮。计时包含传输和安装，不含规划和前向重叠。整模验证中，8 个 rank 对 28 次安装达成一致，64,000 个权重字段全部匹配。
+**异步 EPLB 整模验证**。8 张 Ascend 950，DP8，每个 rank 预留 26 行暂存空间。9 个窗口内，14 次层布局变更分 28 次完成。首个窗口沿用初始布局。第 2 至 9 个窗口中，对每一层分别取各 rank 的最大 token 数，再跨层和窗口求和。
+
+**迁移耗时回放**。用等尺寸模拟权重、26 行暂存空间，将同样的 32 次单层变更重复回放 6 轮。计时只覆盖传输和安装，不含规划，也没有并行的前向计算。
 
 </details>
 
@@ -260,7 +264,7 @@
   </tr>
   <tr>
     <td><b>滑窗缓存与 EP32</b></td>
-    <td>让 40 层 Attention 直接读写滑窗环形缓存，单机 EP8 每步省去 <b>160 次 KV 搬运</b>。我在 #156 中一并提交了分页 Index-K 和 Indexer QW 融合，同事随后将这些改动整合到四机 EP32 解码路径。</td>
+    <td>我让计算图直接读写滑窗环形缓存。在单机 EP8 的 DP0 时间线上，连续 3 个满批步平均每步少了 <b>160 次 KV 搬运</b>。主模型共 40 层，每层少了两组 Gather 和 Scatter，一组用于读入历史 KV，另一组用于写回新 KV。我在 #156 中一并提交了分页 Index-K 和 Indexer QW 融合，同事随后将这些改动整合到四机 EP32 解码路径。</td>
     <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/165">#165</a> <a href="https://github.com/randgun/sglang/pull/166">#166</a><br /><a href="https://github.com/randgun/sglang/pull/156">#156</a> → <a href="https://github.com/randgun/sglang/pull/186">#186</a></td>
   </tr>
 </table>
@@ -408,7 +412,7 @@
   </picture>
 </p>
 
-逐层回放时，开关共享专家融合的 MoE 输出完全一致。可我把融合关掉，整模连跑两次，仍有 12 条请求的首 token 不同。我追到稀疏注意力的 TopK 选页算子，发现同分时页面遍历顺序会变。修复后再对比开关融合，**80 条请求的首 token 和全词表 logits 全部逐位一致**。
+我分别开启和关闭共享专家融合，逐层回放得到的 MoE 输出完全一致。但把融合关闭后，整模连跑两次，仍有 12 条请求的首 token 不同。我追到稀疏注意力的 TopK 选择算子。当多个候选在 Top-512 截止位置的 BF16 分数相同，剩余名额又不足时，页面遍历顺序决定了哪些 token 入选。稳定遍历顺序后，再对比融合前后的结果，**80 条请求的首 token 和全词表 logits 全部逐比特一致**。
 
 <table>
   <tr>

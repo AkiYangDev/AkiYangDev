@@ -132,7 +132,7 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </tr>
   <tr>
     <td><b>Async migration</b></td>
-    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. In an isolated replay of 32 single-layer changes with 26 staging rows, median transfer and installation time fell from <b>120.91 to 13.45 ms</b>.</td>
+    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. In a SGLang replay of 32 single-layer changes, median transfer and installation time fell from <b>120.91 ms</b> with synchronous migration to <b>13.45 ms</b> with async migration and 26 staging rows.</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></td>
   </tr>
 </table>
@@ -150,8 +150,17 @@ Expert migration has to preserve the weight addresses captured by the graph and 
 
 **Serving performance with dynamic EPLB.** I ran a [long-text copy benchmark](https://github.com/sgl-project/sglang/pull/49701) with DeepSeek V4 Flash on 16 Ascend 910C cards. Over seconds 60–360 of each run, enabling EPLB raised output throughput by **36.93%**. Mean end-to-end latency fell **27.91%**, while mean time per output token rose **18.82%**.
 
+### Async EPLB in SGLang and vLLM Ascend
+
+| My SGLang implementation on Ascend | vLLM Ascend |
+| :--- | :--- |
+| **Adjustable staging space.** I [cap the number of expert rows per rank](https://github.com/AkiYangDev/sglang/blob/f734cc455a561d8b818f685a6a9b7ef39c52a048/python/sglang/srt/hardware_backend/npu/eplb/runtime.py#L197-L201) and [split larger moves into steps](https://github.com/AkiYangDev/sglang/blob/f734cc455a561d8b818f685a6a9b7ef39c52a048/python/sglang/srt/hardware_backend/npu/eplb/bounded.py#L137-L172) that keep every logical expert routable. | Layers with the same weight layout [share a receive buffer](https://github.com/vllm-project/vllm-ascend/blob/90b88d43cf24a3f063622a5fd1d34a28f218e7a9/vllm_ascend/distributed/eplb/eplb_communicator.py#L150-L162) sized for all local experts in one layer. |
+| **No HIXL dependency.** A [dedicated HCCL group](https://github.com/AkiYangDev/sglang/blob/f734cc455a561d8b818f685a6a9b7ef39c52a048/python/sglang/srt/hardware_backend/npu/eplb/runtime.py#L572-L581) transfers expert weights between NPUs without staging them in host memory. | [Automatic selection](https://github.com/vllm-project/vllm-ascend/blob/90b88d43cf24a3f063622a5fd1d34a28f218e7a9/docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md?plain=1#L225-L230) prefers HIXL. If any rank cannot import HIXL, the group uses Gloo to stage weights on the CPU. |
+
+**Memory vs. migration time.** In my [SGLang replay of single-layer changes](https://github.com/sgl-project/sglang/pull/50784), I reduced the staging buffer from a full layer of 50 expert rows per rank to 26, **48% fewer rows**. Median transfer and installation time for the same moves rose from **9.51 ms to 13.45 ms**.
+
 <details>
-<summary>EPLB measurements · throughput, latency and migration costs</summary>
+<summary>SGLang measurements · throughput, latency and migration costs</summary>
 
 **EPLB off vs. on.** DeepSeek V4 Flash W8A8 on eight 910C cards for prefill and eight for decode. I ran 128 concurrent requests with 16K input tokens, 1K output tokens and no prefix hits. Each full run completed **3,072 requests** without failures. All paired outputs matched.
 
@@ -168,7 +177,7 @@ Throughput counts output tokens the client received during the 300-second window
 
 **Full-model validation.** On eight Ascend 950 NPUs with DP8 and 26 staging rows per rank, 14 layer changes took 28 updates across nine windows. The first window used the initial layout. For windows 2–9, I took the maximum token count across ranks for each layer in each window, then summed those maxima.
 
-**Migration replay.** I replayed the same 32 single-layer changes six times with matching-size synthetic weights and 26 staging rows. I timed transfer and installation only, excluding planning, with no concurrent forward pass.
+**Migration replay.** I replayed the same 32 single-layer changes with matching-size synthetic weights over six rounds, rotating the order of three SGLang configurations (synchronous, async with 26 rows and async with 50 rows). I timed transfer and installation only, excluding planning, with no concurrent forward pass.
 
 </details>
 

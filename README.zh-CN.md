@@ -132,7 +132,7 @@
   </tr>
   <tr>
     <td><b>异步迁移</b></td>
-    <td>后台用 HCCL 逐层搬运，前向继续用旧布局。所有 rank 就绪后一起切换权重和路由。独立回放相同的 32 次单层变更，使用 26 行暂存空间时，传输与安装耗时中位数从 <b>120.91 降至 13.45 ms</b>。</td>
+    <td>后台用 HCCL 逐层搬运，前向继续用旧布局。所有 rank 就绪后一起切换权重和路由。在 SGLang 内回放相同的 32 次单层变更，从同步迁移改为异步迁移（暂存 26 行），传输与安装耗时中位数从 <b>120.91 降至 13.45 ms</b>。</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></td>
   </tr>
 </table>
@@ -150,8 +150,17 @@
 
 **动态 EPLB 的服务表现**。我在 16 张 Ascend 910C 上用 DeepSeek V4 Flash 做[长文本复制对照](https://github.com/sgl-project/sglang/pull/49701)。两组都取第 60 至 360 秒，开启 EPLB 后服务输出吞吐提高 **36.93%**，平均端到端延迟降低 **27.91%**，平均 TPOT 增加 **18.82%**。
 
+### 异步 EPLB · 与 vLLM Ascend 的实现对照
+
+| 我的 SGLang 昇腾实现 | vLLM Ascend |
+| :--- | :--- |
+| **暂存空间可调**。我按[每卡可暂存的专家行数](https://github.com/AkiYangDev/sglang/blob/f734cc455a561d8b818f685a6a9b7ef39c52a048/python/sglang/srt/hardware_backend/npu/eplb/runtime.py#L197-L201)限制权重暂存区。空间不足时，[分批切换布局](https://github.com/AkiYangDev/sglang/blob/f734cc455a561d8b818f685a6a9b7ef39c52a048/python/sglang/srt/hardware_backend/npu/eplb/bounded.py#L137-L172)，每次切换后所有逻辑专家仍可路由。 | [按权重布局分配接收缓冲区](https://github.com/vllm-project/vllm-ascend/blob/90b88d43cf24a3f063622a5fd1d34a28f218e7a9/vllm_ascend/distributed/eplb/eplb_communicator.py#L150-L162)。相同布局的层共用一份，每份可容纳一层的全部本地专家。 |
+| **无需 HIXL**。我用[独立的 HCCL 通信组](https://github.com/AkiYangDev/sglang/blob/f734cc455a561d8b818f685a6a9b7ef39c52a048/python/sglang/srt/hardware_backend/npu/eplb/runtime.py#L572-L581)在 NPU 之间传输专家权重，无需经主机内存中转。 | [自动选择通信方式](https://github.com/vllm-project/vllm-ascend/blob/90b88d43cf24a3f063622a5fd1d34a28f218e7a9/docs/source/user_guide/feature_guide/expert_parallelism_load_balancer.md?plain=1#L225-L230)时优先使用 HIXL。若任一 rank 无法导入 HIXL，整组改用 Gloo，经 CPU 中转权重。 |
+
+**显存与迁移时间的取舍**。在 [SGLang 单层迁移回放](https://github.com/sgl-project/sglang/pull/50784)中，我将每卡权重暂存区从整层 50 行缩到 26 行，**少预留 48% 的专家行**。同一组迁移的传输与安装耗时中位数从 **9.51 ms 增至 13.45 ms**。
+
 <details>
-<summary>展开实测对照 · 服务吞吐、延迟与迁移成本</summary>
+<summary>展开 SGLang 实测 · 服务吞吐、延迟与迁移成本</summary>
 
 **EPLB 开关对照**。DeepSeek V4 Flash W8A8，Prefill 和 Decode 各 8 张 910C。输入 16K，输出 1K，并发 128，前缀命中率为 0。两组整轮各完成 **3,072 条请求**，零失败，输出文本逐条一致。
 
@@ -168,7 +177,7 @@
 
 **异步 EPLB 整模验证**。8 张 Ascend 950，DP8，每个 rank 预留 26 行暂存空间。9 个窗口内，14 次层布局变更分 28 次完成。首个窗口沿用初始布局。第 2 至 9 个窗口中，对每一层分别取各 rank 的最大 token 数，再跨层和窗口求和。
 
-**迁移耗时回放**。用等尺寸模拟权重、26 行暂存空间，将同样的 32 次单层变更重复回放 6 轮。计时只覆盖传输和安装，不含规划，也没有并行的前向计算。
+**迁移耗时回放**。我用等尺寸模拟权重，在 SGLang 同步迁移、异步暂存 26 行和异步暂存 50 行三种配置下，轮换顺序回放相同的 32 次单层变更，共 6 轮。计时只覆盖传输和安装，不含规划，也没有并行的前向计算。
 
 </details>
 

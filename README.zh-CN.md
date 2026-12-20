@@ -19,11 +19,11 @@
   <a href="https://akiyangdev.github.io/llm-inference-notes/">推理笔记</a>
 </p>
 
-我是一名**大模型推理系统工程师**。
+我是一名**大模型推理系统工程师**，主要从事昇腾 NPU 上的 **DeepSeek 大规模推理部署与性能优化**。
 
-我为 SGLang 的昇腾后端开发了**动态专家负载均衡（EPLB）**，随后优化了跨卡权重迁移，并实现了**异步 EPLB**。在 `sgl-project/sglang` 和 `Ascend/sglang`，我还优化了长上下文调度、前缀缓存、P/D 分离、多机通信和 DSpark 投机解码。
+我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。
 
-我在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 优化共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，也参与 `deepseek-ai/FlashMLA` 的开发。我用 Ascend C、TileLang 和 CANNBot-DSL 写算子，在 `InferRSI` 排查吞吐计时和生成质量评测中的误判。
+我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中，我优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。我在 [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1703) 研究推理性能计量，排查生成质量评测中的误判。
 
 <a id="at-a-glance"></a>
 
@@ -32,7 +32,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/metrics-zh-mobile-dark.svg" />
     <source media="(max-width: 600px)" srcset="assets/metrics-zh-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-zh-dark.svg" />
-    <img src="assets/metrics-zh-light.svg" width="100%" alt="动态 EPLB 输出吞吐提高 36.93%，DeepGEMM-Ascend 混合行数测试中 MegaMoE 算子耗时降低 4.14%，128K 解码稳态每卡输出 3,744.71 tok/s（前缀复用 99.90%），16K 满步每卡新算 28949 tok/s。" />
+    <img src="assets/metrics-zh-light.svg" width="100%" alt="动态 EPLB 开关对照中，服务输出吞吐提高 36.93%。DeepGEMM-Ascend 的 EP8 混合行数回放中，MegaMoE 单算子耗时比首版 PR 降低 4.14%。128K Decode 在 576 并发、前缀复用 99.90% 时，稳态每卡输出 3,744.71 tok/s。128K Prefill 采用轮转路由，每请求新算 4K，16K 满步每卡新算 28,949 tok/s。" />
   </picture>
 </p>
 
@@ -62,7 +62,7 @@
     <td width="33%" valign="top">
       <b>大批量 Prefill</b><br />
       <sub><code>randgun/sglang</code></sub>
-      <p>复用工作区解决 32K 分块显存溢出。轮转路由下，32K 满步每卡新算 <b>28,905 tok/s</b>。</p>
+      <p>分块复用工作区，解决 32K 显存溢出。轮转路由下，16K 和 32K 满步每卡新算吞吐分别为 <b>28,949</b> 和 <b>28,905 tok/s</b>。</p>
       <sub><a href="https://github.com/randgun/sglang/pull/128">#128</a> · <a href="https://github.com/randgun/sglang/pull/138">#138</a></sub>
     </td>
     <td width="33%" valign="top">
@@ -127,12 +127,12 @@
   </tr>
   <tr>
     <td><b>权重迁移</b></td>
-    <td>直接搬运 NZ 和打包的 FP4 专家块，保留填充，省去格式转换。TP 覆盖所有 rank 时复用其通信组。草稿模型预热和抓图不再干扰主模型统计。Prefill 侧重平衡耗时中位数从 <b>696 降至 611 ms</b>。</td>
+    <td>直接搬运 NZ 和打包的 FP4 专家块，保留填充，省去格式转换。TP 覆盖所有 rank 时复用其通信组。草稿模型预热和抓图不再干扰主模型统计。两组都启用 EPLB，Prefill 侧三轮重平衡耗时中位数从 <b>696 降至 611 ms</b>。</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/49701">#49701</a></td>
   </tr>
   <tr>
     <td><b>异步迁移</b></td>
-    <td>后台用 HCCL 逐层搬运，前向继续用旧布局。所有 rank 就绪后一起切换权重和路由。相同单层迁移回放耗时中位数从 <b>120.91 降至 13.45 ms</b>。</td>
+    <td>后台用 HCCL 逐层搬运，前向继续用旧布局。所有 rank 就绪后一起切换权重和路由。独立回放相同的 32 次单层变更，使用 26 行暂存空间时，传输与安装耗时中位数从 <b>120.91 降至 13.45 ms</b>。</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></td>
   </tr>
 </table>
@@ -146,7 +146,7 @@
   </picture>
 </p>
 
-在 16 张 Ascend 910C 上跑 DeepSeek V4 Flash 长文本复制，开启 EPLB 后，输出吞吐提高 **36.93%**，平均端到端延迟降低 **27.91%**，平均 TPOT 增加 **18.82%**。两组各 3,072 条请求，输出逐条一致。
+我在 16 张 Ascend 910C 上用 DeepSeek V4 Flash 做长文本复制，分别测试了开启和关闭**动态 EPLB** 的效果。在相同的 300 秒窗口内，开启 EPLB 后服务输出吞吐提高 **36.93%**，平均端到端延迟降低 **27.91%**，平均 TPOT 增加 **18.82%**。两组各完成 3,072 条请求，输出逐条一致。
 
 <details>
 <summary>展开实测对照 · 服务吞吐、延迟与迁移成本</summary>
@@ -235,12 +235,12 @@
   </tr>
   <tr>
     <td><b>共享前缀解码</b></td>
-    <td>减少前缀插入时的重复拷贝，复用 DSpark 提交算子，让部分 Q 和 KV 计算并行。共完成 2,304 条请求，零失败。稳态窗口内完成 1,719 条，<b>每卡输出 3,744.71 tok/s</b>，平均 TPOT 为 17.637 ms。</td>
+    <td>减少前缀插入时的重复拷贝，复用 DSpark 提交算子，让部分 Q 和 KV 计算并行。共完成 2,304 条请求，零失败。58.76 秒稳态窗口内完成 1,719 条，<b>每卡输出 3,744.71 tok/s</b>，平均 TPOT 为 17.637 ms。</td>
     <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1603">#1603</a><br /><a href="https://github.com/AkiYangDev/sglang/issues/12">实测记录</a><br /><a href="https://github.com/AkiYangDev/sglang/blob/eb080b7aa25240cf5b376454500c87e00d9d1106/s576m-verified.json">窗口复算</a></td>
   </tr>
   <tr>
     <td><b>主模型校验</b></td>
-    <td>整图回放时，原有 173 个元数据任务排在 embedding 之前。我把校验准备移到侧流，与 embedding 和 RoPE 并行。8 张 950DT、每个 DP rank 4 条请求，两轮整模对照的平均步时分别缩短 <b>6.95%</b> 和 <b>5.88%</b>。</td>
+    <td>整图回放时，原有 173 个元数据任务排在 embedding 之前。我把校验准备移到侧流，与 embedding 和 RoPE 并行。8 张 950DT、每个 DP rank 4 条请求，两轮独立整模对照中，平均 Decode 步时分别缩短 <b>6.95%</b> 和 <b>5.88%</b>。</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/153">#153</a></td>
   </tr>
   <tr>
@@ -276,7 +276,7 @@
 
 ### Prefill · 大批量分块与多卡通信
 
-每条请求输入 **128K**，其中缓存命中 124K，只需新算 **4K**。在 8 张 950DT 上采用轮转路由时，每个 DP rank 一步处理 4 条或 8 条请求，对应 **16K 或 32K** 个新算 token。吞吐按预热后的 10 个满步统计，只计新算部分。
+每条请求输入 **128K**，其中缓存命中 124K，只需新算 **4K**。在 8 张 950DT 上关闭 EPLB，采用轮转路由时，每个 DP rank 一步处理 4 条或 8 条请求，对应 **16K 或 32K** 个新算 token。吞吐按预热后的 10 个满步统计，只计新算部分。
 
 <table>
   <tr>
@@ -387,7 +387,7 @@
   </tr>
   <tr>
     <td><b>共享专家融合</b></td>
-    <td>将共享专家与路由专家合并执行。8 张 950DT 上，4K Prefill 吞吐提高 <b>2.84%</b>，两轮固定输入 Decode 吞吐分别提高 <b>6.54%</b> 和 <b>7.87%</b>。</td>
+    <td>将共享专家与路由专家合并执行。8 张 950DT 的整模测试中，每条请求新算 4K token 时，Prefill 吞吐提高 <b>2.84%</b>，两轮固定输入 Decode 吞吐分别提高 <b>6.54%</b> 和 <b>7.87%</b>。</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/41">#41</a> <a href="https://github.com/randgun/sglang/pull/57">#57</a></td>
   </tr>
   <tr>

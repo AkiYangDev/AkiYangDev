@@ -1,26 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="148" viewBox="0 0 1040 148" role="img" aria-label="推理性能与精度实测">
-<path d="M0 1 H1040 M0 147 H1040" fill="none" stroke="#2b394b" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="172" viewBox="0 0 1040 172" role="img" aria-label="推理性能与精度实测">
+<path d="M0 1 H1040 M0 171 H1040" fill="none" stroke="#2b394b" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(0 0)">
-  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">动态 EPLB · 输出吞吐</text>
+  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">EPLB · 服务输出吞吐</text>
   <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#8bbcfb">+36.93%</text>
   <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">16 × 910C · 长文本复制</text>
+  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">开启与关闭对照 · 300 秒</text>
 </g>
-<path d="M260 22 v103" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M260 22 v128" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(260 0)">
-  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">DeepGEMM-Ascend</text>
+  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">MegaMoE · 单算子耗时</text>
   <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#8bbcfb">−4.14%</text>
-  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">EP8 · MegaMoE 算子耗时</text>
+  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">DeepGEMM-Ascend · EP8</text>
+  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">各卡行数不同 · 对比首版 PR</text>
 </g>
-<path d="M520 22 v103" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 22 v128" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(520 0)">
-  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">128K 稳态 Decode</text>
+  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">128K Decode · 稳态输出</text>
   <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#8bbcfb">3,744.71</text>
-  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">tok/s/卡 · 复用 99.90%</text>
+  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">tok/s/卡 · 576 并发</text>
+  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">前缀复用 99.90%</text>
 </g>
-<path d="M780 22 v103" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M780 22 v128" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(780 0)">
-  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">128K Prefill · tok/s/卡</text>
+  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">128K Prefill · 新算吞吐</text>
   <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#8bbcfb">28,949</text>
-  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">16K 满步 · 每请求新算 4K</text>
+  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">tok/s/卡 · 16K 满步</text>
+  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">轮转路由 · 每请求新算 4K</text>
 </g>
 </svg>

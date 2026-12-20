@@ -19,11 +19,11 @@
   <a href="https://akiyangdev.github.io/llm-inference-notes/">Notes</a>
 </p>
 
-I’m an **LLM inference systems engineer**.
+I’m an **LLM inference systems engineer** focused on **deploying and optimizing DeepSeek at scale on Ascend NPUs**.
 
-I built **dynamic expert load balancing (EPLB)** for SGLang on Ascend, optimized cross-device weight migration and implemented **asynchronous EPLB**. My work in `sgl-project/sglang` and `Ascend/sglang` also covers long-context scheduling, prefix caching, disaggregated serving, multi-node communication and DSpark speculative decoding.
+I developed [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [**asynchronous EPLB**](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while expert weights move. My work also covers serving 128K contexts, separating prefill from decode, optimizing multi-node communication and running DSpark speculative decoding with multi-stream graph replay.
 
-I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) and ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235). I contribute to `deepseek-ai/FlashMLA`, write Ascend C, TileLang and CANNBot-DSL kernels, and test the reliability of `InferRSI` benchmarks.
+I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1703), I investigate timing errors in inference benchmarks and false positives in output quality checks.
 
 <a id="at-a-glance"></a>
 
@@ -32,7 +32,7 @@ I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/dee
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/metrics-en-mobile-dark.svg" />
     <source media="(max-width: 600px)" srcset="assets/metrics-en-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-en-dark.svg" />
-    <img src="assets/metrics-en-light.svg" width="100%" alt="EPLB output throughput +36.93%, 4.14% lower MegaMoE latency in a mixed-row EP8 test, 3,744.71 steady-state output tok/s/NPU with 99.90% prefix reuse in 128K decode and 28,949 new tok/s/NPU in prefill." />
+    <img src="assets/metrics-en-light.svg" width="100%" alt="Enabling dynamic EPLB raised service output throughput by 36.93%. In an EP8 replay with mixed row counts, MegaMoE kernel latency fell 4.14% versus the initial PR. At 128K, steady decode reached 3,744.71 output tok/s/NPU with 576 concurrent requests and 99.90% prefix reuse. Round-robin prefill reached 28,949 new tok/s/NPU at 16K per step and 4K new tokens per request." />
   </picture>
 </p>
 
@@ -62,7 +62,7 @@ I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/dee
     <td width="33%" valign="top">
       <b>Large-batch prefill</b><br />
       <sub><code>randgun/sglang</code></sub>
-      <p>I tiled MegaMoE and reused Engram buffers to fit 32K chunks. Full 32K steps later reached <b>28,905 new tok/s/NPU</b> with round-robin routing.</p>
+      <p>Tiling and buffer reuse let 32K chunks fit in memory. With round-robin routing, 16K and 32K steps reached <b>28,949</b> and <b>28,905 new tok/s/NPU</b>, respectively.</p>
       <sub><a href="https://github.com/randgun/sglang/pull/128">#128</a> · <a href="https://github.com/randgun/sglang/pull/138">#138</a></sub>
     </td>
     <td width="33%" valign="top">
@@ -127,12 +127,12 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </tr>
   <tr>
     <td><b>Weight migration</b></td>
-    <td>Move complete NZ and packed FP4 blocks through byte views. Reuse the TP group when it spans all ranks and exclude draft graph warmup and capture from target statistics. Median prefill rebalance time fell from <b>696 to 611 ms</b>.</td>
+    <td>Move complete NZ and packed FP4 blocks through byte views. Reuse the TP group when it spans all ranks and exclude draft graph warmup and capture from target statistics. With EPLB on in both runs, median prefill rebalance time over three rounds fell from <b>696 to 611 ms</b>.</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/49701">#49701</a></td>
   </tr>
   <tr>
     <td><b>Async migration</b></td>
-    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. Identical layer replays took <b>120.91 → 13.45 ms</b> at the median.</td>
+    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. In an isolated replay of 32 single-layer changes with 26 staging rows, median transfer and installation time fell from <b>120.91 to 13.45 ms</b>.</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></td>
   </tr>
 </table>
@@ -146,7 +146,7 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </picture>
 </p>
 
-On a DeepSeek V4 Flash copy workload with 16 Ascend 910Cs, enabling EPLB raised output throughput **36.93%** and cut mean end-to-end latency **27.91%**. Mean time per output token rose **18.82%**. Outputs matched across all 3,072 request pairs.
+**Dynamic EPLB on vs. off** — On a DeepSeek V4 Flash long-text copy task across 16 Ascend 910Cs, enabling EPLB raised service output throughput by **36.93%** over the same 300-second window. Mean end-to-end latency fell **27.91%**, while mean time per output token rose **18.82%**. All 3,072 pairs of outputs matched.
 
 <details>
 <summary>EPLB measurements · throughput, latency and migration costs</summary>
@@ -235,12 +235,12 @@ The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, eac
   </tr>
   <tr>
     <td><b>Shared prefixes</b></td>
-    <td>I reduced copies during prefix insertion, reused DSpark commit kernels and overlapped part of the Q and KV computation. All 2,304 requests succeeded. The 1,719 requests in the steady window yielded <b>3,744.71 output tok/s/NPU</b> at a mean TPOT of 17.637 ms.</td>
+    <td>I reduced copies during prefix insertion, reused DSpark commit kernels and overlapped part of the Q and KV computation. All 2,304 requests succeeded. The 1,719 requests in the 58.76-second steady-state window yielded <b>3,744.71 output tok/s/NPU</b> at a mean TPOT of 17.637 ms.</td>
     <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1603">#1603</a><br /><a href="https://github.com/AkiYangDev/sglang/issues/12">Run logs</a><br /><a href="https://github.com/AkiYangDev/sglang/blob/eb080b7aa25240cf5b376454500c87e00d9d1106/s576m-verified.json">Window data</a></td>
   </tr>
   <tr>
     <td><b>Target verification</b></td>
-    <td>Graph replay queued 173 metadata tasks before embedding. I moved verification setup to a side stream to overlap it with embedding and RoPE. With four requests per DP rank on eight 950DTs, mean model step time fell by <b>6.95%</b> and <b>5.88%</b> in two comparisons.</td>
+    <td>Graph replay queued 173 metadata tasks before embedding. I moved verification setup to a side stream to overlap it with embedding and RoPE. With four requests per DP rank on eight 950DTs, mean decode step time fell in two full-model tests by <b>6.95%</b> and <b>5.88%</b>.</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/153">#153</a></td>
   </tr>
   <tr>
@@ -276,7 +276,7 @@ The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, eac
 
 ### Prefill · Chunking and communication across NPUs
 
-Each **128K** request reused 124K cached tokens, leaving **4K** to compute. With round-robin routing on eight 950DTs, each DP rank processed four or eight requests per step, giving **16K or 32K** new tokens. Throughput counts only new tokens over ten full steps after warmup.
+Each **128K** request reused 124K cached tokens, leaving **4K** to compute. With EPLB off and round-robin routing on eight 950DTs, each DP rank processed four or eight requests per step, giving **16K or 32K** new tokens. Throughput counts only new tokens over ten full steps after warmup.
 
 <table>
   <tr>
@@ -387,7 +387,7 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
   </tr>
   <tr>
     <td><b>Shared expert</b></td>
-    <td>I fused shared and routed expert execution. On eight 950DTs, 4K prefill throughput rose <b>2.84%</b>. Two fixed-input decode runs gained <b>6.54%</b> and <b>7.87%</b>.</td>
+    <td>I fused shared and routed expert execution. In full-model tests on eight 950DTs with 4K new tokens per request, prefill throughput rose <b>2.84%</b>. Two fixed-input decode runs gained <b>6.54%</b> and <b>7.87%</b>.</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/41">#41</a> <a href="https://github.com/randgun/sglang/pull/57">#57</a></td>
   </tr>
   <tr>

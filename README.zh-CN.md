@@ -23,7 +23,7 @@
 
 我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。
 
-我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中，我优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。我在 [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1703) 研究推理性能计量，排查生成质量评测中的误判。
+我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中，我优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。我还为 [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722) 编写回归测试，修复推理性能计量和生成质量评测中的误判。
 
 <a id="at-a-glance"></a>
 
@@ -486,11 +486,11 @@
 
 <a id="host-and-runtime"></a>
 
-## InferRSI · 性能计量与生成质量
+## InferRSI · 推理性能与质量评测
 
-我在 Qwen4 的 P/D 分离、首 token 延迟和 Qwen3-TTS 三项评测中提交了 [**12 个 Issue**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) 和 **4 个修复 PR**。我用固定输入、可控时间戳和故障注入，检查评测能否区分真实加速、计时偏差和请求失败。
+我在 Qwen4 P/D 分离、首 token 延迟（TTFT）和 Qwen3-TTS 语音合成三项评测中提交了 [**16 个 Issue**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) 和 [**10 个修复 PR**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev)。我用 CPU 回放和本地模拟服务复现误判，再把触发条件写成回归测试。
 
-两条请求都完成得更晚，Decode 吞吐为什么反而提高了 **54.24%**？我在 [Qwen4 PD 的 CPU 回放](https://github.com/InferMatrixLab/InferRSI/issues/1684)中固定输出长度，只改变时间戳。首 token 晚到了 250 ms，末 token 只晚了 35.5 ms，Decode 计时窗口因此缩短。按包含 10 ms 收尾的全程时间计算，输出吞吐实际下降了 **4.69%**。
+在 [Qwen4 P/D 的 CPU 回放](https://github.com/InferMatrixLab/InferRSI/issues/1684)中，我让两条请求同时发出，各输出 32 个 token。只改时间戳，两条请求都更晚完成，**Decode 吞吐却提高了 54.24%**。首 token 晚了 250 ms，末 token 只晚了 35.5 ms，Decode 计时窗口反而缩短。按请求发出到计时结束的全程计算，**输出吞吐下降了 4.69%**。
 
 <p align="center">
   <picture>
@@ -501,75 +501,83 @@
   </picture>
 </p>
 
-### Qwen4 · 我提交的修复
+### 性能计量与请求采集
 
 <table>
   <tr>
-    <th align="left" width="156">方向</th>
-    <th align="left" width="530">问题与修复</th>
-    <th align="left" width="160">Issue → PR</th>
+    <th align="left" width="196">Issue → PR</th>
+    <th align="left" width="650">问题与修复</th>
   </tr>
   <tr>
-    <td><b>长文本检索</b></td>
-    <td>给 6 个验证码末尾各加一个字母，评测仍判定 <b>6/6 命中</b>。修复后要求完整匹配，同时允许验证码紧邻中文。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a></td>
+    <td><b>TPOT 误判</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1716">#1716</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1722">#1722</a></sub></td>
+    <td>固定首尾 token 间隔为 280 ms。请求最多生成 128 个 token，服务端上报 129 个时，TPOT 从 <b>2.2047 降到 2.1875 ms/token</b>，评测误判为满足 2.2 ms/token 的上限。我让采集器拒绝超限计数，回放时将结果标为无法判定。</td>
   </tr>
   <tr>
-    <td><b>吞吐计时</b></td>
-    <td>工作线程写 JSON 时，队列里的请求也在等待。把写盘移到计时和指标采集结束后，避免磁盘延迟干扰吞吐。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></td>
+    <td><b>吞吐计时</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></sub></td>
+    <td>工作线程写 JSON 时，排队的请求也在等。我把写盘移到计时和指标采集结束后，避免磁盘延迟干扰吞吐。</td>
   </tr>
   <tr>
-    <td><b>延迟阈值</b></td>
-    <td>TTFT 改善幅度或 TPOT 恰好达标，评测却判失败。我修正了两个边界值的判定。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></td>
+    <td><b>达标判定</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1719">#1719</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></sub></td>
+    <td>输出量相同，Decode 从 13.2 s 缩到 12 s，吞吐恰好提高 <b>10%</b>，却因舍入误差未达标。我修正了吞吐和延迟的边界判定，并用相差 1 ns 的样本验证吞吐门槛。</td>
   </tr>
   <tr>
-    <td><b>重复输出</b></td>
-    <td>把同一个词重复 32 次，去掉空格就能绕过 5-gram 检查。在同一条合成样本上，修复前后的重复率从 0% 变为 96.88%。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></td>
+    <td><b>本地压测</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1715">#1715</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1721">#1721</a></sub></td>
+    <td>健康检查通过，正式请求却被转发到代理。我统一了探测、分词和推理请求的代理规则。两种分词模式各发 7 条请求，全部直连成功。</td>
   </tr>
 </table>
 
-### Qwen3-TTS 与 Qwen4 · 其他复现
+### 生成质量与响应完整性
 
 <table>
   <tr>
-    <th align="left" width="156">方向</th>
-    <th align="left" width="530">复现与定位</th>
-    <th align="left" width="160">Issue</th>
+    <th align="left" width="196">Issue → PR</th>
+    <th align="left" width="650">问题与修复</th>
   </tr>
   <tr>
-    <td><b>Qwen3-TTS 超时</b></td>
-    <td>12 条请求中有一条以 timeout 结束，评测仍判成功并报告加速。我在两种 HTTP 传输方式下都复现了这个问题。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a></td>
+    <td><b>流式响应</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1717">#1717</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1723">#1723</a></sub></td>
+    <td>同一条回复先报 <code>length</code> 再报 <code>stop</code>，截断就被当成正常结束。我让 Qwen4 的 TTFT 和 P/D 采集器检查同一候选的结束原因，发现冲突就记录两者并判请求失败。</td>
   </tr>
   <tr>
-    <td><b>WAV 文件损坏</b></td>
-    <td>同一份音频只保留 8 字节时，评测返回无法判定。只保留 4 字节时抛出 EOFError，连 JSON 结果也没有。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></td>
+    <td><b>语音合成</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1720">#1720</a></sub></td>
+    <td>12 条请求中有 1 条返回了有效音频却以超时结束，评测仍给出加速比。我将末尾事件中的 <code>stop</code> 作为正常结束的必要条件。超时请求在采集时记为失败，回放时不再给出加速比。</td>
   </tr>
   <tr>
-    <td><b>Decode 达标判定</b></td>
-    <td>两组吞吐都恰好提高 10%，一组通过、一组失败。我用整数纳秒时间戳复算，确认差异来自浮点舍入。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a></td>
+    <td><b>长文本检索</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1718">#1718</a></sub></td>
+    <td>6 个确认码中有 1 个多了字符，旧规则仍判满分。我在 P/D 和 TTFT 的采集与回放中统一了完整匹配规则，得分从 <b>6/6 变为 5/6</b>，紧邻中文的正确答案仍能命中。</td>
   </tr>
   <tr>
-    <td><b>TTFT 检索</b></td>
-    <td>在独立的 TTFT 任务里，我给 6 个验证码分别追加一个字母，6 个错误答案仍全部得分。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a></td>
-  </tr>
-  <tr>
-    <td><b>TTFT P95</b></td>
-    <td>基线 100 ms、允许增加 15%。候选结果恰好是 115 ms，却被评测和两处迭代检查同时拒绝。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></td>
-  </tr>
-  <tr>
-    <td><b>计数器缺失</b></td>
-    <td>同一个 1P1D 窗口中，少一次采样就让 MTP 每轮平均接受量从 1.5 虚增到 11.5。另一个可选计数器缺失时，采集器误判为负增量并中止。</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></td>
+    <td><b>重复生成</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></sub></td>
+    <td>把 <code>repeat</code> 连写 32 次，5-gram 检查给出的重复率为零。我补充了周期检测，同一合成样本的重复率变为 <b>96.88%</b>。另取 128 条真实输出对照，新旧评分一致。</td>
   </tr>
 </table>
+
+<details>
+<summary>其他复现 · MTP 计数器、TTFT P95 与语音评测</summary>
+
+<table>
+  <tr>
+    <th align="left" width="196">Issue</th>
+    <th align="left" width="650">复现结果</th>
+  </tr>
+  <tr>
+    <td><b>计数器缺失</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></sub></td>
+    <td>在模拟 1P1D 窗口中，少一次采样就让 MTP 每轮平均接受量从 1.5 虚增到 11.5。另一个可选计数器缺失时，采集器误判为负增量并中止。</td>
+  </tr>
+  <tr>
+    <td><b>TTFT P95</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></sub></td>
+    <td>基线 100 ms，允许增加 15%。候选结果恰好是 115 ms，评测和两处迭代检查却都判定超标。</td>
+  </tr>
+  <tr>
+    <td><b>语音评测阈值</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a></sub></td>
+    <td>合成音频的时长偏差恰好为 5%，或实时因子恰好改善 10%，任一条件都可能触发误判。</td>
+  </tr>
+  <tr>
+    <td><b>WAV 文件截断</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></sub></td>
+    <td>同一份音频只保留 8 字节时，评测返回无法判定。只保留 4 字节时抛出 EOFError，没有生成 JSON 结果。</td>
+  </tr>
+</table>
+
+</details>
 
 <a id="projects"></a>
 

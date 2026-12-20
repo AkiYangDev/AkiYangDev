@@ -23,7 +23,7 @@ I’m an **LLM inference systems engineer** focused on **deploying and optimizin
 
 I developed [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [**asynchronous EPLB**](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while expert weights move. My work also covers serving 128K contexts, separating prefill from decode, optimizing multi-node communication and running DSpark speculative decoding with multi-stream graph replay.
 
-I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1703), I investigate timing errors in inference benchmarks and false positives in output quality checks.
+I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722), I fix benchmark errors and write regression tests for cases such as inflated token counts and truncated responses.
 
 <a id="at-a-glance"></a>
 
@@ -486,11 +486,11 @@ MoE outputs matched layer by layer with shared-expert fusion on and off. But two
 
 <a id="host-and-runtime"></a>
 
-## InferRSI · Performance measurement and output quality
+## InferRSI · Benchmark reliability
 
-I filed [**12 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted **four fixes** across Qwen4 disaggregated serving, time to first token and Qwen3-TTS. I used fixed inputs, controlled timestamps and injected failures to test whether the benchmarks could distinguish speedups from measurement errors and failed requests.
+I filed [**16 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted [**10 pull requests**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev) for benchmarks covering Qwen4 disaggregated serving, Qwen4 time to first token and Qwen3-TTS. I used CPU replays and local test servers to reproduce scoring errors, then turned those cases into regression tests.
 
-How did decode throughput rise **54.24%** when both requests finished later? In a [Qwen4 PD CPU replay](https://github.com/InferMatrixLab/InferRSI/issues/1684), I held output lengths fixed and varied only the timestamps. The first token arrived 250 ms later and the last just 35.5 ms later, shortening the decode window. Wall throughput, including 10 ms of overhead, fell **4.69%**.
+In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues/1684), I sent two requests together, each with 32 output tokens. I changed only the timestamps. Both requests finished later, yet **decode throughput rose 54.24%**. The first token arrived 250 ms later and the last just 35.5 ms later, shrinking the decode window. Measured from dispatch through the end of the run, **output throughput fell 4.69%**.
 
 <p align="center">
   <picture>
@@ -501,75 +501,83 @@ How did decode throughput rise **54.24%** when both requests finished later? In 
   </picture>
 </p>
 
-### Qwen4 fixes I submitted
+### Timing and request collection
 
 <table>
   <tr>
-    <th align="left" width="156">Area</th>
-    <th align="left" width="530">Reproduction and fix</th>
-    <th align="left" width="160">Issue → PR</th>
+    <th align="left" width="196">Issue → PR</th>
+    <th align="left" width="650">What I reproduced and changed</th>
   </tr>
   <tr>
-    <td><b>Needle recall</b></td>
-    <td>Appending a letter to every confirmation code still scored <b>6/6</b>. My fix checks the entire code while allowing adjacent Chinese characters.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a></td>
+    <td><b>Token counts</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1716">#1716</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1722">#1722</a></sub></td>
+    <td>With a 128-token cap and a fixed 280 ms span, reporting 129 tokens changed TPOT from <b>2.2047 to 2.1875 ms/token</b>, enough to pass a 2.2 ms/token limit. My fix rejects excess counts at collection and marks the replay inconclusive.</td>
   </tr>
   <tr>
-    <td><b>Throughput</b></td>
-    <td>Workers wrote JSON while requests waited in the queue. I moved writes past the timer and final metric snapshots to keep disk latency out of throughput.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></td>
+    <td><b>Throughput timing</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></sub></td>
+    <td>Workers wrote JSON while requests waited in the queue. I moved writes past the timer and final metric snapshots to keep disk latency out of the measurement.</td>
   </tr>
   <tr>
-    <td><b>Latency limits</b></td>
-    <td>Runs failed at the exact minimum TTFT improvement or maximum TPOT. I corrected both boundary checks.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></td>
+    <td><b>Pass thresholds</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1719">#1719</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></sub></td>
+    <td>At fixed output length, cutting decode time from 13.2 s to 12 s raised throughput by exactly <b>10%</b>. Rounding turned that pass into a failure. I corrected the throughput, TTFT and TPOT checks and tested the throughput cutoff at ±1 ns.</td>
   </tr>
   <tr>
-    <td><b>Repetition</b></td>
-    <td>Removing spaces from 32 repetitions of one word bypassed the 5-gram check. My fix raised the detected repetition score from 0% to 96.88% on that synthetic sample.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></td>
+    <td><b>Local requests</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1715">#1715</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1721">#1721</a></sub></td>
+    <td>Readiness checks passed, but benchmark requests went to a proxy. I made probes, tokenization and generation use the same proxy rules. All <b>seven</b> local requests went directly to the server in each tokenizer mode.</td>
   </tr>
 </table>
 
-### Further findings in Qwen3-TTS and Qwen4
+### Output quality and response integrity
 
 <table>
   <tr>
-    <th align="left" width="156">Area</th>
-    <th align="left" width="530">What I reproduced</th>
-    <th align="left" width="160">Issue</th>
+    <th align="left" width="196">Issue → PR</th>
+    <th align="left" width="650">What I reproduced and changed</th>
   </tr>
   <tr>
-    <td><b>TTS timeout</b></td>
-    <td>One of 12 requests ended with a timeout, yet the run passed and reported a speedup. I reproduced it with and without HTTP chunking.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a></td>
+    <td><b>Stream completion</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1717">#1717</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1723">#1723</a></sub></td>
+    <td>A later <code>stop</code> could hide an earlier <code>length</code>. I updated both Qwen4 collectors to reject conflicting finish reasons for the same choice in either order and record both values.</td>
   </tr>
   <tr>
-    <td><b>Truncated WAV</b></td>
-    <td>An 8-byte WAV returned an inconclusive verdict. A 4-byte header raised EOFError and produced no JSON result.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></td>
+    <td><b>Qwen3-TTS</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1720">#1720</a></sub></td>
+    <td>One of 12 requests returned valid audio but timed out. The run still earned a speedup. My fix requires an explicit <code>stop</code> on the final audio event. A timeout makes the replay inconclusive.</td>
   </tr>
   <tr>
-    <td><b>Decode threshold</b></td>
-    <td>Two runs gained exactly 10%, but only one passed. Recomputing both ratios from integer nanoseconds isolated a rounding error.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a></td>
+    <td><b>Needle recall</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1718">#1718</a></sub></td>
+    <td>One of six codes had an extra character, yet all six earned credit. I made collection and replay match complete codes in both tasks. Recall fell from <b>6/6 to 5/6</b> on that test, while valid codes next to Chinese text still matched.</td>
   </tr>
   <tr>
-    <td><b>TTFT recall</b></td>
-    <td>In the separate TTFT task, I appended a letter to each of six codes. All six wrong answers still received full credit.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a></td>
+    <td><b>Repetition</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></sub></td>
+    <td>Writing <code>repeat</code> 32 times without spaces scored 0% repetition. I added a periodicity check that scored the same synthetic sample at <b>96.88%</b>. Both scorers agreed on all 128 real outputs I compared.</td>
+  </tr>
+</table>
+
+<details>
+<summary>Further findings · MTP counters, TTFT P95 and audio evaluation</summary>
+
+<table>
+  <tr>
+    <th align="left" width="196">Issue</th>
+    <th align="left" width="650">What I reproduced</th>
   </tr>
   <tr>
-    <td><b>TTFT P95</b></td>
+    <td><b>Missing counters</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></sub></td>
+    <td>One missing sample inflated accepted tokens per draft from 1.5 to 11.5 in a synthetic 1P1D replay. Another missing counter was treated as a negative delta and halted collection.</td>
+  </tr>
+  <tr>
+    <td><b>TTFT P95</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></sub></td>
     <td>With a 100 ms baseline and a 15% allowance, the evaluator and both iterative checks rejected exactly 115 ms.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></td>
   </tr>
   <tr>
-    <td><b>Missing counters</b></td>
-    <td>One missing sample inflated accepted tokens per draft from 1.5 to 11.5 in a 1P1D replay. Another missing counter was treated as a negative delta and halted collection.</td>
-    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></td>
+    <td><b>Audio thresholds</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a></sub></td>
+    <td>The evaluator rejected a 5% duration change and a 10% improvement in real-time factor even though each met its respective limit.</td>
+  </tr>
+  <tr>
+    <td><b>Truncated WAV</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></sub></td>
+    <td>An 8-byte WAV returned an inconclusive verdict. A 4-byte header raised EOFError and produced no JSON result.</td>
   </tr>
 </table>
+
+</details>
 
 <a id="projects"></a>
 

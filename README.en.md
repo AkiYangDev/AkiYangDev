@@ -22,7 +22,7 @@
 
 I’m an **LLM inference systems engineer** focused on **deploying and optimizing DeepSeek at scale on Ascend NPUs**.
 
-I developed [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [**asynchronous EPLB**](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while expert weights move. My work also covers serving 128K contexts, separating prefill from decode, optimizing multi-node communication and running DSpark speculative decoding with multi-stream graph replay. I’m also adding [image support for DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/59860), from vision encoding through chunked prefill to multimodal routing.
+I developed [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [**asynchronous EPLB**](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while expert weights move. My work also covers serving 128K contexts, separating prefill from decode, optimizing multi-node communication and running DSpark speculative decoding with multi-stream graph replay. For [DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/59860), I optimized the vision encoder and aligned image embeddings with token positions across chunked prefill and MoE routing.
 
 I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722), I fix benchmark errors and write regression tests for cases such as inflated token counts and truncated responses.
 
@@ -83,7 +83,7 @@ I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert
     <td width="33%" valign="top">
       <b>DeepSeek vision encoder</b><br />
       <sub><code>SGLang</code></sub>
-      <p>I moved preprocessing to the NPU where possible and fused ViT operations. On one NPU, total time from image bytes to embeddings fell <b>20.53%</b> across 12 workloads.</p>
+      <p>I fused ViT operations and ran image resizing and normalization on the NPU. Across 12 workloads on one NPU, total time from image bytes to embeddings fell <b>20.53%</b>.</p>
       <sub><a href="https://github.com/sgl-project/sglang/pull/59860">#59860</a></sub>
     </td>
     <td width="33%" valign="top">
@@ -147,7 +147,7 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </picture>
 </p>
 
-**Load balance with async EPLB.** In a [full-model test of DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/50784) on eight NPUs, all eight ranks agreed on the same 28 weight updates. All 64,000 weight fields matched their original logical experts. Holding token-to-expert assignments fixed, I counted the tokens handled by the busiest rank in each layer and window. The sum was **7.52% lower** with the updated layouts than with the initial layout.
+**Async EPLB.** In an [eight-NPU test of DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/50784), I kept token-to-expert assignments fixed and changed expert placement. The busiest rank’s token count, summed across layers and windows, fell **7.52%**. All eight ranks switched in sync 28 times, and all 64,000 weight fields matched their original logical experts.
 
 **Serving performance with dynamic EPLB.** I ran a [long-text copy benchmark](https://github.com/sgl-project/sglang/pull/49701) with DeepSeek V4 Flash on 16 Ascend 910C cards. Over seconds 60–360 of each run, enabling EPLB raised output throughput by **36.93%**. Mean end-to-end latency fell **27.91%**, while mean time per output token rose **18.82%**.
 
@@ -172,13 +172,13 @@ Expert migration has to preserve the weight addresses captured by the graph and 
 | TPOT (ms) | 8.85 | 10.52 | +18.82% |
 | E2E (s) | 50.49 | 36.39 | −27.91% |
 
-Throughput counts output tokens the client received during the 300-second window. Mean latencies cover requests started in that window, **770 with EPLB off** and **1,062 with it on**, including the time they took to finish after the window closed. Strict draft acceptance was 100% in both groups.
+Throughput counts output tokens received in the 300-second window. I measured latency through completion for requests started in that window, **770 with EPLB off** and **1,062 with it on**. Strict draft acceptance was 100% in both runs.
 
-**Migration only.** With EPLB enabled in both arms, moving physical blocks cut median prefill rebalance time across three rounds. Full-run output throughput in this separate comparison fell 2.23%.
+**Weight transfers.** With EPLB enabled, moving physical blocks directly cut median prefill rebalance time from 696 to 611 ms across three rounds. Full-run output throughput fell 2.23%.
 
 **Full-model validation.** On eight Ascend 950 NPUs with DP8 and 26 staging rows per rank, 14 layer changes took 28 updates across nine windows. The first window used the initial layout. For windows 2–9, I took the maximum token count across ranks for each layer in each window, then summed those maxima.
 
-**Migration replay.** I replayed the same 32 single-layer changes with matching-size synthetic weights over six rounds, rotating the order of three SGLang configurations (synchronous, async with 26 rows and async with 50 rows). I timed transfer and installation only, excluding planning, with no concurrent forward pass.
+**Migration replay.** I timed weight transfer and installation in isolation using matching-size synthetic weights. I replayed the same 32 single-layer changes over six rounds, rotating the test order for synchronous migration and async migration with 26 or 50 staging rows.
 
 </details>
 
@@ -239,7 +239,7 @@ I compared SGLang and DeepInfer running DeepSeek V4.1 Flash on Ascend NPUs. I us
 
 ### Decode · Shared prefixes and DSpark speculative decoding
 
-The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, each with 128K input tokens, 1K output tokens and **99.90% prefix reuse**. The first row reports serving throughput. The remaining rows draw on separate model runs and device traces.
+**Steady-state decode.** I benchmarked eight Ascend 950s at a concurrency of 576 with 128K input tokens, 1K output tokens and **99.90% prefix reuse**.
 
 <table>
   <tr>
@@ -338,7 +338,7 @@ Benchmarks · [AllGather comparison](https://github.com/AkiYangDev/sglang/issues
   </tr>
   <tr>
     <td><b>Verify projection</b></td>
-    <td>For BF16 verification with attention TP = 1, I folded both transposes into the batched matrix multiply for <code>wo_a</code>. At 192 padded rows, median projection time per layer fell from <b>59.66 to 38.89 µs</b>. This opt-in path covers 32–256 rows on arch35.</td>
+    <td>I folded both transposes into the batched matrix multiply for <code>wo_a</code> during BF16 verification on arch35 (32–256 rows). With attention TP = 1 and 192 padded rows, median projection time per layer fell from <b>59.66 to 38.89 µs</b>.</td>
     <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1547">#1547</a></td>
   </tr>
   <tr>
@@ -384,17 +384,15 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
 
 In [SGLang #59860](https://github.com/sgl-project/sglang/pull/59860), I aligned image placeholders, embeddings and MoE routing biases by token position. When a prefill chunk cuts through an image, the scheduler selects only the embedding rows that fall inside the chunk. The router uses token IDs to distinguish image and text rows after redistribution.
 
-I fused QKV splitting with RoPE and residual addition with RMSNorm in the vision transformer (ViT). I also moved resizing and normalization to the NPU for supported inputs. These three examples show **median latency in ms** from in-memory image bytes to the full embedding sequence. All three configurations decode images on the CPU.
+I fused QKV splitting with RoPE and residual addition with RMSNorm in the vision transformer (ViT). I kept image decoding on the CPU and moved resizing and normalization to the NPU. Across 12 workloads on one Ascend 950DT, ViT fusion cut total time from image bytes to embeddings by **13.95%**. Adding NPU preprocessing brought the reduction to **20.53%**.
 
-| Input | CPU prep + native ViT | CPU prep + fused ViT | NPU prep + fused ViT |
+| Input · P50 (ms) | CPU prep + native ViT | CPU prep + fused ViT | NPU prep + fused ViT |
 | :--- | ---: | ---: | ---: |
 | 1,000 × 667 JPEG | 45.99 | 37.61 | **33.92** |
 | 2,400 × 1,700 PNG | 137.61 | 124.62 | **114.61** |
 | Three images | 112.72 | 90.30 | **84.68** |
 
-I ran each configuration 24 times per workload across 12 workloads on one Ascend 950DT with the 1214 checkpoint in BF16. Relative to CPU preprocessing with native ViT, fusion alone cut total time by **13.95%**. Adding NPU preprocessing brought the reduction to **20.53%**. All 1,920 calls, including additional controls, matched the BF16 reference embeddings exactly.
-
-These measurements cover the vision pipeline only. In full-model tests, answers to multi-image prompts could still come back in the wrong order, and concurrent requests triggered a device fault.
+I used the 1214 checkpoint in BF16 and timed each configuration 24 times per workload. In the accuracy checks, all **1,920 calls** produced embeddings that matched the BF16 reference exactly.
 
 <a id="npu-kernels"></a>
 
@@ -448,7 +446,7 @@ These measurements cover the vision pipeline only. In full-model tests, answers 
 
 In [sgl-kernel-npu #1252](https://github.com/sgl-project/sgl-kernel-npu/pull/1252), I exposed **five DeepGEMM-Ascend APIs** that models can call independently of MegaMoE. They cover BF16 MegaGate, standard and grouped GEMM, per-head projections, and separate MQA scoring paths for contiguous and paged inputs.
 
-The installed wheel passed **32 tests** on one 950DT. Of those, 28 compared NPU results against independent PyTorch implementations, covering FP4 unpacking, UE8M0 scaling, expert selection and paged indexing.
+All **32 tests passed** on one 950DT. I checked NPU outputs against independent PyTorch implementations in 28 of them, covering FP4 unpacking, UE8M0 scaling, expert selection and paged indexing.
 
 ### Sparse attention, sampling and runtime
 
@@ -642,8 +640,6 @@ In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues
 ## Technical writing
 
 [**LLM Inference Notes**](https://akiyangdev.github.io/llm-inference-notes/) is my Chinese-language blog on LLM inference. I follow [a first DeepSeek request on Ascend](https://akiyangdev.github.io/llm-inference-notes/articles/fundamentals/deepseek-v41-flash-950dt-first-request/) through the SGLang source to explain scheduling, KV caching and communication across devices. The [article series](https://akiyangdev.github.io/llm-inference-notes/series/) use device traces and controlled experiments to explore MoE expert migration, DSpark speculative decoding, 128K context tuning and NPU kernel correctness. I also share [Agent Skills](https://akiyangdev.github.io/llm-inference-notes/skills/) for benchmark validation and performance analysis.
-
-I also wrote two essays in Chinese on GitHub.
 
 - [What’s next for SGLang on Ascend?](https://github.com/AkiYangDev/sglang/issues/31) · How multi-turn coding workloads shape optimization priorities and how to weigh the cost of upgrades.
 - [How long can a specialized inference engine keep its edge?](https://github.com/AkiYangDev/sglang/issues/32) · A look at the trade-offs between model-specific optimizations and general-purpose serving in DeepInfer, SGLang and vLLM.

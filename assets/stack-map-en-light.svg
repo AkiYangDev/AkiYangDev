@@ -1,8 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="242" viewBox="0 0 1040 242" role="img" aria-label="Full-stack LLM inference engineering scope across serving, graph execution, distributed MoE, and custom device kernels">
-  <rect x="0.5" y="0.5" width="1039" height="241" rx="18" fill="#f7faff" stroke="#d6e2f2" stroke-width="1"/>
-  <rect x="22" y="17" width="4" height="16" rx="2" fill="#1d4ed8"/>
-  <text x="34" y="30" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="12.8" font-weight="750" letter-spacing="0.4" fill="#0d1b2e">LLM INFERENCE SYSTEMS MAP</text>
-  <text x="22" y="46.5" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="450" fill="#526785">From request scheduling and collective communication down to ACLGraph replay and NPU device kernels.</text>
-  <g transform="translate(22,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#ffffff" stroke="#c9d9ee" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#e8f0fe" stroke="#bfd5fb" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#1d4ed8">01 · SERVING &amp; TOPOLOGY</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#0d1b2e">Scheduling &amp; Scale</text><circle cx="18" cy="74" r="2.2" fill="#1d4ed8"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">RadixCache zero-copy lookup</text><circle cx="18" cy="95" r="2.2" fill="#1d4ed8"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">PD disaggregation &amp; C4 handoff</text><circle cx="18" cy="116" r="2.2" fill="#1d4ed8"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">UBL128 supernode 2×EP64 design</text><circle cx="18" cy="137" r="2.2" fill="#1d4ed8"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">8-host EP64 steady benchmarks</text></g><g fill="none" stroke="#4a7ec7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M262 131 H271"/><path d="M267 127 L272 131 L267 135"/></g><g transform="translate(274,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#ffffff" stroke="#c9d9ee" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#e4f6f3" stroke="#b2e2da" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#0f766e">02 · EXECUTION &amp; GRAPH</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#0d1b2e">Speculative &amp; Fusion</text><circle cx="18" cy="74" r="2.2" fill="#0f766e"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">DSpark 528B SWA &amp; Draft fusion</text><circle cx="18" cy="95" r="2.2" fill="#0f766e"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">Full ACLGraph &amp; side-stream overlap</text><circle cx="18" cy="116" r="2.2" fill="#0f766e"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">Persistent SWA ring direct read</text><circle cx="18" cy="137" r="2.2" fill="#0f766e"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">C1/C2 metadata &amp; length fusion</text></g><g fill="none" stroke="#4a7ec7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M514 131 H523"/><path d="M519 127 L524 131 L519 135"/></g><g transform="translate(526,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#ffffff" stroke="#c9d9ee" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#e8f0fe" stroke="#bfd5fb" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#1d4ed8">03 · DISTRIBUTED MoE</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#0d1b2e">EPLB &amp; Collectives</text><circle cx="18" cy="74" r="2.2" fill="#1d4ed8"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">In-place NZ physical migration</text><circle cx="18" cy="95" r="2.2" fill="#1d4ed8"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">Adaptive interval &amp; HCCL P2P</text><circle cx="18" cy="116" r="2.2" fill="#1d4ed8"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">DeepGEMM POD/URMA &amp; 28-AIC MTE</text><circle cx="18" cy="137" r="2.2" fill="#1d4ed8"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">Engram split-column AllToAll</text></g><g fill="none" stroke="#4a7ec7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M766 131 H775"/><path d="M771 127 L776 131 L771 135"/></g><g transform="translate(778,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#ffffff" stroke="#c9d9ee" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#f1ebfe" stroke="#d5c4fa" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#5b21b6">04 · DEVICE KERNELS</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#0d1b2e">Ascend C &amp; TileLang</text><circle cx="18" cy="74" r="2.2" fill="#5b21b6"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">FlashMLA FP8 scale transpose</text><circle cx="18" cy="95" r="2.2" fill="#5b21b6"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">QLI DMA TopK (0/4,096 drift)</text><circle cx="18" cy="116" r="2.2" fill="#5b21b6"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">TileLang Main KV &amp; Indexer QW</text><circle cx="18" cy="137" r="2.2" fill="#5b21b6"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#24364f">CANNBot-DSL &amp; Markov 4K tiles</text></g>
-  <text x="22" y="227" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="500" fill="#526785">Verified with hardware counters, DCMI telemetry, Perfetto / MindStudio traces, and bitwise regression gates.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="298" viewBox="0 0 1040 298" role="img" aria-label="My work in LLM inference systems">
+<title>My work in LLM inference systems</title>
+<desc>Serving · Long-context prefix reuse · Prefill / decode split. Distributed MoE · Dynamic and async EPLB · Expert weight migration. Speculative decoding · DSpark draft and verify · Multi-stream graph replay. NPU kernels · FP8 × FP4 MegaMoE · Fused KV writes in TileLang</desc>
+<rect width="1040" height="298" rx="16" fill="#f4f8fb"/>
+<text x="520" y="41" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="25" font-weight="650" fill="#112c48">My work in LLM inference systems</text>
+<text x="520" y="71" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17.5" font-weight="450" fill="#48627d">From SGLang scheduling and collectives to graph replay and custom Ascend NPU kernels</text>
+<path d="M520 83 V96" fill="none" stroke="#8eb2d7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M130 109 q0 -13 13 -13 H897 q13 0 13 13 M390 96v13 M650 96v13" fill="none" stroke="#8eb2d7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="130" cy="109" r="3.2" fill="#22599d"/>
+<g transform="translate(130 158) scale(0.95) translate(-129 -52)">
+  <rect x="61" y="44" width="16" height="16" rx="3" fill="#22599d" stroke="none"/>
+  <rect x="83" y="44" width="16" height="16" rx="3" fill="#22599d" stroke="none"/>
+  <rect x="105" y="44" width="16" height="16" rx="3" fill="#22599d" stroke="none"/>
+  <path d="M121 52 H129 C143 52 134 34 149 34 H159 M129 52 C143 52 134 70 149 70 H159" fill="none" stroke="#6496cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="159" y="26" width="16" height="16" rx="3" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="181" y="26" width="16" height="16" rx="3" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="159" y="62" width="16" height="16" rx="3" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="181" y="62" width="16" height="16" rx="3" fill="#cddef2" stroke="#6496cd"/>
+</g>
+<text x="130" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="19.5" font-weight="650" fill="#112c48">Serving</text>
+<text x="130" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">Long-context prefix reuse</text>
+<text x="130" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">Prefill / decode split</text>
+<circle cx="390" cy="109" r="3.2" fill="#22599d"/>
+<g transform="translate(390 158) scale(0.95) translate(-135 -52)">
+  <path d="M78 28 C113 28 139 28 184 28" fill="none" stroke="#6496cd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="28" r="4.5" fill="#22599d"/>
+  <path d="M78 44 C113 44 139 52 184 52" fill="none" stroke="#6496cd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="44" r="4.5" fill="#22599d"/>
+  <path d="M78 60 C113 60 139 52 184 52" fill="none" stroke="#6496cd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="60" r="4.5" fill="#22599d"/>
+  <path d="M78 76 C113 76 139 76 184 76" fill="none" stroke="#6496cd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="76" r="4.5" fill="#22599d"/>
+  <rect x="174" y="20" width="18" height="16" rx="3" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="174" y="44" width="18" height="16" rx="3" fill="#22599d" stroke="#6496cd"/>
+  <rect x="174" y="68" width="18" height="16" rx="3" fill="#cddef2" stroke="#6496cd"/>
+</g>
+<text x="390" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="19.5" font-weight="650" fill="#112c48">Distributed MoE</text>
+<text x="390" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">Dynamic and async EPLB</text>
+<text x="390" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">Expert weight migration</text>
+<circle cx="650" cy="109" r="3.2" fill="#22599d"/>
+<g transform="translate(650 158) scale(0.95) translate(-129 -54)">
+  <path d="M62 37 H193 M62 70 H193 M129 49 v8" fill="none" stroke="#6496cd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M125 53 l4 4 4 -4" fill="none" stroke="#6496cd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="59" y="27" width="20" height="20" rx="4" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="59" y="61" width="20" height="20" rx="4" fill="#22599d" stroke="#22599d"/>
+  <path d="M64 71 l3 3 7 -7" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="89" y="27" width="20" height="20" rx="4" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="89" y="61" width="20" height="20" rx="4" fill="#22599d" stroke="#22599d"/>
+  <path d="M94 71 l3 3 7 -7" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="119" y="27" width="20" height="20" rx="4" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="119" y="61" width="20" height="20" rx="4" fill="#22599d" stroke="#22599d"/>
+  <path d="M124 71 l3 3 7 -7" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="149" y="27" width="20" height="20" rx="4" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="149" y="61" width="20" height="20" rx="4" fill="#ffffff" stroke="#dce5ed"/>
+  <path d="M155 67 l8 8 m-8 0 l8 -8" fill="none" stroke="#52677d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="179" y="27" width="20" height="20" rx="4" fill="#cddef2" stroke="#6496cd"/>
+  <rect x="179" y="61" width="20" height="20" rx="4" fill="#ffffff" stroke="#dce5ed"/>
+</g>
+<text x="650" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="19.5" font-weight="650" fill="#112c48">Speculative decoding</text>
+<text x="650" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">DSpark draft and verify</text>
+<text x="650" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">Multi-stream graph replay</text>
+<circle cx="910" cy="109" r="3.2" fill="#22599d"/>
+<g transform="translate(910 158) scale(0.95) translate(-139 -52)">
+  <rect x="63" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="75" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="87" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="99" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="63" y="48" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="75" y="48" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="87" y="48" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="99" y="48" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="63" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="75" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="87" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="99" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="128" y="26" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="140" y="26" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="152" y="26" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="128" y="38" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="140" y="38" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="152" y="38" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="128" y="50" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="140" y="50" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="152" y="50" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="128" y="62" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="140" y="62" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="152" y="62" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="180" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="192" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="204" y="36" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="180" y="48" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="192" y="48" width="10" height="10" rx="1.6" fill="#22599d" stroke="none"/>
+  <rect x="204" y="48" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="180" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="192" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <rect x="204" y="60" width="10" height="10" rx="1.6" fill="#cddef2" stroke="none"/>
+  <path d="M114 49 l8 8 m0 -8 l-8 8 M167 50 h8 m-8 5 h8" fill="none" stroke="#52677d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="910" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="19.5" font-weight="650" fill="#112c48">NPU kernels</text>
+<text x="910" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">FP8 × FP4 MegaMoE</text>
+<text x="910" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#48627d">Fused KV writes in TileLang</text>
 </svg>

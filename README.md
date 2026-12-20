@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hello-dark.svg" />
-    <img src="assets/hello.svg" width="100%" alt="Hi, I'm Aki — Full-stack LLM inference systems, distributed MoE serving, and custom kernels." />
+    <img src="assets/hello.svg" width="100%" alt="LLM Inference Systems Engineer" />
   </picture>
 </p>
 
@@ -11,21 +11,28 @@
 
 <p align="center">
   <a href="#user-content-highlights">Highlights</a> &nbsp;·&nbsp;
-  <a href="#user-content-eplb-work">Dynamic EPLB</a> &nbsp;·&nbsp;
-  <a href="#user-content-npu-kernels">NPU Kernels</a> &nbsp;·&nbsp;
-  <a href="#user-content-deepseek-v41">Decode &amp; Prefill</a> &nbsp;·&nbsp;
-  <a href="#user-content-projects">Projects &amp; Writing</a> &nbsp;·&nbsp;
-  <a href="#user-content-host-and-runtime">Host &amp; Archive</a>
+  <a href="#user-content-eplb-work">EPLB</a> &nbsp;·&nbsp;
+  <a href="#user-content-deepseek-v41">128K serving</a> &nbsp;·&nbsp;
+  <a href="#user-content-npu-kernels">Kernels</a> &nbsp;·&nbsp;
+  <a href="#user-content-issues">Issues</a> &nbsp;·&nbsp;
+  <a href="#user-content-host-and-runtime">InferRSI</a> &nbsp;·&nbsp;
+  <a href="https://akiyangdev.github.io/llm-inference-notes/">Notes</a>
 </p>
 
-I am an **LLM inference systems engineer** contributing to `sgl-project/sglang`, `Ascend/sglang`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and `sgl-kernel-npu`. I work up and down the serving stack: long-context prefix caching and scheduling, PD disaggregation and multi-node collectives, dynamic MoE expert load balancing (EPLB), speculative decoding, full compute-graph replay with multi-stream overlap, and custom Ascend C / TileLang / CANNBot-DSL kernels. Lately most of my time goes into large-scale DeepSeek serving on Ascend NPUs.
+I’m an **LLM inference systems engineer**.
+
+I built **dynamic expert load balancing (EPLB)** for SGLang on Ascend, optimized cross-device weight migration and implemented **asynchronous EPLB**. My work in `sgl-project/sglang` and `Ascend/sglang` also covers long-context scheduling, prefix caching, disaggregated serving, multi-node communication and DSpark speculative decoding.
+
+I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) and ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235). I contribute to `deepseek-ai/FlashMLA`, write Ascend C, TileLang and CANNBot-DSL kernels, and test the reliability of `InferRSI` benchmarks.
 
 <a id="at-a-glance"></a>
 
 <p align="center">
   <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/metrics-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/metrics-en-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-en-dark.svg" />
-    <img src="assets/metrics-en-light.svg" width="100%" alt="Headline verified metrics: +36.93% Dynamic EPLB throughput (Merged #49701), 0/4,096 QLI TopK drift fixed (kernel #1146), 15.74 ms/step 8x 950DT 128K Decode (1,834-1,890 tok/s), and 28,949 tok/s/NPU 8x 950DT 16K Prefill (Merged #138)." />
+    <img src="assets/metrics-en-light.svg" width="100%" alt="EPLB output throughput +36.93%, 4.14% lower MegaMoE latency in a mixed-row EP8 test, 3,744.71 steady-state output tok/s/NPU with 99.90% prefix reuse in 128K decode and 28,949 new tok/s/NPU in prefill." />
   </picture>
 </p>
 
@@ -33,217 +40,503 @@ I am an **LLM inference systems engineer** contributing to `sgl-project/sglang`,
 
 <p align="center">
   <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-map-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/stack-map-en-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-map-en-dark.svg" />
-    <img src="assets/stack-map-en-light.svg" width="100%" alt="LLM inference systems map across Serving & Topology, Execution & Graph Fusion, Distributed MoE & EPLB, and Custom Device Kernels." />
+    <img src="assets/stack-map-en-light.svg" width="100%" alt="My work in LLM inference systems spans long-context prefix caching and disaggregated serving, dynamic and asynchronous EPLB with expert weight migration, DSpark speculative decoding with multi-stream graph replay, and Ascend NPU kernels for FP8 × FP4 MegaMoE and fused KV writes in TileLang." />
   </picture>
 </p>
 
 <a id="highlights"></a>
 
-## Highlights
+## Selected work
 
 <table>
   <tr>
     <td width="33%" valign="top">
-      <b>Upstream Dynamic EPLB (+36.93%)</b><br />
-      <sub><code>sgl-project/sglang</code> · Merged</sub>
-      <p>Migrates FRACTAL_NZ / FP4 physical expert blocks in place via writable byte views without invalidating ACLGraph pointers, while isolating empty draft stats. Lifted 16-card 910C PD throughput from <code>2,648.9</code> to <b>3,627.1 tok/s</b> with 3,072/3,072 identical texts (<a href="https://github.com/sgl-project/sglang/pull/47574">#47574</a>, <a href="https://github.com/sgl-project/sglang/pull/49701">#49701</a>, <a href="https://github.com/Ascend/sglang/pull/1546">Ascend #1546</a>).</p>
+      <b>Dynamic and async EPLB</b><br />
+      <sub><code>SGLang</code></sub>
+      <p>I built EPLB for Ascend. In the async version, inference continues while weights move layer by layer. All ranks switch together.</p>
+      <sub><a href="https://github.com/sgl-project/sglang/pull/47574">#47574</a> · <a href="https://github.com/sgl-project/sglang/pull/49701">#49701</a> · <a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>QLI DMA TopK Determinism (0 Drift)</b><br />
-      <sub><code>sgl-kernel-npu</code> · Ascend C</sub>
-      <p>Replaced scalar GM seed reads with one 32-byte aligned MTE2 DMA into UB, cutting tie drift <code>995 → 0</code> and <code>1,058 → 0</code> (~0.3% cost) and unlocking <b>768/768</b> exact first tokens &amp; <b>256/256</b> bitwise FP32 logits (<a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">kernel #1146</a>).</p>
+      <b>Large-batch prefill</b><br />
+      <sub><code>randgun/sglang</code></sub>
+      <p>I tiled MegaMoE and reused Engram buffers to fit 32K chunks. Full 32K steps later reached <b>28,905 new tok/s/NPU</b> with round-robin routing.</p>
+      <sub><a href="https://github.com/randgun/sglang/pull/128">#128</a> · <a href="https://github.com/randgun/sglang/pull/138">#138</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>FlashMLA &amp; DeepGEMM Device Kernels</b><br />
-      <sub><code>deepseek-ai/FlashMLA</code> · <code>DeepGEMM-Ascend</code></sub>
-      <p>Parallelized small-batch FP8 scale transpose in upstream <a href="https://github.com/deepseek-ai/FlashMLA/pull/262">FlashMLA #262</a> (<code>21.47 → 20.93 µs</code>); added DeepGEMM shared-expert ABI, 20/28-AIC MTE, and single-launch <code>MegaMHC + MegaGate</code> (<b>-7.3%</b>, <a href="https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/50">#50</a>, <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/37">#37</a>).</p>
+      <b>128K decode</b><br />
+      <sub><code>Ascend/sglang</code></sub>
+      <p>I tuned prefix caching and DSpark verify. At 576 concurrent requests and 99.90% reuse, steady output hit <b>3,744.71 tok/s/NPU</b>.</p>
+      <sub><a href="https://github.com/Ascend/sglang/pull/1603">#1603</a> · <a href="https://github.com/AkiYangDev/sglang/issues/12">Run logs</a></sub>
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <b>128K Decode Overlap &amp; Full-Graph Exec</b><br />
-      <sub>8× 950DT &amp; EP32 · 10 Merged PRs</sub>
-      <p>Overlapped 173 Verify metadata tasks on a side stream (<b>-1.2–1.4 ms/step</b>, <a href="https://github.com/randgun/sglang/pull/153">#153</a>), landed 528B Draft SWA &amp; MegaMoE (<b>+14.55%</b>, E2E P50 <b>-38%</b>, <a href="https://github.com/randgun/sglang/pull/148">#148</a>, <a href="https://github.com/randgun/sglang/pull/155">#155</a>), plus DSA dual-stream &amp; Draft <code>HcPre</code> (<b>2.9×</b>), reaching <b>15.74 ms / 1,834–1,890 tok/s/NPU</b> (<a href="https://github.com/randgun/sglang/pull/156">#156</a>, <a href="https://github.com/BourneSun0527/sglang1/pull/1">sglang1 #1</a>).</p>
+      <b>MegaMoE integration</b><br />
+      <sub><code>DeepGEMM-Ascend</code></sub>
+      <p>I let Combine process results in groups and tested my FP8 × FP4 MegaMoE port against the CPU reference for <b>64 routing masks</b>.</p>
+      <sub><a href="https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51">#51</a> · <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1235">sgl-kernel-npu #1235</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>128K Prefill Peak &amp; SW_EDP Root-Cause</b><br />
-      <sub>8× 950DT · All Merged</sub>
-      <p>16K MegaMoE physical staging, deferred event fences, and YOCO tail graphs scaled 16K <code>3,205 → 28,949</code> (99.4% busy) and 32K <code>OOM → 28,905 tok/s/NPU</code> (<a href="https://github.com/randgun/sglang/pull/138">#138</a>), backed by 2,519 DCMI samples proving <code>SW_EDP</code> current throttling.</p>
+      <b>Sliding-window KV</b><br />
+      <sub><code>randgun/sglang</code></sub>
+      <p>Direct KV ring access cut <b>160 copies per step</b> on eight NPUs. A teammate integrated my changes into four-node EP32 decode.</p>
+      <sub><a href="https://github.com/randgun/sglang/pull/165">#165</a> · <a href="https://github.com/randgun/sglang/pull/156">#156</a> · <a href="https://github.com/randgun/sglang/pull/186">EP32 #186</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>Decode Kernel Fusion &amp; Direct SWA Ring</b><br />
-      <sub>TileLang · Triton · ACLGraph</sub>
-      <p>Single-kernel C1/C2 <code>Norm+RoPE+FP4</code> Main KV writeback (<b>4.9×</b>, 4,114 rows exact, <a href="https://github.com/randgun/sglang/pull/164">#164</a>) &amp; Indexer <code>QW</code> epilogue (<b>+6.53%</b>, <a href="https://github.com/randgun/sglang/pull/166">#166</a>); direct persistent SWA ring cuts <b>160</b> copies/step (<a href="https://github.com/randgun/sglang/pull/165">#165</a>) and fused C1/C2 row prep hits <b>13.7×</b> (<a href="https://github.com/BourneSun0527/sglang1/pull/4">sglang1 #4</a>).</p>
+      <b>Sparse attention</b><br />
+      <sub><code>sgl-kernel-npu</code></sub>
+      <p>I fixed unstable TopK ties. With expert fusion on and off, first tokens and logits matched bit for bit on <b>80 prompts</b>.</p>
+      <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">#1146</a> · <a href="https://github.com/randgun/sglang/pull/57">randgun #57</a></sub>
     </td>
   </tr>
 </table>
 
 <a id="eplb-work"></a>
-<a id="upstream-work"></a>
 
-## Dynamic EPLB on Ascend
+## Dynamic and asynchronous EPLB on Ascend
 
-In expert-parallel MoE, dynamic load balancing only pays off when time saved on hot ranks exceeds planning, migration, and routing-switch overhead — and without breaking ACLGraph-captured device pointers.
+Expert migration has to preserve the weight addresses captured by the graph and switch every rank to the new layout at the same step. I first implemented in-place migration, then moved planning and layer transfers into the background so inference could continue.
 
+<p align="center">
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/eplb-storage-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="assets/eplb-storage-mobile.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="assets/eplb-storage-dark.svg" />
-  <img src="assets/eplb-storage.svg" width="100%" alt="NZ and packed storage becomes writable expert-byte rows for the migration updater, retaining padding, model allocations, and arch22 MegaMoE descriptors." />
+  <img src="assets/eplb-storage.svg" width="100%" alt="Two NPUs exchange expert weights and padding over HCCL. The device addresses captured by ACLGraph stay fixed." />
 </picture>
+</p>
 
-| Workstream | What changed &amp; measured result | PR &amp; status |
-| --- | --- | --- |
-| **In-place NZ migration &amp; draft isolation** | Migrates complete physical blocks in place via writable byte views (preserving FRACTAL_NZ padding, graph addresses, and FP4 format 50) and isolates empty speculative draft stats. Lifted 910C W8A8 PD throughput **+36.93%** (`2,648.89 → 3,627.05 tok/s`, E2E `50.49 → 36.39 s`, 3,072/3,072 identical texts). | [#47574](https://github.com/sgl-project/sglang/pull/47574), [#48751](https://github.com/sgl-project/sglang/pull/48751)\*, [#49701](https://github.com/sgl-project/sglang/pull/49701)<br><sub>Merged</sub> |
-| **Arch22 MegaMoE + EPLB shared weights** | Backs W13/W2 with a single batched NZ allocation and per-expert 2D views across 910C EP16 HCCL rebalances, with zero double allocation or pointer shift. | [Ascend #1546](https://github.com/Ascend/sglang/pull/1546)<br><sub>Merged</sub> |
-| **Adaptive rebalance interval controller** | Rolling-window `recommend`/`auto` policies with P95 guardrails; 8× A5 PD `auto` D128 lifted median throughput **+29.4%** (`217.65 → 281.66 tok/s`, check `28.15 → 13.09 ms`). | [#53290](https://github.com/sgl-project/sglang/pull/53290)<br><sub>Open</sub> |
-| **Async HCCL P2P migration** | Stages incoming weights layer-by-layer over a dedicated P2P group; EP16 worst forward step dropped from **11.48 to 3.79 ms** (step P95 `0.61 → 2.71 ms`). | [#50784](https://github.com/sgl-project/sglang/pull/50784)<br><sub>Open</sub> |
-| **Per-batch replica selection (LPLB)** | Refreshes preallocated solver buffers in place for graph replay (earlier long-decode P/D control: `-6.33%` throughput, TPOT `19.07 → 20.87 ms`). | [#50517](https://github.com/sgl-project/sglang/pull/50517)<br><sub>Draft</sub> |
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Implementation and results</th>
+    <th align="left" width="160">SGLang</th>
+  </tr>
+  <tr>
+    <td><b>NPU support</b></td>
+    <td>Count valid TopK routes in NPU DeepEP, excluding graph padding. Stage weights in ND and restore them in place after migration.</td>
+    <td><a href="https://github.com/sgl-project/sglang/pull/47574">#47574</a></td>
+  </tr>
+  <tr>
+    <td><b>Draft isolation</b></td>
+    <td>I found that draft passes still appended empty records to the target’s load history even with expert counting disabled. I reproduced the bug and proposed a fix. The community fix checks worker identity before recording starts because draft batches can also use <code>TARGET_<wbr>VERIFY</code>.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/48603">#48603</a> → <a href="https://github.com/sgl-project/sglang/pull/48751">#48751</a></td>
+  </tr>
+  <tr>
+    <td><b>Weight migration</b></td>
+    <td>Move complete NZ and packed FP4 blocks through byte views. Reuse the TP group when it spans all ranks and exclude draft graph warmup and capture from target statistics. Median prefill rebalance time fell from <b>696 to 611 ms</b>.</td>
+    <td><a href="https://github.com/sgl-project/sglang/pull/49701">#49701</a></td>
+  </tr>
+  <tr>
+    <td><b>Async migration</b></td>
+    <td>Stage weights one layer at a time over HCCL while inference uses the old layout. Switch weights and routing once all ranks agree. Identical layer replays took <b>120.91 → 13.45 ms</b> at the median.</td>
+    <td><a href="https://github.com/sgl-project/sglang/pull/50784">#50784</a></td>
+  </tr>
+</table>
+
+On a DeepSeek V4 Flash copy workload with 16 Ascend 910Cs, enabling EPLB raised output throughput **36.93%** and cut mean end-to-end latency **27.91%**. Mean time per output token rose **18.82%**. Outputs matched across all 3,072 request pairs.
 
 <details>
-<summary>Ascend 910C W8A8 PD benchmark setup &amp; full 8-row reproducibility table (+36.93%)</summary>
+<summary>EPLB measurements · throughput, latency and migration costs</summary>
 
-Paired run at `08865d168`: Ascend 910C, 16 cards / 32 chips (P+D), TP16/EP16/DP16 per endpoint, DSpark gamma 5 / verify 6, 16,384 input / 1,024 output, concurrency 128, matched KV limits, common **[60, 360) s** window. All **3,072 / 3,072** paired generated texts match identically.
+**EPLB off vs on.** DeepSeek V4 Flash W8A8 on 16 Ascend 910C cards, split evenly between prefill and decode. Long-text copy, 16K input, 1K output, concurrency 128, no prefix hits. The window spans seconds 60–360. Latencies are means.
 
-| Metric | EPLB OFF | EPLB ON | Change |
+| Metric | OFF | ON | Change |
 | --- | ---: | ---: | ---: |
-| Output throughput (token/s) | 2,648.89 | **3,627.05** | **+36.93%** |
-| Mean TTFT (s) | 41.43 | **25.63** | **-38.14%** |
-| Mean TPOT (ms/token) | 8.85 | 10.52 | +18.87% *(larger batch)* |
-| Mean E2E (s) | 50.49 | **36.39** | **-27.93%** |
-| Acceptance length (tokens/verify) | 5.988304 | 5.988304 | 100% strict acceptance |
-| Successful / failed requests | 3,072 / 0 | 3,072 / 0 | 3,072/3,072 exact texts |
+| Output tok/s | 2,648.89 | 3,627.05 | **+36.93%** |
+| TTFT (s) | 41.43 | 25.63 | −38.13% |
+| TPOT (ms) | 8.85 | 10.52 | +18.82% |
+| E2E (s) | 50.49 | 36.39 | −27.91% |
 
-<sub>Draft-stats bug report: [#48603](https://github.com/sgl-project/sglang/issues/48603) &amp; initial fix [#47922](https://github.com/sgl-project/sglang/pull/47922) (closed; core fix merged in [#48751](https://github.com/sgl-project/sglang/pull/48751)).</sub>
+Both runs completed 3,072 requests without failures. All paired texts matched. Strict draft acceptance was 100% on this copy workload.
+
+**Migration only.** With EPLB enabled in both arms, moving physical blocks cut median prefill rebalance time across three rounds. Full-run output throughput in this separate comparison fell 2.23%.
+
+**Async replay.** Six runs of the same 32 layer changes used synthetic weights of matching sizes and 26 staging rows. The timer covered transfer and installation, excluding planning and forward overlap. On the live model, all eight ranks agreed on 28 installs and all 64,000 weight fields matched.
+
+</details>
+
+<details>
+<summary>Rebalance intervals, replica selection and MegaMoE weight sharing</summary>
+
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Implementation and results</th>
+    <th align="left" width="160">PR</th>
+  </tr>
+  <tr>
+    <td><b>Check interval</b></td>
+    <td>Use measured routing and forward times to try a new interval. Roll back if latency or load worsens.</td>
+    <td><a href="https://github.com/sgl-project/sglang/pull/53290">#53290</a></td>
+  </tr>
+  <tr>
+    <td><b>Replica choice</b></td>
+    <td>Choose a replica per batch with LPLB. Refresh solver buffers in place after each change in placement.</td>
+    <td><a href="https://github.com/sgl-project/sglang/pull/50517">#50517</a></td>
+  </tr>
+  <tr>
+    <td><b>Shared weights</b></td>
+    <td>Share W13 and W2 storage between MegaMoE and EPLB on Ascend 910C so expert weights stay paired with their scales.</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1546">#1546</a></td>
+  </tr>
+  <tr>
+    <td><b>Upstream port</b></td>
+    <td>Bring the shared-storage fix to upstream SGLang, including mixed prefill and decode backends.</td>
+    <td>SGLang <a href="https://github.com/sgl-project/sglang/pull/59091">#59091</a></td>
+  </tr>
+  <tr>
+    <td><b>Single replica</b></td>
+    <td>Fuse expert ID mapping and counting when each expert has one slot. Exclude padding from the histogram.</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1581">#1581</a></td>
+  </tr>
+</table>
+
+</details>
+
+[35 articles on EPLB](https://akiyangdev.github.io/llm-inference-notes/series/#eplb) · [Weight migration](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-eplb-physical-storage-migration/) · [Async waits](https://akiyangdev.github.io/llm-inference-notes/articles/performance/async-eplb-foreground-wait/) · [Throughput vs TPOT](https://akiyangdev.github.io/llm-inference-notes/articles/performance/tpot-worse-throughput-better/)
+
+<a id="deepseek-v41"></a>
+
+## 128K decode and prefill optimizations
+
+I compared SGLang and DeepInfer running DeepSeek V4.1 Flash on Ascend NPUs. I used [decode traces](https://github.com/AkiYangDev/sglang/issues/7) to find work that delayed each step and [prefill runs](https://github.com/AkiYangDev/sglang/issues/8) to track down memory pressure at larger batch sizes.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/bench-950dt-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/bench-950dt-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/bench-950dt-en-dark.svg" />
+    <img src="assets/bench-950dt-en-light.svg" width="100%" alt="128K prefill throughput at 16K and 32K steps, plus steady-state decode throughput and latency at concurrency 576." />
+  </picture>
+</p>
+
+### Decode · Shared prefixes and DSpark speculative decoding
+
+The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, each with 128K input tokens, 1K output tokens and **99.90% prefix reuse**. The first row reports serving throughput. The remaining rows draw on separate model runs and device traces.
+
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Implementation and results</th>
+    <th align="left" width="160">PR / runs</th>
+  </tr>
+  <tr>
+    <td><b>Shared prefixes</b></td>
+    <td>I reduced copies during prefix insertion, reused DSpark commit kernels and overlapped part of the Q and KV computation. All 2,304 requests succeeded. The 1,719 requests in the steady window yielded <b>3,744.71 output tok/s/NPU</b> at a mean TPOT of 17.637 ms.</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1603">#1603</a><br /><a href="https://github.com/AkiYangDev/sglang/issues/12">Run logs</a><br /><a href="https://github.com/AkiYangDev/sglang/blob/eb080b7aa25240cf5b376454500c87e00d9d1106/s576m-verified.json">Window data</a></td>
+  </tr>
+  <tr>
+    <td><b>Target verification</b></td>
+    <td>Graph replay queued 173 metadata tasks before embedding. I moved verification setup to a side stream to overlap it with embedding and RoPE. With four requests per DP rank on eight 950DTs, mean model step time fell by <b>6.95%</b> and <b>5.88%</b> in two comparisons.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/153">#153</a></td>
+  </tr>
+  <tr>
+    <td><b>Draft model</b></td>
+    <td>I switched the draft <code>wo_a</code> projection to BF16 batched matmul, fused mHC across five sublayer boundaries and wrote quantized MegaMHC outputs directly into the MegaMoE input buffer. At 32 requests per rank, the FFN change saved about <b>0.15 ms</b> of draft input preparation per verification step.</td>
+    <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/142">#142</a> <a href="https://github.com/randgun/sglang/pull/149">#149</a> <a href="https://github.com/randgun/sglang/pull/155">#155</a></td>
+  </tr>
+  <tr>
+    <td><b>Draft KV writes</b></td>
+    <td>I integrated FlashMLA’s 528-byte sliding-window KV layout and computed slot indices directly. Sharing RoPE lookups across three draft layers cut Gather and Cast from <b>six calls to two each</b>. I checked the writes byte for byte.</td>
+    <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/148">#148</a> <a href="https://github.com/randgun/sglang/pull/167">#167</a> <a href="https://github.com/randgun/sglang/pull/172">#172</a></td>
+  </tr>
+  <tr>
+    <td><b>Target KV writes</b></td>
+    <td>I fused RMSNorm, RoPE and FP4 storage for C1/C2 into one TileLang kernel. On EP8 rank 0, the four writes per step took <b>22.215 µs in total, down from 108.124 µs</b>. Outputs matched bit for bit on 4,114 rows at each of two RoPE widths.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/164">#164</a></td>
+  </tr>
+  <tr>
+    <td><b>SWA and EP32</b></td>
+    <td>Direct access to the sliding-window ring across 40 attention layers removed <b>160 KV copies per step</b> on one EP8 node. I combined it with paged Index-K and fused Indexer QW. A teammate integrated the changes into four-node EP32 decode.</td>
+    <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/165">#165</a> <a href="https://github.com/randgun/sglang/pull/166">#166</a><br /><a href="https://github.com/randgun/sglang/pull/156">#156</a> → <a href="https://github.com/randgun/sglang/pull/186">#186</a></td>
+  </tr>
+</table>
+
+### Prefill · Chunking and communication across NPUs
+
+Each **128K** request reused 124K cached tokens, leaving **4K** to compute. With round-robin routing on eight 950DTs, each DP rank processed four or eight requests per step, giving **16K or 32K** new tokens. Throughput counts only new tokens over ten full steps after warmup.
+
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Implementation and results</th>
+    <th align="left" width="160">PR / runs</th>
+  </tr>
+  <tr>
+    <td><b>Memory use</b></td>
+    <td>The original implementation exhausted memory at 32K. I tiled MegaMoE to reuse a 4K-row buffer and reused the FP32 workspace in Engram. At 16K, throughput rose from 3,205 to <b>25,392 tok/s/NPU</b>. The 32K run completed at <b>26,320 tok/s/NPU</b>.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/128">#128</a></td>
+  </tr>
+  <tr>
+    <td><b>Sync and replay</b></td>
+    <td>I increased the MegaMoE tile to 16K rows, deferred the final wait until buffer reuse and replayed the YOCO tail graph. The 16K and 32K runs reached <b>28,949</b> and <b>28,905 tok/s/NPU</b>. Deferring the wait alone improved throughput by 0.74% and 0.34%, respectively.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/138">#138</a></td>
+  </tr>
+  <tr>
+    <td><b>Engram lookup</b></td>
+    <td>Each NPU needed only three columns but received every hash ID. I used AllToAll to send each column to its table owner and return the vectors. In a separate test with model routing, throughput rose from 17,730 to 18,597 new tok/s/NPU, <b>up 4.89%</b>.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/55">#55</a> <a href="https://github.com/randgun/sglang/pull/125">#125</a></td>
+  </tr>
+  <tr>
+    <td><b>CP8 prefill</b></td>
+    <td>I fixed context-parallel metadata setup. When a single request needs only the last token’s logits, each rank sends its final hidden row. A 16K chunk on eight ranks now gathers <b>8 rows instead of 16,384</b>.</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1571">#1571</a></td>
+  </tr>
+</table>
+
+Benchmarks · [AllGather comparison](https://github.com/AkiYangDev/sglang/issues/3) · [Separate 1214 runs at five chunk sizes](https://github.com/AkiYangDev/sglang/issues/18) · <a href="https://github.com/AkiYangDev/sglang/issues/30">128K cold prefill</a>
+
+<details>
+<summary>More results and contributions · Verification kernels, two-node PD and the 1202 branch</summary>
+
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Implementation and results</th>
+    <th align="left" width="160">PR / runs</th>
+  </tr>
+  <tr>
+    <td><b>Verify inputs</b></td>
+    <td>One launch prepares virtual KV slots, positions and the anchor token. Separately, fusing C1/C2 row preparation for static verification cut kernel time from <b>57.19 to 4.17 µs</b> at batch size 8. All 65 cases matched. Direct C1 page writes and parallel work across cores passed another 77 cases.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/143">#143</a><br />sglang1 <a href="https://github.com/BourneSun0527/sglang1/pull/4">#4</a> <a href="https://github.com/BourneSun0527/sglang1/pull/7">#7</a></td>
+  </tr>
+  <tr>
+    <td><b>Paged indexer</b></td>
+    <td>Reuse a compact page table to rescore candidate blocks across layers on Ascend 910C.</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1577">#1577</a></td>
+  </tr>
+  <tr>
+    <td><b>PD handoff</b></td>
+    <td>On 910C, enabling DSpark only on decode gave DeepSeek V4 Flash unequal C4 rings of 8 and 16 rows. I switched to peer-local row addressing to fix the HTTP 500 at handoff.</td>
+    <td>SGLang <a href="https://github.com/sgl-project/sglang/pull/47934">#47934</a></td>
+  </tr>
+  <tr>
+    <td><b>Two-node PD</b></td>
+    <td>I verified Mooncake SSD reads with two batches of five 128K/1K requests. Storage served <b>90%</b> of input tokens in each batch. I cross-checked per-request cache sources against server counters and disk reads.</td>
+    <td><a href="https://github.com/AkiYangDev/sglang/issues/10">Prefill</a> · <a href="https://github.com/AkiYangDev/sglang/issues/13">1P1D</a></td>
+  </tr>
+</table>
+
+I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/randgun/sglang/tree/dsv41-perf-1202) through direct PRs and integrations by teammates.
+
+- **Attention.** I brought paged C1 Index-K, direct ring access ([#165](https://github.com/randgun/sglang/pull/165)), QW fusion ([#166](https://github.com/randgun/sglang/pull/166)) and cross-layer reuse ([#169](https://github.com/randgun/sglang/pull/169)) together in [#156](https://github.com/randgun/sglang/pull/156). The [team integration](https://github.com/randgun/sglang/pull/186) includes that series.
+- **Draft KV.** I computed SWA slots directly in [#167](https://github.com/randgun/sglang/pull/167). A teammate [cherry-picked](https://github.com/randgun/sglang/commit/4c904405ed9b726a116f38920fdae3e2f90edae3) my [static Verify and 528-byte KV commit work](https://github.com/BourneSun0527/sglang1/pull/1) into [#188](https://github.com/randgun/sglang/pull/188).
+- **Benchmark routing.** My [MegaGate round-robin change](https://github.com/BourneSun0527/sglang1/pull/12) is part of [#194](https://github.com/randgun/sglang/pull/194). It generates simulated routes inside the gate kernel.
+
+[More contributions to the 1202 branch](https://github.com/randgun/sglang/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev+base%3Adsv41-perf-1202)
 
 </details>
 
 <a id="npu-kernels"></a>
 
-## Ascend NPU kernels & upstream operators
+## Ascend NPU kernels and performance
 
-Kernel work across `sgl-kernel-npu`, `deepseek-ai/FlashMLA`, `DeepGEMM-Ascend`, and CANNBot-DSL — mostly fixing numerical nondeterminism, small-batch tiling, fused ABIs, and graph-capture compile bloat.
-
-| Operator / repository | What changed &amp; measured result | PR &amp; status |
-| --- | --- | --- |
-| **QLI DMA TopK determinism** | Replaced scalar GM seed reads with one aligned 32-byte MTE2 DMA into UB, cutting tie drift **995 → 0** and **1,058 → 0** rows (~0.3% overhead) and unlocking **768/768** exact first tokens and **256/256** bitwise FP32 logits. | [kernel #1146](https://github.com/sgl-project/sgl-kernel-npu/pull/1146)<br><sub>Open</sub> |
-| **`deepseek-ai/FlashMLA` FP8 scale transpose** | Parallelized FP8 output-scale transpose in Ascend fused sparse decode for 64-head small batches that fit in one wave; 950DT 128K 3-layer attention replay dropped from **`21.47` to `20.93 µs/call`**. | [FlashMLA #262](https://github.com/deepseek-ai/FlashMLA/pull/262)<br><sub>Open</sub> |
-| **DeepGEMM-Ascend MegaMoE, 28-AIC &amp; `MegaMHC + MegaGate`** | Added optional `shared_input=(x, sf)` ABI (`#50`) and row-group Prefill Linear2 release (`#51`, **-4.14%** mixed rank sizes, 8/8 bitwise BF16), plus Decode shared-expert Combine, 20/28-AIC MTE (6/6 exact), and single-launch 24-AIC `MegaMHC + MegaGate` (`18.19 → 16.86 µs`, **-7.3%** at 32-row Verify, `#37`). | [DeepGEMM #50](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/50), [#51](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51)<br>[DeepGEMM-pub #37](https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/37)<br><sub>Draft</sub> |
-| **Large-tile greedy Markov sampling** | Switched greedy 129,280-vocab DSpark sampling to 4,096-element tiles (partials **127 → 32**), cutting ACLGraph latency **BS8 `26.65 → 19.86 µs` (-25.5%)** and **BS256 `581.04 → 329.55 µs` (1.76×)** with exact token-ID match and a prebuilt 950DT wheel. | [kernel #1181](https://github.com/sgl-project/sgl-kernel-npu/pull/1181)<br><sub>Draft</sub> |
-| **Triton allocator cache dedup** | Keyed `alloc_extend` on 2,048-token loop blocks: cache entries **13 → 3**, cold compile + replay **37.54 → 7.37 s**, clearing ~2.13 s EP16 compile stalls. | [kernel #1077](https://github.com/sgl-project/sgl-kernel-npu/pull/1077)<br><sub>Open</sub> |
-| **CANNBot-DSL DSv4.1 operators** | Co-built 7 compute &amp; metadata APIs ([kernel #964](https://github.com/sgl-project/sgl-kernel-npu/pull/964)\*, [SGLang #47660](https://github.com/sgl-project/sglang/pull/47660)\*) and unified all public wrappers and registry keys under `_dsl`. | [kernel #1012](https://github.com/sgl-project/sgl-kernel-npu/pull/1012)<br><sub>Merged</sub> |
-
-<a id="deepseek-v41"></a>
-
-## 128K Decode & Prefill performance engineering
-
-Most of this work runs on 8× Ascend 950DT (CANN 9.3), 4-node EP32 / 8-node EP64 clusters, and Ascend 910C, hunting down bottlenecks from hardware telemetry and device traces. Each performance PR ships with reproducible A/B launchers, bitwise or token-ID regression checks, and raw Perfetto / MindStudio traces.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-950dt-en-dark.svg" />
-  <img src="assets/bench-950dt-en-light.svg" width="100%" alt="Left: 8x 950DT 128K Prefill scaling to 28,949 tok/s/NPU at 16K, 28,905 at 32K, and 28,544 at 4K tail (#138 Merged). Right: Verified Decode and Metadata kernel speedups — C1/C2 Prep 13.7x, Verify Lengths 9.9x, Draft WoA 8.6x, Engram Gate 7.1x, and Main KV Fusion 4.9x." />
-</picture>
-
-<a id="decode-work"></a>
-
-### Decode, DSpark & full-graph fusion (8× 950DT & EP32 / EP64)
-
-Across 40 Target layers and 3 DSpark Draft layers, low-latency Decode step time is rarely limited by GEMMs alone — eager tail gaps, per-layer KV copies, redundant quantization, and small metadata launches add up fast. Merged changes are listed first, followed by active fusions (benchmark launchers and routing simulators live in the archive drawer below):
-
-| Workstream | What changed &amp; measured result | PR &amp; status |
-| --- | --- | --- |
-| **Verify metadata side-stream overlap** | Starts an NPU side stream before the model prelude so **173 serialized metadata tasks** (`380.6–403.3 µs`) overlap with embedding/RoPE while sharing Indexer lengths across layers. Cuts 8× 950DT 128K step time **-5.88% to -6.95%** (`-1.2–1.4 ms/step`, `+4.53%–8.04%` throughput; zero stall on 4-node EP32). | [randgun #153](https://github.com/randgun/sglang/pull/153)<br><sub>Merged</sub> |
-| **DSpark 528B SWA &amp; Draft fusion core** | Switched Draft `wo_a` to BF16 transpose-BMM (**8.6×**, `1,943 → 225 µs` at B=192), merged verify input prep into one Triton launch (**2.35×**, `81.3 → 34.6 µs`), and wired 5-boundary MegaMHC, 528B FlashMLA SWA (E2E P50 **-38%**, steady **+10.59%**), and Draft FFN→MegaMoE (`-0.15 ms/step`, zero extra `DynamicMxQuant`). Joint 8× 950DT 128K Decode gained **+14.55%** (`685.3 → 785.0 tok/s/NPU`, step `-6.53%`). | [randgun #142](https://github.com/randgun/sglang/pull/142), [#143](https://github.com/randgun/sglang/pull/143), [#148](https://github.com/randgun/sglang/pull/148), [#149](https://github.com/randgun/sglang/pull/149), [#155](https://github.com/randgun/sglang/pull/155)<br><sub>Merged</sub> |
-| **528B Draft KV commit &amp; static-Verify metadata** | Shared RoPE gathers across 3 Draft layers and computed SWA read slots directly (`76.4 → 26.5 µs`; 5-arm stack down to **16.53 ms / 1,723 tok/s/NPU**, byte-exact regression test). Fused C1/C2 Verify compression-row prep into one kernel (**13.7×** BS8 `57.19 → 4.17 µs`, **6.1×** BS64, 65/65 exact), skipped unused paged index lengths (**3.8×** BS8 `10.90 → 2.86 µs`), wrote C1 page tables in place, and added multi-block BS128/256 prep (**4.0×–12.2×**, 77/77 exact). | [randgun #167](https://github.com/randgun/sglang/pull/167), [#172](https://github.com/randgun/sglang/pull/172), [sglang1 #4](https://github.com/BourneSun0527/sglang1/pull/4), [#7](https://github.com/BourneSun0527/sglang1/pull/7)<br><sub>Merged</sub> |
-| **Decode projection split, DSA dual-stream &amp; static ring commit** | Splits DSA projections so Norm/RoPE overlaps with GEMM (**23/24** overlaps), fuses Target Sinkhorn/post-ops and Draft entry `HcPre → RmsNorm` (**2.9×**, `82.53 → 28.90 µs`, zero extra `DynamicMxQuant` across 9/9 Gate→MoE intervals), and folds 528B static-Verify commit glue (`-11` tasks/step). Combined 8× 950DT 128K stack reaches **15.74 ms/step** (**1,833.90 tok/s/NPU**, peak **15,116.34 tok/s** across 8 cards). | [randgun #156](https://github.com/randgun/sglang/pull/156), [sglang1 #1](https://github.com/BourneSun0527/sglang1/pull/1)<br><sub>Open</sub> |
-| **TileLang Main KV (`Norm+RoPE+FP4`) &amp; Indexer `QW`** | Single-kernel C1/C2 Main KV store preserving CANN 9.3 reduction order (**4.9×**, `108.1 → 22.2 µs/step`, 4,114 rows exact across rotary widths 64/128), plus a strided TileLang epilogue fusing Index-Q RoPE, MXFP4 quant, and W scaling (`4.53 µs/call`, 212,064 rows byte-exact; 8× 950DT step `-3.64%`, throughput **+6.53%**). | [randgun #164](https://github.com/randgun/sglang/pull/164), [#166](https://github.com/randgun/sglang/pull/166)<br><sub>Open</sub> |
-| **Persistent SWA ring, Engram gate &amp; multi-node scale** | Reads and writes the persistent SWA ring directly in Target graphs, removing **160 KV copies/step** (`-587.85 µs` across 40 layers, bitwise-exact); unified Engram gate cuts 2L gate **7.1×** (`216.3 → 30.3 µs`); cross-layer index &amp; RoPE reuse cuts step `-2.42%` (`+4.15%` tok/s/NPU). Extends to POD/URMA Combine + 28-AIC MTE (`#189`/`#14`), FlashMLA Verify length fusion (**9.9×** BS64, `#8`), and TP32 split-column Engram (`#152`). | [randgun #165](https://github.com/randgun/sglang/pull/165), [#171](https://github.com/randgun/sglang/pull/171), [#169](https://github.com/randgun/sglang/pull/169)<br><sub>Open</sub><br>[randgun #189](https://github.com/randgun/sglang/pull/189), [sglang1 #14](https://github.com/BourneSun0527/sglang1/pull/14), [#8](https://github.com/BourneSun0527/sglang1/pull/8), [randgun #152](https://github.com/randgun/sglang/pull/152)<br><sub>Draft</sub> |
-
-<a id="prefill-work"></a>
-
-### Prefill scaling, hardware telemetry & Ascend release landings
-
-| Workstream | What changed &amp; measured result | PR &amp; status |
-| --- | --- | --- |
-| **16K / 32K peak Prefill stack** | Combined 16K MegaMoE physical staging, deferred NPU event fencing, mHC FP32 workspace reuse, and YOCO tail graphs to push 8× 950DT 16K from **`3,205` to `28,949`** (99.4% busy), 32K from **`OOM` to `28,905 tok/s/NPU`**, and 4K tail to **`28,544`**; 2,519 DCMI V2 samples confirmed late-layer slowdown (`r = -0.93`) is `SW_EDP` current throttling at ~950 W / 62°C. | [randgun #138](https://github.com/randgun/sglang/pull/138), [#128](https://github.com/randgun/sglang/pull/128)<br><sub>Merged</sub> |
-| **DeepGEMM MegaMoE &amp; shared expert** | Moved Prefill MoE to fused DeepGEMM MegaMoE (**+21.8%** over AllGather) and folded the local MXFP8 shared expert into the same launch (**+2.84%** Prefill, **+6.54–7.87%** Decode, 80/80 bitwise logits). | [randgun #41](https://github.com/randgun/sglang/pull/41), [#57](https://github.com/randgun/sglang/pull/57)<br><sub>Merged</sub> |
-| **Direct Engram AllToAll &amp; CPU affinity** | Switched Engram to direct column-shard AllToAll (**+4.89%** 128K/4K Prefill, `-236 MiB` peak, bitwise-exact) and pinned 12 CPU cores per device to quiet steady-prefill jitter across all 8 ranks. | [randgun #55](https://github.com/randgun/sglang/pull/55), [#125](https://github.com/randgun/sglang/pull/125), [#80](https://github.com/randgun/sglang/pull/80)<br><sub>Merged</sub> |
-| **Ascend/sglang release landings** | Removed the Engram `LeftShift` int64 bottleneck to reach **29,553.51 tok/s (+3.70%)** on 8× A5 128K serving, isolated DSpark phase config to fix `EZ0024`, and landed 910C hot-prefix optimizations. | [Ascend #1530](https://github.com/Ascend/sglang/pull/1530), [#1535](https://github.com/Ascend/sglang/pull/1535), [#1543](https://github.com/Ascend/sglang/pull/1543)<br><sub>Merged</sub> |
-
-> **Architecture note:** For `950DT-PC16 UBL128` 128-card supernode Decode (`2×EP64` vs. `1×EP128`), a full quantitative breakdown across Pareto knees, 144 GB HBM budgeting (`~90–100 GiB` KV headroom at EP64), BS=64 compute ceilings, Draft AllToAll fan-out, and UB fault domains is documented in [AkiYangDev/sglang#9](https://github.com/AkiYangDev/sglang/issues/9).
-
-<a id="projects"></a>
-
-## Projects & engineering writing
+### MegaMoE · Shared expert scheduling and fusion
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/AkiYangDev/mini-deepinfer">mini-DeepInfer</a></b><br />
-      <sub>14 runnable lessons · CPU walkthroughs &amp; Ascend 910C</sub>
-      <p>A small, runnable teaching engine built around DeepInfer's execution flow — walking through scheduling, continuous batching, chunked prefill, KV-slot reclamation, and speculative decoding, and running real Qwen3.5 (0.8B / 2B) on Ascend 910C.</p>
-      <ul>
-        <li>14 step-by-step CPU lessons, each isolating one scheduler or memory mechanism</li>
-        <li>Ascend 910C backend running real Qwen3.5 weights with deterministic checks</li>
-      </ul>
-      <a href="https://github.com/AkiYangDev/mini-deepinfer">Explore repository</a>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://akiyangdev.github.io/llm-inference-notes/">LLM Inference Notes</a></b><br />
-      <sub>133 articles · 9 runnable labs · 34-article EPLB &amp; DeepInfer 950DT series</sub>
-      <p>Long-running technical blog and notes on GPU/NPU hardware behavior, collective communication, TileLang &amp; CANNBot-DSL kernels, SGLang &amp; DeepInfer source walkthroughs, speculative decoding, and serving diagnostics.</p>
-      <ul>
-        <li><b>DeepInfer 950DT source series:</b> UDMA EPLB, 34 TileLang ops, mHC/Engram &amp; SGLang porting</li>
-        <li><b>34-article EPLB guide:</b> GPU vs. NPU internals, physical storage migration &amp; interval control</li>
-      </ul>
-      <a href="https://akiyangdev.github.io/llm-inference-notes/">Read blog</a> &nbsp;·&nbsp; <a href="https://akiyangdev.github.io/llm-inference-notes/series/">Reading atlas</a> &nbsp;·&nbsp; <a href="https://akiyangdev.github.io/llm-inference-notes/articles/distributed/eplb-study-guide/">EPLB guide</a> &nbsp;·&nbsp; <a href="https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis/">DeepInfer 950DT</a>
-    </td>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Changes and results</th>
+    <th align="left" width="160">PR</th>
+  </tr>
+  <tr>
+    <td><b>MoE prefill</b></td>
+    <td>I released shared-expert outputs in row groups so Combine could start earlier, then shortened the initial Linear1 phase. With mixed row counts across eight 950DTs (EP8), median MegaMoE kernel latency fell from 3.06905 to 2.94198 ms (<b>−4.14%</b>) versus the initial PR. BF16 outputs matched bit for bit on all ranks.</td>
+    <td>Deep<wbr>GEMM <a href="https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51">#51</a></td>
+  </tr>
+  <tr>
+    <td><b>Shared input</b></td>
+    <td>I added an optional <code>shared_<wbr>input=<wbr>(x, sf)</code> argument to MegaMoE so the FP8 shared expert and the FP4 routed experts can use different activation scales for the same rows.</td>
+    <td>Deep<wbr>GEMM <a href="https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/50">#50</a></td>
+  </tr>
+  <tr>
+    <td><b>FP8 × FP4</b></td>
+    <td>I ported DeepGEMM-Ascend MegaMoE to sgl-kernel-npu for EP8 with FP8 inputs, FP4 routed experts and an FP8 shared expert. Both APIs matched the CPU reference for 64 routing masks and target → draft → target switches.</td>
+    <td>sgl-kernel-npu <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1235">#1235</a></td>
+  </tr>
+  <tr>
+    <td><b>Shared expert</b></td>
+    <td>I fused shared and routed expert execution. On eight 950DTs, 4K prefill throughput rose <b>2.84%</b>. Two fixed-input decode runs gained <b>6.54%</b> and <b>7.87%</b>.</td>
+    <td>randgun <a href="https://github.com/randgun/sglang/pull/41">#41</a> <a href="https://github.com/randgun/sglang/pull/57">#57</a></td>
+  </tr>
+  <tr>
+    <td><b>Decode fusion</b></td>
+    <td>I adapted Combine for shared experts. On a device with 28 AI Cores, MegaMoE MTE produced identical BF16 outputs and expert counts at 20 and 28 AI Cores across six input sizes. Separately, fusing MegaMHC and MegaGate on 24 AI Cores cut median kernel replay time for 32 verification rows from <b>18.19 to 16.86 µs</b>.</td>
+    <td>Deep<wbr>GEMM-pub <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/37">#37</a></td>
   </tr>
 </table>
 
+### Sparse attention, sampling and runtime
+
+The MoE outputs matched layer by layer with shared-expert fusion on and off, yet only 65 of 80 prompts produced the same first token. Two runs with fusion disabled matched on just 68 of 80. I traced the discrepancy to the order in which sparse attention visited tied pages. After I fixed the selector, the first token and full-vocabulary logits matched bit for bit on **all 80 prompts** with fusion on and off.
+
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Changes and results</th>
+    <th align="left" width="160">PR</th>
+  </tr>
+  <tr>
+    <td><b>QLI TopK</b></td>
+    <td>I replaced scalar seed reads with one aligned 32-byte MTE2 transfer. Unstable rows fell from <b>995 and 1,058 to zero</b> in two 4,096-row replays. Kernel latency rose 0.34% and 0.28%. Two separate eight-NPU prefill runs matched on all 768 first tokens and all 256 sampled full-vocabulary FP32 logit vectors, bit for bit.</td>
+    <td>Kernel <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">#1146</a></td>
+  </tr>
+  <tr>
+    <td><b>Greedy sampling</b></td>
+    <td>I increased the DSpark greedy Markov sampling tile to 4,096 elements. With a 129,280-token vocabulary, partial results per row fell from 127 to 32. Median kernel replay time fell from <b>26.65 to 19.86 µs</b> at batch 8 and from <b>581.04 to 329.55 µs</b> at batch 256. Token IDs matched at all six batch sizes.</td>
+    <td>Kernel <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1181">#1181</a></td>
+  </tr>
+  <tr>
+    <td><b>Triton cache</b></td>
+    <td>I keyed <code>alloc_<wbr>extend</code> compilation by the number of 2,048-token blocks in its loop. Replaying 15 inputs on one Ascend 910C reduced cache entries from <b>13 to 3</b> and total cold compilation and replay time from <b>37.54 to 7.37 s</b>.</td>
+    <td>Kernel <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1077">#1077</a></td>
+  </tr>
+  <tr>
+    <td><b>CANN<wbr>Bot-DSL</b></td>
+    <td>I co-authored the migration of four DeepSeek V4.1 compute operators and three metadata operators to sgl-kernel-npu and their integration into SGLang. I then added the <code>_dsl</code> suffix to all seven public APIs and registry keys to avoid name collisions with CANN operators.</td>
+    <td>Kernel <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/964">#964</a> <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1012">#1012</a><br />SGLang <a href="https://github.com/sgl-project/sglang/pull/47660">#47660</a></td>
+  </tr>
+</table>
+
+[More Ascend/sglang contributions](https://github.com/Ascend/sglang/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev)
+
+<a id="issues"></a>
+
+## Issues I investigated in SGLang
+
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Findings and evidence</th>
+    <th align="left" width="160">Issue → PR</th>
+  </tr>
+  <tr>
+    <td><b>EPLB statistics</b></td>
+    <td>In a 200-entry load history I found <b>100 empty draft records</b>. Excluding them restored all 200 target observations.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/48603">#48603</a> → <a href="https://github.com/sgl-project/sglang/pull/48751">#48751</a></td>
+  </tr>
+  <tr>
+    <td><b>DSpark compile</b></td>
+    <td>Shrinking batches triggered repeated Triton compilation for sliding-window KV commits. I passed the slot count at runtime. At verify width six, H20, A100 and T4 each went from <b>14 binaries to 1</b>.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/59822">#59822</a> → <a href="https://github.com/sgl-project/sglang/pull/59599">#59599</a></td>
+  </tr>
+  <tr>
+    <td><b>KV offload</b></td>
+    <td>The decode worker copied a 128K prompt before checking whether it could offload a full stride. In an isolated replay, checking the length first cut peak Python allocation on the early return from <b>1 MiB to 96 B</b>.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/53749">#53749</a></td>
+  </tr>
+  <tr>
+    <td><b>Benchmark client</b></td>
+    <td>The client copied identical 128K token ID lists for 128 requests. Sharing one list cut private memory growth during dataset preparation from <b>138.21 to 10.75 MiB</b>.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/53747">#53747</a> → <a href="https://github.com/sgl-project/sglang/pull/53726">#53726</a></td>
+  </tr>
+  <tr>
+    <td><b>Tokenization</b></td>
+    <td>The sampler encoded the same text for every prefix-only request. Sharing the rendered prefix reduced first-turn encodes from 32 to 1 for a group of 32 requests with a 32K prefix.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/53748">#53748</a> → <a href="https://github.com/sgl-project/sglang/pull/53760">#53760</a></td>
+  </tr>
+  <tr>
+    <td><b>Detokenization</b></td>
+    <td>I removed redundant checks and copies of parsed token IDs. For one 128K input, Python handler time fell from 24.54 to 17.40 ms.</td>
+    <td><a href="https://github.com/sgl-project/sglang/issues/53759">#53759</a> → <a href="https://github.com/sgl-project/sglang/pull/53757">#53757</a></td>
+  </tr>
+</table>
+
+<a href="https://github.com/sgl-project/sglang/issues/59668">SSE event parsing broke warmup</a> · <a href="https://github.com/sgl-project/sglang/issues/59681">Apostrophes caused incorrect citations</a>
+
 <a id="host-and-runtime"></a>
-<a id="other-upstream"></a>
 
-## Host path, runtime & full PR archive
+## InferRSI · Performance measurement and output quality
 
-Fast device kernels still lose latency if Python host paths, redundant graph masks, or long-context prefix copies get in the way:
+I filed [**12 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted **four fixes** across Qwen4 disaggregated serving, time to first token and Qwen3-TTS. I used fixed inputs, controlled timestamps and injected failures to test whether the benchmarks could distinguish speedups from measurement errors and failed requests.
 
-| Area | What changed &amp; measured result | PR &amp; status |
-| --- | --- | --- |
-| **A3 unequal-ring PD C4 handoff** | Fixes asymmetric-ring prefill/decode KV transfer handoff on Ascend A3 clusters. | [#47934](https://github.com/sgl-project/sglang/pull/47934)<br><sub>Merged</sub> |
-| **RadixCache &amp; API hot paths** | Zero-copy NumPy `argmax()` in `RadixKey.match_at()` (`258.7 → 146.4 µs`), exact-`int` `/generate` fast path (`18.61 → 3.52 ms`, ~5.3×), and `/detokenize` buffer reuse (`24.54 → 17.40 ms`). | [#53862](https://github.com/sgl-project/sglang/pull/53862), [#53718](https://github.com/sgl-project/sglang/pull/53718), [#53757](https://github.com/sgl-project/sglang/pull/53757)<br><sub>Open</sub> |
-| **MoE ACLGraph &amp; prefix benchmarks** | Skips inactive TopK recorder masks (`674 → 448 µs`, `320 → 160` tasks) and duplicate HashTopK masks (`516.8 → 471.8 µs`); removes per-request copies in GSP / HiCache benchmarks (`648.44 → 5.11 MiB`, pickle `61.9 MB → 490 KB`). | [#53815](https://github.com/sgl-project/sglang/pull/53815), [#53838](https://github.com/sgl-project/sglang/pull/53838), [#53726](https://github.com/sgl-project/sglang/pull/53726), [#53760](https://github.com/sgl-project/sglang/pull/53760), [#53761](https://github.com/sgl-project/sglang/pull/53761), [#53762](https://github.com/sgl-project/sglang/pull/53762)<br><sub>Open</sub> |
+How did decode throughput rise **54.24%** when both requests finished later? In a [Qwen4 PD CPU replay](https://github.com/InferMatrixLab/InferRSI/issues/1684), I held output lengths fixed and varied only the timestamps. The first token arrived 250 ms later and the last just 35.5 ms later, shortening the decode window. Wall throughput, including 10 ms of overhead, fell **4.69%**.
 
-<details>
-<summary>Ascend 950DT &amp; 910C benchmark tooling, workspace &amp; release PR catalog (randgun/sglang, sglang1, Ascend/sglang &amp; SGLang)</summary>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/timing-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/timing-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/timing-en-dark.svg" />
+    <img src="assets/timing-en-light.svg" width="100%" alt="Decode time fell from 610 to 395.5 ms while wall time rose from 721 to 756.5 ms." />
+  </picture>
+</p>
 
-| Track | Engineering change &amp; measured impact | PR &amp; status |
-| --- | --- | --- |
-| **950 · Benchmark topology &amp; routing tools** | `randgun #178`/`#179` 8-host EP64 offline Decode launcher parameterization, atomic failure propagation &amp; DP63 profiler sync; `sglang1 #2` pinning low-latency `kInterleaveNZ` DeepGEMM; `sglang1 #12` fusing round-robin benchmark routing into `MegaGate` (simulator `43 → 0`, `460.4 → 227.6 µs`) | [randgun #178](https://github.com/randgun/sglang/pull/178), [#179](https://github.com/randgun/sglang/pull/179), [sglang1 #2](https://github.com/BourneSun0527/sglang1/pull/2)<br><sub>Open</sub><br>[sglang1 #12](https://github.com/BourneSun0527/sglang1/pull/12)<br><sub>Draft</sub> |
-| **950 · Prefill workspace &amp; graphs** | `#52` B060 4K repro; `#74`/`#111` CANN 9.3 mHC pre-mix; `#147` fence before first Mega-mHC MXFP8 write; `#134` mHC tail-graph state (`192/192` bitwise, `+4.94%` 16K); `#116` Engram FP32 workspace (`27.7K` 8K / `27.0K` 32K); `#105` MXFP4→NZ (`10.17 → 0.96 ms/layer`); `#104` dual-slot mHC (`42 → 5` allocs); `#100`/`#101` tiled &amp; double-buffered MegaMoE; `#106` distinct shared FP8 scale; `#99` zero-copy radix insert (`+3.66%`); `#108`/`#43` repro tools; `#64`/`#75`/`#110`/`#45`/`#103`/`#132` runtime trims | [randgun #52](https://github.com/randgun/sglang/pull/52), [#74](https://github.com/randgun/sglang/pull/74)<br><sub>Open</sub><br>[#147](https://github.com/randgun/sglang/pull/147), [#134](https://github.com/randgun/sglang/pull/134), [#116](https://github.com/randgun/sglang/pull/116), [#105](https://github.com/randgun/sglang/pull/105), [#104](https://github.com/randgun/sglang/pull/104), [#100](https://github.com/randgun/sglang/pull/100), [#101](https://github.com/randgun/sglang/pull/101), [#106](https://github.com/randgun/sglang/pull/106), [#99](https://github.com/randgun/sglang/pull/99), [#108](https://github.com/randgun/sglang/pull/108), [#43](https://github.com/randgun/sglang/pull/43), [#111](https://github.com/randgun/sglang/pull/111), [#64](https://github.com/randgun/sglang/pull/64), [#75](https://github.com/randgun/sglang/pull/75), [#110](https://github.com/randgun/sglang/pull/110), [#45](https://github.com/randgun/sglang/pull/45), [#103](https://github.com/randgun/sglang/pull/103), [#132](https://github.com/randgun/sglang/pull/132)<br><sub>Draft</sub> |
-| **950 &amp; 910C · SGLang / Ascend release** | `#53702` Engram LeftShift; `#53715` DSpark phase config; `#53837` Engram Triton gate (`389 → 153 µs`, `66 → 2` tasks); `#53709`/`Ascend #1536` verify copy skip (`-70 µs`); `#53835` drop unused `seqused_cmp_kv` (`114 → 38` tasks); `Ascend #1548` DeepGEMM Prefill; `Ascend #1547` transpose-BMM `wo_a` (`-18%–24%/layer`); `Ascend #1538` compact verify; `#53963`/`Ascend #1532` owned-col Engram (`+5.87%` 910C); `#53965`/`Ascend #1537`/`#53977` paged LI V2 (`+25.25%` 910C, TPOT `43.85 → 34.14 ms`); `#49005` upstream alignment | [#53702](https://github.com/sgl-project/sglang/pull/53702), [#53715](https://github.com/sgl-project/sglang/pull/53715), [#53837](https://github.com/sgl-project/sglang/pull/53837), [#53709](https://github.com/sgl-project/sglang/pull/53709), [#53835](https://github.com/sgl-project/sglang/pull/53835), [#53963](https://github.com/sgl-project/sglang/pull/53963), [Ascend #1532](https://github.com/Ascend/sglang/pull/1532), [#1536](https://github.com/Ascend/sglang/pull/1536)<br><sub>Open</sub><br>[#53965](https://github.com/sgl-project/sglang/pull/53965), [#53977](https://github.com/sgl-project/sglang/pull/53977), [#49005](https://github.com/sgl-project/sglang/pull/49005), [Ascend #1537](https://github.com/Ascend/sglang/pull/1537), [#1538](https://github.com/Ascend/sglang/pull/1538), [#1547](https://github.com/Ascend/sglang/pull/1547), [#1548](https://github.com/Ascend/sglang/pull/1548)<br><sub>Draft</sub> |
+### Qwen4 fixes I submitted
 
-</details>
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">Reproduction and fix</th>
+    <th align="left" width="160">Issue → PR</th>
+  </tr>
+  <tr>
+    <td><b>Needle recall</b></td>
+    <td>Appending a letter to every confirmation code still scored <b>6/6</b>. My fix checks the entire code while allowing adjacent Chinese characters.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a></td>
+  </tr>
+  <tr>
+    <td><b>Throughput</b></td>
+    <td>Workers wrote JSON while requests waited in the queue. I moved writes past the timer and final metric snapshots to keep disk latency out of throughput.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1686">#1686</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1703">#1703</a></td>
+  </tr>
+  <tr>
+    <td><b>Latency limits</b></td>
+    <td>Runs failed at the exact minimum TTFT improvement or maximum TPOT. I corrected both boundary checks.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1699">#1699</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1704">#1704</a></td>
+  </tr>
+  <tr>
+    <td><b>Repetition</b></td>
+    <td>Removing spaces from 32 repetitions of one word bypassed the 5-gram check. My fix raised the detected repetition score from 0% to 96.88% on that synthetic sample.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1688">#1688</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1701">#1701</a></td>
+  </tr>
+</table>
 
-<details>
-<summary>SGLang Gateway, RoPE, KV, MoE &amp; quantization fixes (12 PRs)</summary>
+### Further findings in Qwen3-TTS and Qwen4
 
-| Group | Engineering change | PRs &amp; status |
-| --- | --- | --- |
-| **Gateway &amp; PD coordination** | Early prefill cancel on decode failure (`#49792`), PD handoff timing (`#47772`) | [#49792](https://github.com/sgl-project/sglang/pull/49792), [#47772](https://github.com/sgl-project/sglang/pull/47772)<br><sub>Open</sub> |
-| **RoPE, KV, MoE &amp; quant** | RoPE table cleanup &amp; bounds (`#47718`, `#47721` <sub>Draft</sub>), plus metadata, NZ storage, sparse KV, MLA, SwiGLU, TopK, AWQ &amp; GPTQ fixes | [#47718](https://github.com/sgl-project/sglang/pull/47718), [#47663](https://github.com/sgl-project/sglang/pull/47663), [#47659](https://github.com/sgl-project/sglang/pull/47659), [#47654](https://github.com/sgl-project/sglang/pull/47654), [#47634](https://github.com/sgl-project/sglang/pull/47634), [#47656](https://github.com/sgl-project/sglang/pull/47656), [#47629](https://github.com/sgl-project/sglang/pull/47629), [#47639](https://github.com/sgl-project/sglang/pull/47639), [#47637](https://github.com/sgl-project/sglang/pull/47637)<br><sub>Open</sub><br>[#47721](https://github.com/sgl-project/sglang/pull/47721)<br><sub>Draft</sub> |
+<table>
+  <tr>
+    <th align="left" width="156">Area</th>
+    <th align="left" width="530">What I reproduced</th>
+    <th align="left" width="160">Issue</th>
+  </tr>
+  <tr>
+    <td><b>TTS timeout</b></td>
+    <td>One of 12 requests ended with a timeout, yet the run passed and reported a speedup. I reproduced it with and without HTTP chunking.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1712">#1712</a></td>
+  </tr>
+  <tr>
+    <td><b>Truncated WAV</b></td>
+    <td>An 8-byte WAV returned an inconclusive verdict. A 4-byte header raised EOFError and produced no JSON result.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></td>
+  </tr>
+  <tr>
+    <td><b>Decode threshold</b></td>
+    <td>Two runs gained exactly 10%, but only one passed. Recomputing both ratios from integer nanoseconds isolated a rounding error.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1711">#1711</a></td>
+  </tr>
+  <tr>
+    <td><b>TTFT recall</b></td>
+    <td>In the separate TTFT task, I appended a letter to each of six codes. All six wrong answers still received full credit.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a></td>
+  </tr>
+  <tr>
+    <td><b>TTFT P95</b></td>
+    <td>With a 100 ms baseline and a 15% allowance, the evaluator and both iterative checks rejected exactly 115 ms.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></td>
+  </tr>
+  <tr>
+    <td><b>Missing counters</b></td>
+    <td>One missing sample inflated accepted tokens per draft from 1.5 to 11.5 in a 1P1D replay. Another missing counter was treated as a negative delta and halted collection.</td>
+    <td><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></td>
+  </tr>
+</table>
 
-</details>
+<a id="projects"></a>
 
-<details>
-<summary>sgl-kernel-npu operator patches (9 Open PRs) &amp; selected deep-dive write-ups</summary>
+## Technical writing
 
-- **sgl-kernel-npu (Open):** GDN Softplus precision ([#933](https://github.com/sgl-project/sgl-kernel-npu/pull/933)) &amp; strided layout ([#932](https://github.com/sgl-project/sgl-kernel-npu/pull/932)), sparse indexer padded-lane TopK ([#935](https://github.com/sgl-project/sgl-kernel-npu/pull/935)) &amp; cache key ([#926](https://github.com/sgl-project/sgl-kernel-npu/pull/926)), FP32 weightless RMSNorm ([#934](https://github.com/sgl-project/sgl-kernel-npu/pull/934)), graph-replay matmul tiling ([#930](https://github.com/sgl-project/sgl-kernel-npu/pull/930)), >16-token KV cache window ([#925](https://github.com/sgl-project/sgl-kernel-npu/pull/925)), argmax masked tiles ([#924](https://github.com/sgl-project/sgl-kernel-npu/pull/924)), arch22 compressor accumulation order ([#922](https://github.com/sgl-project/sgl-kernel-npu/pull/922)).
-- **Selected write-ups:** [DeepInfer 950DT UDMA EPLB](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepinfer-ascend-950dt-udma-eplb-source-analysis/) · [DeepInfer 34 TileLang ops](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepinfer-ascend-950dt-tilelang-ops-source-analysis/) · [DeepInfer mHC &amp; Engram](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepinfer-mhc-and-engram-inference-source-analysis/) · [DeepInfer → SGLang porting](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis/) · [128K launch guide](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-launch-config/) · [128K decode tuning](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-128k-hot-decode-tuning/) · [Engram E8M0 LeftShift](https://akiyangdev.github.io/llm-inference-notes/articles/performance/engram-e8m0-int64-leftshift-ascend-950/) · [910C hot-prefix guide](https://akiyangdev.github.io/llm-inference-notes/articles/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/) · [EPLB GPU vs. NPU](https://akiyangdev.github.io/llm-inference-notes/articles/distributed/sglang-eplb-gpu-npu-implementation/) · [PR #49701 evolution](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-pr49701-commit-evolution/) · [Dynamic interval design](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-dynamic-eplb-interval-tuning-design/) · [Async foreground wait](https://akiyangdev.github.io/llm-inference-notes/articles/performance/async-eplb-foreground-wait/) · [P/D parameter design](https://akiyangdev.github.io/llm-inference-notes/articles/performance/eplb-prefill-decode-parameter-design/) · [Physical storage migration](https://akiyangdev.github.io/llm-inference-notes/articles/performance/ascend-eplb-physical-storage-migration/)
-
-</details>
-
-<sub>\* Co-authored or collaborative PR.</sub>
-
-<br />
-
-<p align="center"><b>Inference, kernels, and a well-reproduced bug. Let's talk 🐋</b></p>
+[**LLM Inference Notes**](https://akiyangdev.github.io/llm-inference-notes/) is my Chinese-language blog on LLM inference. I follow [a first DeepSeek request on Ascend](https://akiyangdev.github.io/llm-inference-notes/articles/fundamentals/deepseek-v41-flash-950dt-first-request/) through the SGLang source to explain scheduling, KV caching and communication across devices. The [article series](https://akiyangdev.github.io/llm-inference-notes/series/) use device traces and controlled experiments to explore MoE expert migration, DSpark speculative decoding, 128K context tuning and NPU kernel correctness. I also share [Agent Skills](https://akiyangdev.github.io/llm-inference-notes/skills/) for benchmark validation and performance analysis.

@@ -1,46 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="248" viewBox="0 0 1040 248" role="img" aria-labelledby="eplb-title">
-  <title id="eplb-title">Physical expert storage migration</title>
-  <rect x="0.5" y="0.5" width="1039" height="247" rx="18" fill="#0d1524" stroke="#22344f" stroke-width="1"/>
-  <rect x="28" y="21" width="4" height="16" rx="2" fill="#2dd4bf"/>
-  <text x="40" y="34" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="600" fill="#d2e0f5">Expert weights migrate in place — ACLGraph-referenced allocations stay fixed across rebalances.</text>
-
-  <g transform="translate(28,56)">
-    <rect x="0" y="0" width="296" height="134" rx="13" fill="#132036" stroke="#2c4365" stroke-width="1.2"/>
-    <rect x="18" y="18" width="26" height="16" rx="3" fill="#60a5fa"/>
-    <rect x="48" y="18" width="26" height="16" rx="3" fill="#60a5fa"/>
-    <rect x="78" y="18" width="14" height="16" rx="3" fill="#2f4b70"/>
-    <text x="104" y="30.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.8" font-weight="700" fill="#8fa9cc">01 · SOURCE LAYOUT</text>
-    <text x="18" y="77" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="20.5" font-weight="700" fill="#eef4ff">NZ / packed storage</text>
-    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.2" font-weight="450" fill="#8fa9cc">Complete expert blocks + padding</text>
-  </g>
-
-  <g fill="none" stroke="#68a3e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M334 123 H360"/>
-    <path d="M353 117 L361 123 L353 129"/>
-  </g>
-
-  <g transform="translate(372,56)">
-    <rect x="0" y="0" width="296" height="134" rx="13" fill="#132036" stroke="#2c4365" stroke-width="1.2"/>
-    <rect x="18" y="18" width="22" height="16" rx="3" fill="#60a5fa"/>
-    <rect x="44" y="18" width="22" height="16" rx="3" fill="#60a5fa"/>
-    <rect x="70" y="18" width="22" height="16" rx="3" fill="#60a5fa"/>
-    <text x="104" y="30.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.8" font-weight="700" fill="#60a5fa">02 · ZERO REALLOC</text>
-    <text x="18" y="77" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="20.5" font-weight="700" fill="#eef4ff">Writable byte views</text>
-    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.2" font-weight="450" fill="#8fa9cc">Same backing device allocation</text>
-  </g>
-
-  <g fill="none" stroke="#68a3e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M678 123 H704"/>
-    <path d="M697 117 L705 123 L697 129"/>
-  </g>
-
-  <g transform="translate(716,56)">
-    <rect x="0" y="0" width="296" height="134" rx="13" fill="#132036" stroke="#2c4365" stroke-width="1.2"/>
-    <rect x="18" y="17" width="10" height="18" rx="3" fill="#2dd4bf"/>
-    <text x="36" y="30.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.8" font-weight="700" fill="#2dd4bf">03 · HCCL + SCRATCH</text>
-    <text x="18" y="77" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="20.5" font-weight="700" fill="#eef4ff">Migration updater</text>
-    <text x="18" y="106" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.2" font-weight="450" fill="#8fa9cc">Shared with GMM &amp; MegaMoE</text>
-  </g>
-
-  <text x="28" y="222" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.2" font-weight="450" fill="#8fa9cc">Original dtype, shape, strides, FRACTAL_NZ / FP4 format 50, and arch22 MegaMoE descriptors stay intact.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="247" viewBox="0 0 1040 247" role="img" aria-label="In-place expert weight migration example">
+<rect x="0" y="0" width="1040" height="247" rx="13" fill="#121e2c" stroke="none"/>
+<text x="340.0" y="43" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="20" font-weight="600" fill="#e6edf7">NPU 0</text>
+<text x="28" y="93" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="start" font-size="18" font-weight="550" fill="#c1cee0">Before</text>
+<rect x="170" y="63" width="340" height="48" rx="7" fill="#0d1117" stroke="#2b394b"/>
+<rect x="175" y="68" width="302" height="38" rx="4" fill="#8bbcfb" stroke="none"/>
+<text x="326.0" y="93" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="600" fill="#0d1117">Expert A</text>
+<path d="M481 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M486 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M491 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M496 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="177" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="start" font-size="18" font-weight="550" fill="#c1cee0">After</text>
+<rect x="170" y="147" width="340" height="48" rx="7" fill="#0d1117" stroke="#2b394b"/>
+<rect x="175" y="152" width="302" height="38" rx="4" fill="#68c7c1" stroke="none"/>
+<text x="326.0" y="177" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="600" fill="#0d1117">Expert B</text>
+<path d="M481 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M486 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M491 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M496 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776.0" y="43" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="20" font-weight="600" fill="#e6edf7">NPU 1</text>
+<rect x="606" y="63" width="340" height="48" rx="7" fill="#0d1117" stroke="#2b394b"/>
+<rect x="611" y="68" width="302" height="38" rx="4" fill="#68c7c1" stroke="none"/>
+<text x="762.0" y="93" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="600" fill="#0d1117">Expert B</text>
+<path d="M917 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M922 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M927 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M932 102 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="606" y="147" width="340" height="48" rx="7" fill="#0d1117" stroke="#2b394b"/>
+<rect x="611" y="152" width="302" height="38" rx="4" fill="#8bbcfb" stroke="none"/>
+<text x="762.0" y="177" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="600" fill="#0d1117">Expert A</text>
+<path d="M917 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M922 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M927 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M932 186 l6 -29" fill="none" stroke="#28476c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M431.8 112 C431.8 134 684.2 121 684.2 143" fill="none" stroke="#121e2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M431.8 112 C431.8 134 684.2 121 684.2 143" fill="none" stroke="#8bbcfb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M679.2 138 l5 6 5 -6" fill="none" stroke="#8bbcfb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M684.2 112 C684.2 134 431.8 121 431.8 143" fill="none" stroke="#121e2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M684.2 112 C684.2 134 431.8 121 431.8 143" fill="none" stroke="#68c7c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M426.8 138 l5 6 5 -6" fill="none" stroke="#68c7c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="520.0" y="228" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#c1cee0">HCCL moves each expert block with its padding. ACLGraph keeps the same device addresses.</text>
 </svg>

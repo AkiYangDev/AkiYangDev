@@ -13,6 +13,7 @@
   <a href="#user-content-highlights">重点工作</a> &nbsp;·&nbsp;
   <a href="#user-content-eplb-work">动态 EPLB</a> &nbsp;·&nbsp;
   <a href="#user-content-deepseek-v41">128K 推理</a> &nbsp;·&nbsp;
+  <a href="#user-content-vision">视觉编码</a> &nbsp;·&nbsp;
   <a href="#user-content-npu-kernels">算子与精度</a> &nbsp;·&nbsp;
   <a href="#user-content-issues">问题排查</a> &nbsp;·&nbsp;
   <a href="#user-content-host-and-runtime">InferRSI</a> &nbsp;·&nbsp;
@@ -21,9 +22,9 @@
 
 我是一名**大模型推理系统工程师**，主要从事昇腾 NPU 上的 **DeepSeek 大规模推理部署与性能优化**。
 
-我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。
+我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。最近，我在为 [DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/59860) 适配图像输入，重点处理分块 Prefill 和 MoE 路由中的图文对齐。
 
-我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中，我优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。我还为 [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722) 编写回归测试，修复推理性能计量和生成质量评测中的误判。
+我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中，我优化了共享专家调度。我还将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。我还为 [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722) 编写回归测试，修复推理性能计量和生成质量评测中的误判。
 
 <a id="at-a-glance"></a>
 
@@ -74,16 +75,16 @@
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <b>MegaMoE 调度与集成</b><br />
-      <sub><code>DeepGEMM-Ascend</code></sub>
-      <p>让 Combine 分组接收共享专家输出。移植 FP8 × FP4 MegaMoE，<b>64 种路由掩码</b>均通过验证。</p>
-      <sub><a href="https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51">#51</a> · <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1235">sgl-kernel-npu #1235</a></sub>
+      <b>DeepGEMM 算子适配</b><br />
+      <sub><code>sgl-kernel-npu</code></sub>
+      <p>适配 FP8 × FP4 MegaMoE，并接入 <b>5 个独立接口</b>，让模型可以单独调用专家路由、矩阵乘和注意力索引算子。</p>
+      <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1235">#1235</a> · <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1252">#1252</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>滑窗 KV 缓存</b><br />
-      <sub><code>randgun/sglang</code></sub>
-      <p>让计算图直接读写滑窗环形缓存。单机 EP8 的 DP0 时间线上，40 层每步少了 <b>160 次 KV 搬运</b>。同事将改动集成到四机 EP32 解码。</p>
-      <sub><a href="https://github.com/randgun/sglang/pull/165">#165</a> · <a href="https://github.com/randgun/sglang/pull/156">#156</a> · <a href="https://github.com/randgun/sglang/pull/186">四机集成 #186</a></sub>
+      <b>DeepSeek 图像编码</b><br />
+      <sub><code>SGLang</code></sub>
+      <p>把部分图像预处理移到 NPU，融合 ViT 算子。单卡测试中，12 组输入从图像字节到嵌入的总耗时缩短 <b>20.53%</b>。</p>
+      <sub><a href="https://github.com/sgl-project/sglang/pull/59860">#59860</a></sub>
     </td>
     <td width="33%" valign="top">
       <b>稀疏注意力精度排查</b><br />
@@ -253,7 +254,7 @@
   </tr>
   <tr>
     <td><b>主模型校验</b></td>
-    <td>整图回放时，原有 173 个元数据任务排在 embedding 之前。我把校验准备移到侧流，与 embedding 和 RoPE 并行。8 张 950DT、每个 DP rank 4 条请求，两轮独立整模对照中，平均 Decode 步时分别缩短 <b>6.95%</b> 和 <b>5.88%</b>。</td>
+    <td>原先 173 个元数据任务排在 embedding 之前。我让侧流准备校验数据，主流同时执行 embedding 和 RoPE，并让多层 Indexer 复用压缩长度和余数。8 张 950DT、128K 输入、每个 DP rank 4 条请求，两轮整模对照中平均 Decode 步时分别缩短 <b>6.95%</b> 和 <b>5.88%</b>。</td>
     <td>randgun <a href="https://github.com/randgun/sglang/pull/153">#153</a></td>
   </tr>
   <tr>
@@ -336,6 +337,16 @@
     <td>randgun <a href="https://github.com/randgun/sglang/pull/143">#143</a><br />sglang1 <a href="https://github.com/BourneSun0527/sglang1/pull/4">#4</a> <a href="https://github.com/BourneSun0527/sglang1/pull/7">#7</a></td>
   </tr>
   <tr>
+    <td><b>校验阶段输出投影</b></td>
+    <td>针对注意力 TP = 1 的 BF16 校验，把两次转置合入批量矩阵乘。图填充后为 192 行时，单层 <code>wo_a</code> 投影耗时中位数从 <b>59.66 降至 38.89 µs</b>。该路径需手动开启，仅适用于 arch35 的 32–256 行。</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1547">#1547</a></td>
+  </tr>
+  <tr>
+    <td><b>DSpark 长窗口校验</b></td>
+    <td>在 910C 上，128K Prefill 后用 20 个 token 做校验，首步 Decode 就会越界。我定位到请求表只正确返回前 16 个 KV 槽位。在框架层补齐整段索引，在算子层按 16 个槽位分块读写，<b>216 组</b>用例与 CPU 参考结果完全一致。</td>
+    <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1580">#1580</a><br />Kernel <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/925">#925</a></td>
+  </tr>
+  <tr>
     <td><b>分页索引</b></td>
     <td>在 Ascend 910C 上跨层复用紧凑页表，给候选块重新打分。</td>
     <td>Ascend <a href="https://github.com/Ascend/sglang/pull/1577">#1577</a></td>
@@ -350,6 +361,11 @@
     <td>在 128K/1K 请求上验证 Mooncake SSD 回读。两轮各 5 条，存储层命中率均为 <b>90%</b>。我逐条核对缓存来源，再用服务端命中计数和磁盘读取量交叉验证。</td>
     <td><a href="https://github.com/AkiYangDev/sglang/issues/10">Prefill</a> · <a href="https://github.com/AkiYangDev/sglang/issues/13">1P1D</a></td>
   </tr>
+  <tr>
+    <td><b>128K 缓存分层验证</b></td>
+    <td>我用服务端计数器区分命中层级。单前缀 128K/1、100 并发、400 条请求，L1 命中约 <b>90%</b>。另一组多前缀 128K/1K、60 并发、240 条请求，整轮 <b>90%</b> 的输入 token 命中 Mooncake 存储层，设备和主机均为零。</td>
+    <td><a href="https://github.com/AkiYangDev/sglang/issues/25">L1 #25</a><br /><a href="https://github.com/AkiYangDev/sglang/issues/26">HiCache #26</a></td>
+  </tr>
 </table>
 
 我在 [randgun/sglang 的 dsv41-perf-1202 分支](https://github.com/randgun/sglang/tree/dsv41-perf-1202) 提交了以下改动，部分由同事整合。
@@ -361,6 +377,24 @@
 [更多 1202 分支贡献](https://github.com/randgun/sglang/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev+base%3Adsv41-perf-1202)
 
 </details>
+
+<a id="vision"></a>
+
+## DeepSeek V4.1 Flash · 图像编码与多模态路由
+
+在 [SGLang #59860](https://github.com/sgl-project/sglang/pull/59860) 中，我把图像占位符、视觉嵌入和 MoE 路由偏置按 token 位置对齐。分块 Prefill 跨过图像边界时，调度器只取当前块覆盖的嵌入行。跨卡重排后，路由器仍能按 token 区分图像和文本。
+
+我在 ViT 中融合了 QKV 拆分与 RoPE、残差相加与 RMSNorm，并把适用的图像缩放和归一化移到 NPU。下表选取三组输入，展示从内存中的图像字节到完整视觉嵌入的 **P50 耗时（ms）**。三种配置都在 CPU 上解码图像。
+
+| 输入 | CPU 预处理 + 原生 ViT | CPU 预处理 + 融合 ViT | NPU 预处理 + 融合 ViT |
+| :--- | ---: | ---: | ---: |
+| 1,000 × 667 JPEG | 45.99 | 37.61 | **33.92** |
+| 2,400 × 1,700 PNG | 137.61 | 124.62 | **114.61** |
+| 三图输入 | 112.72 | 90.30 | **84.68** |
+
+单张昇腾 950DT，1214 权重，BF16。对 12 组输入，每组在各配置下测 24 次。与 CPU 预处理和原生 ViT 相比，仅融合 ViT 使总耗时缩短 **13.95%**，再启用 NPU 预处理后共缩短 **20.53%**。含额外对照在内，1,920 次调用的视觉嵌入均与 BF16 参考结果完全一致。
+
+以上测试只覆盖视觉编码。整模服务中，多图问答顺序错误和并发请求触发的设备异常仍待解决。
 
 <a id="npu-kernels"></a>
 
@@ -410,6 +444,12 @@
   </tr>
 </table>
 
+### DeepGEMM-Ascend · 路由、矩阵乘与注意力索引
+
+我在 [sgl-kernel-npu #1252](https://github.com/sgl-project/sgl-kernel-npu/pull/1252) 中接入了 **5 个可独立调用的接口**。模型无需启用整套 MegaMoE，就能使用 BF16 MegaGate、普通与分组 GEMM、逐注意力头投影，以及连续和分页两种 MQA 打分接口。
+
+在单张 950DT 上，安装后的 wheel 通过了 **32 项测试**。其中 28 项将 NPU 输出与独立的 PyTorch 实现对照，覆盖 FP4 解包、UE8M0 缩放、专家选择和分页索引。
+
 ### 稀疏注意力、采样与运行时
 
 <p align="center">
@@ -438,6 +478,11 @@
     <td><b>DSpark 贪心采样</b></td>
     <td>将 Greedy Markov 采样的分块扩大到 4,096 个元素。词表大小为 129,280 时，每行局部结果从 127 个减至 32 个。算子回放中位耗时在 BS8 下从 <b>26.65 降至 19.86 µs</b>，BS256 下从 <b>581.04 降至 329.55 µs</b>。6 档批量的 token ID 全部一致。</td>
     <td>Kernel <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1181">#1181</a></td>
+  </tr>
+  <tr>
+    <td><b>Engram 缩放因子解码</b></td>
+    <td>解码 E8M0 时，32 位张量的移位触发了 64 位算子。我改用单个 int32 缓冲区构造 FP32 位模式。单张 950DT、25,728 × 24 × 8 输入下，单次解码耗时中位数从 <b>57.32 ms 降至 80.66 µs</b>，全部 256 个字节值逐位匹配。</td>
+    <td>SGLang <a href="https://github.com/sgl-project/sglang/pull/53702">#53702</a></td>
   </tr>
   <tr>
     <td><b>Triton 编译缓存</b></td>
@@ -597,3 +642,8 @@
 ## 技术写作
 
 [**LLM Inference Notes**](https://akiyangdev.github.io/llm-inference-notes/) 是我的中文推理技术博客。我从[昇腾上的第一条 DeepSeek 请求](https://akiyangdev.github.io/llm-inference-notes/articles/fundamentals/deepseek-v41-flash-950dt-first-request/)讲起，沿着 SGLang 源码拆解请求调度、KV 缓存和多卡通信。[专题文章](https://akiyangdev.github.io/llm-inference-notes/series/)结合设备时间线和对照实验，讲解 MoE 专家迁移、DSpark 投机解码、128K 长上下文调优和 NPU 算子精度排查。站内也收录了我用于压测复核和性能分析的 [Agent Skills](https://akiyangdev.github.io/llm-inference-notes/skills/)。
+
+我在 GitHub 上也写过推理框架的技术选型。
+
+- [SGLang 在昇腾上的下一步](https://github.com/AkiYangDev/sglang/issues/31) · 从 GPU 迁移和版本升级的成本，谈到如何用多轮编程请求评估推理性能。
+- [专用推理引擎的优势能维持多久？](https://github.com/AkiYangDev/sglang/issues/32) · 对比 DeepInfer、SGLang 和 vLLM，分析模型专用优化与通用框架的取舍。

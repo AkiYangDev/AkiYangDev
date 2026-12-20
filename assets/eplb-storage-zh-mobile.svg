@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="286" viewBox="0 0 560 286" role="img" aria-label="专家权重原位迁移示例">
+<rect x="0" y="0" width="560" height="286" rx="13" fill="#f4f8fb" stroke="none"/>
+<text x="207.5" y="53" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="600" fill="#112c48">NPU 0</text>
+<text x="17" y="103" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="start" font-size="16" font-weight="550" fill="#344f68">迁移前</text>
+<rect x="105" y="73" width="205" height="48" rx="7" fill="#ffffff" stroke="#dce5ed"/>
+<rect x="110" y="78" width="167" height="38" rx="4" fill="#22599d" stroke="none"/>
+<text x="193.5" y="103" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">专家 A</text>
+<path d="M281 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M286 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M291 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="17" y="191" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="start" font-size="16" font-weight="550" fill="#344f68">迁移后</text>
+<rect x="105" y="161" width="205" height="48" rx="7" fill="#ffffff" stroke="#dce5ed"/>
+<rect x="110" y="166" width="167" height="38" rx="4" fill="#227e85" stroke="none"/>
+<text x="193.5" y="191" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">专家 B</text>
+<path d="M281 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M286 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M291 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446.5" y="53" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="600" fill="#112c48">NPU 1</text>
+<rect x="344" y="73" width="205" height="48" rx="7" fill="#ffffff" stroke="#dce5ed"/>
+<rect x="349" y="78" width="167" height="38" rx="4" fill="#227e85" stroke="none"/>
+<text x="432.5" y="103" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">专家 B</text>
+<path d="M520 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M525 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M530 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M535 112 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="344" y="161" width="205" height="48" rx="7" fill="#ffffff" stroke="#dce5ed"/>
+<rect x="349" y="166" width="167" height="38" rx="4" fill="#22599d" stroke="none"/>
+<text x="432.5" y="191" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">专家 A</text>
+<path d="M520 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M525 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M530 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M535 200 l6 -29" fill="none" stroke="#cddef2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262.85 122 C262.85 144 391.15 135 391.15 157" fill="none" stroke="#f4f8fb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262.85 122 C262.85 144 391.15 135 391.15 157" fill="none" stroke="#22599d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M386.15 152 l5 6 5 -6" fill="none" stroke="#22599d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M391.15 122 C391.15 144 262.85 135 262.85 157" fill="none" stroke="#f4f8fb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M391.15 122 C391.15 144 262.85 135 262.85 157" fill="none" stroke="#227e85" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M257.85 152 l5 6 5 -6" fill="none" stroke="#227e85" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="280.0" y="242" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="500" fill="#344f68">HCCL 搬运完整的专家块及填充字节。</text>
+<text x="280.0" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="18" font-weight="500" fill="#344f68">ACLGraph 继续使用原来的设备地址。</text>
+</svg>

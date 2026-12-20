@@ -1,8 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="242" viewBox="0 0 1040 242" role="img" aria-label="大模型推理全栈工程版图：调度与超节点拓扑、计算图与投机解码、分布式 MoE 与 EPLB、底层设备算子">
-  <rect x="0.5" y="0.5" width="1039" height="241" rx="18" fill="#0d1524" stroke="#22344f" stroke-width="1"/>
-  <rect x="22" y="17" width="4" height="16" rx="2" fill="#60a5fa"/>
-  <text x="34" y="30" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="12.8" font-weight="750" letter-spacing="0.4" fill="#eef4ff">大模型推理系统工作版图</text>
-  <text x="22" y="46.5" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="450" fill="#8fa9cc">从请求调度、集合通信、计算图与投机解码，一直落到底层 NPU 算子实现。</text>
-  <g transform="translate(22,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#132036" stroke="#2c4365" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#162b4d" stroke="#2a4c7d" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#60a5fa">01 · 调度与集群拓扑</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#eef4ff">服务层与超节点</text><circle cx="18" cy="74" r="2.2" fill="#60a5fa"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">RadixCache 零拷贝与 API 热路径</text><circle cx="18" cy="95" r="2.2" fill="#60a5fa"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">PD 分离与 A3 异构环长交接</text><circle cx="18" cy="116" r="2.2" fill="#60a5fa"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">128 卡 UBL128 2×EP64 架构论证</text><circle cx="18" cy="137" r="2.2" fill="#60a5fa"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">8 机 EP64 稳态拓扑与故障传播</text></g><g fill="none" stroke="#68a3e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M262 131 H271"/><path d="M267 127 L272 131 L267 135"/></g><g transform="translate(274,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#132036" stroke="#2c4365" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#103133" stroke="#20595a" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#2dd4bf">02 · 执行与计算图融合</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#eef4ff">投机解码与多流重叠</text><circle cx="18" cy="74" r="2.2" fill="#2dd4bf"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">DSpark 528B SWA 与 Draft 融合</text><circle cx="18" cy="95" r="2.2" fill="#2dd4bf"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">Verify 元数据独立侧流 0 stall</text><circle cx="18" cy="116" r="2.2" fill="#2dd4bf"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">持久 SWA Ring 直读去 160 次搬运</text><circle cx="18" cy="137" r="2.2" fill="#2dd4bf"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">C1/C2 压缩行与 TopK 长度融合</text></g><g fill="none" stroke="#68a3e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M514 131 H523"/><path d="M519 127 L524 131 L519 135"/></g><g transform="translate(526,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#132036" stroke="#2c4365" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#162b4d" stroke="#2a4c7d" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#60a5fa">03 · 分布式 MoE 与通信</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#eef4ff">动态 EPLB 与集合通信</text><circle cx="18" cy="74" r="2.2" fill="#60a5fa"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">FRACTAL_NZ 物理存储原位迁移</text><circle cx="18" cy="95" r="2.2" fill="#60a5fa"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">自适应重平衡与 HCCL P2P 迁移</text><circle cx="18" cy="116" r="2.2" fill="#60a5fa"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">POD/URMA 与 28-AIC MTE</text><circle cx="18" cy="137" r="2.2" fill="#60a5fa"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">Engram 按列 AllToAll 与跨机分列</text></g><g fill="none" stroke="#68a3e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M766 131 H775"/><path d="M771 127 L776 131 L771 135"/></g><g transform="translate(778,56)"><rect x="0" y="0" width="238" height="150" rx="12" fill="#132036" stroke="#2c4365" stroke-width="1"/><rect x="12" y="12" width="214" height="22" rx="6" fill="#241d42" stroke="#433478" stroke-width="0.8"/><text x="20" y="26.5" font-family="ui-monospace,'SFMono-Regular','Cascadia Code','JetBrains Mono',Consolas,monospace" font-size="10.2" font-weight="700" fill="#c4b5fd">04 · 底层设备算子核</text><text x="14" y="55" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="700" fill="#eef4ff">Ascend C 与 TileLang</text><circle cx="18" cy="74" r="2.2" fill="#c4b5fd"/><text x="27" y="78" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">FlashMLA 小批 FP8 scale 并行转置</text><circle cx="18" cy="95" r="2.2" fill="#c4b5fd"/><text x="27" y="99" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">QLI DMA TopK 确定性清零漂移</text><circle cx="18" cy="116" r="2.2" fill="#c4b5fd"/><text x="27" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">TileLang 主 KV 与 Indexer QW 融合</text><circle cx="18" cy="137" r="2.2" fill="#c4b5fd"/><text x="27" y="141" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="450" fill="#d2e0f5">CANNBot-DSL 与 Markov 大 tile 采样</text></g>
-  <text x="22" y="227" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.6" font-weight="500" fill="#8fa9cc">所有改动均以硬件计数器、DCMI 遥测、Perfetto / MindStudio trace 与逐位回归测试为依据。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="298" viewBox="0 0 1040 298" role="img" aria-label="大模型推理系统工作版图">
+<title>大模型推理系统工作版图</title>
+<desc>服务与调度 · 长上下文前缀缓存 · Prefill / Decode 分离。分布式 MoE · 动态与异步 EPLB · 跨卡权重迁移。投机解码 · DSpark 草稿与校验 · 整图回放与多流并行。NPU 算子 · FP8 × FP4 MegaMoE · TileLang 融合 KV 写回</desc>
+<rect width="1040" height="298" rx="16" fill="#121e2c"/>
+<text x="520" y="41" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="25" font-weight="650" fill="#e6edf7">大模型推理系统工作版图</text>
+<text x="520" y="71" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17.5" font-weight="450" fill="#b2c6da">从 SGLang 的请求调度、跨卡通信和整图回放，到昇腾 NPU 上的算子优化</text>
+<path d="M520 83 V96" fill="none" stroke="#537ca4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M130 109 q0 -13 13 -13 H897 q13 0 13 13 M390 96v13 M650 96v13" fill="none" stroke="#537ca4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="130" cy="109" r="3.2" fill="#8bbcfb"/>
+<g transform="translate(130 158) scale(0.95) translate(-129 -52)">
+  <rect x="61" y="44" width="16" height="16" rx="3" fill="#8bbcfb" stroke="none"/>
+  <rect x="83" y="44" width="16" height="16" rx="3" fill="#8bbcfb" stroke="none"/>
+  <rect x="105" y="44" width="16" height="16" rx="3" fill="#8bbcfb" stroke="none"/>
+  <path d="M121 52 H129 C143 52 134 34 149 34 H159 M129 52 C143 52 134 70 149 70 H159" fill="none" stroke="#6395cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="159" y="26" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="181" y="26" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="159" y="62" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="181" y="62" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+</g>
+<text x="130" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="20.5" font-weight="650" fill="#e6edf7">服务与调度</text>
+<text x="130" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">长上下文前缀缓存</text>
+<text x="130" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">Prefill / Decode 分离</text>
+<circle cx="390" cy="109" r="3.2" fill="#8bbcfb"/>
+<g transform="translate(390 158) scale(0.95) translate(-135 -52)">
+  <path d="M78 28 C113 28 139 28 184 28" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="28" r="4.5" fill="#8bbcfb"/>
+  <path d="M78 44 C113 44 139 52 184 52" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="44" r="4.5" fill="#8bbcfb"/>
+  <path d="M78 60 C113 60 139 52 184 52" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="60" r="4.5" fill="#8bbcfb"/>
+  <path d="M78 76 C113 76 139 76 184 76" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="76" r="4.5" fill="#8bbcfb"/>
+  <rect x="174" y="20" width="18" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="174" y="44" width="18" height="16" rx="3" fill="#8bbcfb" stroke="#6395cf"/>
+  <rect x="174" y="68" width="18" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+</g>
+<text x="390" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="20.5" font-weight="650" fill="#e6edf7">分布式 MoE</text>
+<text x="390" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">动态与异步 EPLB</text>
+<text x="390" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">跨卡权重迁移</text>
+<circle cx="650" cy="109" r="3.2" fill="#8bbcfb"/>
+<g transform="translate(650 158) scale(0.95) translate(-129 -54)">
+  <path d="M62 37 H193 M62 70 H193 M129 49 v8" fill="none" stroke="#6395cf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M125 53 l4 4 4 -4" fill="none" stroke="#6395cf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="59" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="59" y="61" width="20" height="20" rx="4" fill="#8bbcfb" stroke="#8bbcfb"/>
+  <path d="M64 71 l3 3 7 -7" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="89" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="89" y="61" width="20" height="20" rx="4" fill="#8bbcfb" stroke="#8bbcfb"/>
+  <path d="M94 71 l3 3 7 -7" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="119" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="119" y="61" width="20" height="20" rx="4" fill="#8bbcfb" stroke="#8bbcfb"/>
+  <path d="M124 71 l3 3 7 -7" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="149" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="149" y="61" width="20" height="20" rx="4" fill="#0d1117" stroke="#2b394b"/>
+  <path d="M155 67 l8 8 m-8 0 l8 -8" fill="none" stroke="#9aacbf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="179" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="179" y="61" width="20" height="20" rx="4" fill="#0d1117" stroke="#2b394b"/>
+</g>
+<text x="650" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="20.5" font-weight="650" fill="#e6edf7">投机解码</text>
+<text x="650" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">DSpark 草稿与校验</text>
+<text x="650" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">整图回放与多流并行</text>
+<circle cx="910" cy="109" r="3.2" fill="#8bbcfb"/>
+<g transform="translate(910 158) scale(0.95) translate(-139 -52)">
+  <rect x="63" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="75" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="87" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="99" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="63" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="75" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="87" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="99" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="63" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="75" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="87" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="99" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="26" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="26" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="26" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="38" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="38" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="38" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="50" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="50" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="50" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="62" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="62" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="62" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="180" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="192" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="204" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="180" y="48" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="192" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="204" y="48" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="180" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="192" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="204" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <path d="M114 49 l8 8 m0 -8 l-8 8 M167 50 h8 m-8 5 h8" fill="none" stroke="#9aacbf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="910" y="214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="20.5" font-weight="650" fill="#e6edf7">NPU 算子</text>
+<text x="910" y="244" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">FP8 × FP4 MegaMoE</text>
+<text x="910" y="269" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="500" fill="#b2c6da">TileLang 融合 KV 写回</text>
 </svg>

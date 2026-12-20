@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="230" viewBox="0 0 1040 230" role="img" aria-label="异步 EPLB · 在两次前向之间切换布局">
+<title>异步 EPLB · 在两次前向之间切换布局</title>
+<desc>后台通过 HCCL 暂存本层所需的专家权重。未达成一致时，前向沿用旧布局。所有卡就绪后，在两次前向之间一起更新权重和路由。</desc>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<rect x="0" y="0" width="1040" height="230" rx="15" fill="#f4f8fb"/>
+<text x="22" y="37" font-size="24" font-weight="650" fill="#112c48" text-anchor="start">异步 EPLB · 在两次前向之间切换布局</text>
+<text x="1018" y="36" font-size="17" font-weight="500" fill="#52677d" text-anchor="end">单层迁移示意 · 不按时间比例</text>
+<text x="22" y="94" font-size="18" font-weight="620" fill="#112c48" text-anchor="start">前向</text>
+<text x="22" y="166" font-size="18" font-weight="620" fill="#112c48" text-anchor="start">后台</text>
+<rect x="143" y="67" width="216" height="41" rx="7" fill="#dbeafa"/>
+<text x="251.0" y="94" font-size="18" font-weight="610" fill="#22599d" text-anchor="middle">第 1 步 · 旧布局</text>
+<rect x="367" y="67" width="216" height="41" rx="7" fill="#dbeafa"/>
+<text x="475.0" y="94" font-size="18" font-weight="610" fill="#22599d" text-anchor="middle">第 2 步 · 旧布局</text>
+<rect x="143" y="139" width="440" height="41" rx="7" fill="#d6eeed"/>
+<text x="363.0" y="166" font-size="18" font-weight="610" fill="#11777b" text-anchor="middle">HCCL 暂存本层缺少的专家权重</text>
+<path d="M585 87 H629 m-5 -5 5 5 -5 5" fill="none" stroke="#11777b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M585 159 H629 m-5 -5 5 5 -5 5" fill="none" stroke="#11777b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="633" y="67" width="175" height="113" rx="8" fill="#d6eeed"/>
+<text x="720.5" y="94" font-size="18" font-weight="650" fill="#11777b" text-anchor="middle">所有卡就绪</text>
+<path d="M645 108h151" fill="none" stroke="#11777b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720.5" y="136" font-size="18" font-weight="600" fill="#112c48" text-anchor="middle">原位切换</text>
+<text x="720.5" y="161" font-size="17" font-weight="500" fill="#112c48" text-anchor="middle">权重与路由</text>
+<path d="M809 87 H841 m-5 -5 5 5 -5 5" fill="none" stroke="#22599d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="845" y="67" width="173" height="41" rx="7" fill="#22599d"/>
+<text x="931.5" y="94" font-size="18" font-weight="610" fill="#ffffff" text-anchor="middle">新布局</text>
+<text x="22" y="210" font-size="17" font-weight="500" fill="#52677d" text-anchor="start">若有卡尚未就绪，下一步继续沿用旧布局。切换时，计算图引用的权重地址保持不变。</text>
+</g>
+</svg>

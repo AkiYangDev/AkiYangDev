@@ -137,6 +137,15 @@
   </tr>
 </table>
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/eplb-switch-zh-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/eplb-switch-zh-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/eplb-switch-zh-dark.svg" />
+    <img src="assets/eplb-switch-zh-light.svg" width="100%" alt="后台通过 HCCL 暂存本层所需的专家权重。未达成一致时，前向沿用旧布局。所有卡就绪后，在两次前向之间一起更新权重和路由。" />
+  </picture>
+</p>
+
 在 16 张 Ascend 910C 上跑 DeepSeek V4 Flash 长文本复制，开启 EPLB 后，输出吞吐提高 **36.93%**，平均端到端延迟降低 **27.91%**，平均 TPOT 增加 **18.82%**。两组各 3,072 条请求，输出逐条一致。
 
 <details>
@@ -256,6 +265,15 @@
   </tr>
 </table>
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/dspark-streams-zh-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/dspark-streams-zh-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dspark-streams-zh-dark.svg" />
+    <img src="assets/dspark-streams-zh-light.svg" width="100%" alt="主流执行 embedding 和 RoPE 时，侧流准备校验数据。Attention 的数据先就绪，Indexer 的页表稍后就绪，各自在首次使用时等待。" />
+  </picture>
+</p>
+
 ### Prefill · 大批量分块与多卡通信
 
 每条请求输入 **128K**，其中缓存命中 124K，只需新算 **4K**。在 8 张 950DT 上采用轮转路由时，每个 DP rank 一步处理 4 条或 8 条请求，对应 **16K 或 32K** 个新算 token。吞吐按预热后的 10 个满步统计，只计新算部分。
@@ -337,6 +355,15 @@
 
 ### MegaMoE · 共享专家调度与融合
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/mega-rows-zh-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/mega-rows-zh-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mega-rows-zh-dark.svg" />
+    <img src="assets/mega-rows-zh-light.svg" width="100%" alt="相对首版 PR，缩短首批共享专家 Linear1 计算后，每卡 4,096 行的两组对照耗时下降 0.91% 和 0.93%，8,192 行下降 1.11%，各卡行数不同时下降 4.14%。" />
+  </picture>
+</p>
+
 <table>
   <tr>
     <th align="left" width="156">方向</th>
@@ -372,7 +399,16 @@
 
 ### 稀疏注意力、采样与运行时
 
-开启和关闭共享专家融合，逐层回放的 MoE 输出完全一致，整模却只有 **65/80** 条请求的首 token 相同。我关闭融合再跑两次，也只有 **68/80** 条相同。最终发现，稀疏注意力中同分候选页的遍历顺序会变。修复选页算子后，再对比融合前后的结果，**80/80** 条请求的首 token 和全词表 logits 都逐比特一致。
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/topk-control-zh-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/topk-control-zh-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/topk-control-zh-dark.svg" />
+    <img src="assets/topk-control-zh-light.svg" width="100%" alt="旧版选页算子下，开关融合对比有 65 条首 token 相同，两次关闭融合也只有 68 条相同。修复选页后，开关融合的 80 条首 token 和全词表 logits 全部一致。" />
+  </picture>
+</p>
+
+逐层回放时，开关共享专家融合的 MoE 输出完全一致。可我把融合关掉，整模连跑两次，仍有 12 条请求的首 token 不同。我追到稀疏注意力的 TopK 选页算子，发现同分时页面遍历顺序会变。修复后再对比开关融合，**80 条请求的首 token 和全词表 logits 全部逐位一致**。
 
 <table>
   <tr>

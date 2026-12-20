@@ -137,6 +137,15 @@ Expert migration has to preserve the weight addresses captured by the graph and 
   </tr>
 </table>
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/eplb-switch-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/eplb-switch-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/eplb-switch-en-dark.svg" />
+    <img src="assets/eplb-switch-en-light.svg" width="100%" alt="Inference uses the current layout while HCCL stages expert weights for one layer. Only after all ranks agree does the runtime switch weights and routing together between forwards." />
+  </picture>
+</p>
+
 On a DeepSeek V4 Flash copy workload with 16 Ascend 910Cs, enabling EPLB raised output throughput **36.93%** and cut mean end-to-end latency **27.91%**. Mean time per output token rose **18.82%**. Outputs matched across all 3,072 request pairs.
 
 <details>
@@ -256,6 +265,15 @@ The serving benchmark ran on eight Ascend 950s with 576 concurrent requests, eac
   </tr>
 </table>
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/dspark-streams-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/dspark-streams-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dspark-streams-en-dark.svg" />
+    <img src="assets/dspark-streams-en-light.svg" width="100%" alt="Verification setup overlaps embedding and RoPE. Separate events let attention use its metadata while the side stream finishes the indexer tables." />
+  </picture>
+</p>
+
 ### Prefill · Chunking and communication across NPUs
 
 Each **128K** request reused 124K cached tokens, leaving **4K** to compute. With round-robin routing on eight 950DTs, each DP rank processed four or eight requests per step, giving **16K or 32K** new tokens. Throughput counts only new tokens over ten full steps after warmup.
@@ -337,6 +355,15 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
 
 ### MegaMoE · Shared expert scheduling and fusion
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/mega-rows-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/mega-rows-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mega-rows-en-dark.svg" />
+    <img src="assets/mega-rows-en-light.svg" width="100%" alt="Compared with the initial PR, kernel latency fell by 0.91% and 0.93% at 4,096 rows per rank, 1.11% at 8,192 rows, and 4.14% with mixed row counts." />
+  </picture>
+</p>
+
 <table>
   <tr>
     <th align="left" width="156">Area</th>
@@ -372,7 +399,16 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
 
 ### Sparse attention, sampling and runtime
 
-The MoE outputs matched layer by layer with shared-expert fusion on and off, yet only 65 of 80 prompts produced the same first token. Two runs with fusion disabled matched on just 68 of 80. I traced the discrepancy to the order in which sparse attention visited tied pages. After I fixed the selector, the first token and full-vocabulary logits matched bit for bit on **all 80 prompts** with fusion on and off.
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/topk-control-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/topk-control-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/topk-control-en-dark.svg" />
+    <img src="assets/topk-control-en-light.svg" width="100%" alt="First tokens matched on 65 of 80 prompts across fusion modes and 68 of 80 with fusion off twice. After the selector fix, all 80 matched across fusion modes, including full-vocabulary logits." />
+  </picture>
+</p>
+
+MoE outputs matched layer by layer with shared-expert fusion on and off. But two full-model runs with fusion disabled still disagreed on 12 first tokens. I traced the discrepancy to how sparse attention visited tied pages. After the selector fix, **first tokens and full-vocabulary logits matched bit for bit on all 80 prompts** across fusion modes.
 
 <table>
   <tr>

@@ -24,7 +24,7 @@ I’m an **LLM inference systems engineer** focused on **deploying and optimizin
 
 I developed [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [**asynchronous EPLB**](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while expert weights move. My work also covers serving 128K contexts, separating prefill from decode, optimizing multi-node communication and running DSpark speculative decoding with multi-stream graph replay. For [DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/59860), I optimized the vision encoder and aligned image embeddings with token positions across chunked prefill and MoE routing.
 
-I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722), I fix benchmark errors and write regression tests for cases such as inflated token counts and truncated responses.
+I write kernels in Ascend C, TileLang and CANNBot-DSL. I optimized shared-expert scheduling in [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), ported MegaMoE to [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and contributed to FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI), I [compared steady-state and full-run throughput for DeepSeek V4.1 Flash](https://github.com/InferMatrixLab/InferRSI/issues/1762) and fixed scoring errors in the [Qwen4 latency](https://github.com/InferMatrixLab/InferRSI/pull/1722) and [Qwen3-TTS](https://github.com/InferMatrixLab/InferRSI/pull/1720) benchmarks.
 
 <a id="at-a-glance"></a>
 
@@ -544,7 +544,33 @@ MoE outputs matched layer by layer with shared-expert fusion on and off. Yet two
 
 ## InferRSI · Benchmark reliability
 
-I filed [**16 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted [**10 pull requests**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev) for benchmarks covering Qwen4 disaggregated serving, Qwen4 time to first token and Qwen3-TTS. I used CPU replays and local test servers to reproduce scoring errors, then turned those cases into regression tests.
+I’ve filed [**18 issues**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) and submitted [**11 pull requests**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev) to InferRSI, [**8 of them merged**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev). I verify throughput against request traces, reproduce scoring errors locally and write regression tests.
+
+### Throughput and speculative decoding metrics
+
+**DeepSeek V4.1 Flash.** I recalculated throughput from the [public request traces for Case 23](https://github.com/InferMatrixLab/InferRSI/issues/1762). Each 1P1D run served 576 requests at concurrency 216, with 128K input and 1K output tokens per request. I divided each run’s output rate by eight decode cards and took the median of two runs per configuration.
+
+<table>
+  <tr>
+    <th align="left" width="196">Per card</th>
+    <th align="left" width="650">Output throughput · Baseline → optimized</th>
+  </tr>
+  <tr>
+    <td>Steady state<br /><b>+20.80%</b></td>
+    <td><b>1,132.92 → 1,368.54 tokens/s</b>. AISBench counted the full output of all 360 requests that started in the window. Of those, 216 finished after it closed.</td>
+  </tr>
+  <tr>
+    <td>Full run<br /><b>+6.16%</b></td>
+    <td><b>918.53 → 975.16 tokens/s</b>. I counted the output of all 576 requests and timed the batch from the first dispatch to the last completion.</td>
+  </tr>
+</table>
+
+I proposed reporting full-run duration and throughput alongside the steady-state rate so readers can estimate how long a batch will take.
+
+**Speculative decoding.** In [#1725](https://github.com/InferMatrixLab/InferRSI/issues/1725), I showed why acceptance rates need actual proposal counts. Suppose the decoder accepts 1.5 tokens per draft, up from 1.2. At two proposed tokens per draft, acceptance rises from 60% to **75%**. If the new drafts contain three tokens each, it falls to **50%**.
+
+<details>
+<summary>Qwen4 P/D replay · Why did decode throughput rise 54.24% when both requests finished later?</summary>
 
 In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues/1684), I sent two requests together, each with 32 output tokens. I changed only the timestamps. Both requests finished later, yet **decode throughput rose 54.24%**. The first token arrived 250 ms later and the last just 35.5 ms later, shrinking the decode window. Measured from dispatch through the end of the run, **output throughput fell 4.69%**.
 
@@ -556,6 +582,8 @@ In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues
     <img src="assets/timing-en-light.svg" width="100%" alt="Decode time fell from 610 to 395.5 ms while wall time rose from 721 to 756.5 ms." />
   </picture>
 </p>
+
+</details>
 
 ### Timing and request collection
 
@@ -598,6 +626,10 @@ In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues
     <td>One of 12 requests returned valid audio but timed out. The run still earned a speedup. My fix requires an explicit <code>stop</code> on the final audio event. A timeout makes the replay inconclusive.</td>
   </tr>
   <tr>
+    <td><b>Audio replay</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a><br />→ <a href="https://github.com/InferMatrixLab/InferRSI/pull/1729">#1729</a></sub></td>
+    <td>A truncated WAV could crash the evaluator. My patch returned an inconclusive verdict for <b>196 truncated test cases</b> using synthetic audio. All passed after I restored the files. I also fixed rounding errors at the 5% duration and 10% real-time factor thresholds.</td>
+  </tr>
+  <tr>
     <td><b>Needle recall</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1718">#1718</a></sub></td>
     <td>One of six codes had an extra character, yet all six earned credit. I made collection and replay match complete codes in both tasks. Recall fell from <b>6/6 to 5/6</b> on that test, while valid codes next to Chinese text still matched.</td>
   </tr>
@@ -608,12 +640,16 @@ In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues
 </table>
 
 <details>
-<summary>Further findings · MTP counters, TTFT P95 and audio evaluation</summary>
+<summary>Review and replays · Archive validation, MTP counters and TTFT P95</summary>
 
 <table>
   <tr>
-    <th align="left" width="196">Issue</th>
+    <th align="left" width="196">Review / Issue</th>
     <th align="left" width="650">What I reproduced</th>
+  </tr>
+  <tr>
+    <td><b>Run IDs</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/pull/1689#discussion_r4998017333">Review #1689</a></sub></td>
+    <td>While reviewing the DeepSeek V4.1 Flash archive validator, I reproduced a missed check on 1,280 synthetic records. A run ID that matched a pool name let all <b>128 records</b> from that run escape validation. I verified that checking run IDs before pooling caught the collision.</td>
   </tr>
   <tr>
     <td><b>Missing counters</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></sub></td>
@@ -622,14 +658,6 @@ In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues
   <tr>
     <td><b>TTFT P95</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></sub></td>
     <td>With a 100 ms baseline and a 15% allowance, the evaluator and both iterative checks rejected exactly 115 ms.</td>
-  </tr>
-  <tr>
-    <td><b>Audio thresholds</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a></sub></td>
-    <td>The evaluator rejected a 5% duration change and a 10% improvement in real-time factor even though each met its respective limit.</td>
-  </tr>
-  <tr>
-    <td><b>Truncated WAV</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></sub></td>
-    <td>An 8-byte WAV returned an inconclusive verdict. A 4-byte header raised EOFError and produced no JSON result.</td>
   </tr>
 </table>
 

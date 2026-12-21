@@ -24,7 +24,7 @@
 
 我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。在 [DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/59860) 上，我优化了图像编码，并将视觉嵌入与分块 Prefill、MoE 路由中的 token 位置对齐。
 
-我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。我在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。在 [InferRSI](https://github.com/InferMatrixLab/InferRSI/pull/1722) 中，我修复了性能计量和生成质量评测中的误判，并补充了回归测试。
+我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。我在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。在 [InferRSI](https://github.com/InferMatrixLab/InferRSI) 中，我复核了 [DeepSeek V4.1 Flash 的稳态与整轮吞吐](https://github.com/InferMatrixLab/InferRSI/issues/1762)，也修复了 [Qwen4 延迟评测](https://github.com/InferMatrixLab/InferRSI/pull/1722)和 [Qwen3-TTS 语音评测](https://github.com/InferMatrixLab/InferRSI/pull/1720)中的误判。
 
 <a id="at-a-glance"></a>
 
@@ -542,9 +542,35 @@
 
 <a id="host-and-runtime"></a>
 
-## InferRSI · 推理性能与质量评测
+## InferRSI · 推理评测与结果复核
 
-我在 Qwen4 P/D 分离、首 token 延迟（TTFT）和 Qwen3-TTS 语音合成三项评测中提交了 [**16 个 Issue**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) 和 [**10 个修复 PR**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev)。我用 CPU 回放和本地模拟服务复现误判，再把触发条件写成回归测试。
+我在 InferRSI 提交了 [**18 个 Issue**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) 和 [**11 个修复 PR**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev)，其中 [**8 个 PR 已合入**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev)。我根据每条请求的时间戳复核吞吐，用本地回放复现误判，再把触发条件写成回归测试。
+
+### 吞吐与投机解码指标
+
+**DeepSeek V4.1 Flash**。我根据 [Case 23 的公开请求记录](https://github.com/InferMatrixLab/InferRSI/issues/1762)，复算了 1P1D 部署下的稳态吞吐和整轮吞吐。每轮 576 条请求，并发 216，输入 128K、输出 1K。每轮按 8 张 Decode 卡折算单卡吞吐，表中列出每种配置两轮的中位数。
+
+<table>
+  <tr>
+    <th align="left" width="196">每卡输出吞吐</th>
+    <th align="left" width="650">基线 → 优化后 · 统计范围</th>
+  </tr>
+  <tr>
+    <td>稳态窗口<br /><b>+20.80%</b></td>
+    <td><b>1,132.92 → 1,368.54 tok/s</b>。AISBench 计入窗口内发起的 360 条请求的全部输出，其中 216 条在窗口结束后才完成。</td>
+  </tr>
+  <tr>
+    <td>整轮测试<br /><b>+6.16%</b></td>
+    <td><b>918.53 → 975.16 tok/s</b>。从首条请求发出计时，直到最后一条完成，计入全部 576 条请求的输出。</td>
+  </tr>
+</table>
+
+我建议在稳态结果旁列出整轮耗时和吞吐，方便估算一批请求需要跑多久。
+
+**投机解码接受率**。我在 [#1725](https://github.com/InferMatrixLab/InferRSI/issues/1725) 用算例说明了为什么要统计草稿模型实际生成的 token 数。假设每轮平均接受量从 1.2 增至 1.5 个 token，草稿长度保持 2 时，接受率从 60% 升到 **75%**。若草稿长度增至 3，接受率反而降到 **50%**。
+
+<details>
+<summary>Qwen4 P/D 回放 · 两条请求都更晚完成，Decode 吞吐为何提高了 54.24%？</summary>
 
 在 [Qwen4 P/D 的 CPU 回放](https://github.com/InferMatrixLab/InferRSI/issues/1684)中，我让两条请求同时发出，各输出 32 个 token。只改时间戳，两条请求都更晚完成，**Decode 吞吐却提高了 54.24%**。首 token 晚了 250 ms，末 token 只晚了 35.5 ms，Decode 计时窗口反而缩短。按请求发出到计时结束的全程计算，**输出吞吐下降了 4.69%**。
 
@@ -556,6 +582,8 @@
     <img src="assets/timing-zh-light.svg" width="100%" alt="Decode 时间从 610 降到 395.5 ms，全程时间从 721 增至 756.5 ms。" />
   </picture>
 </p>
+
+</details>
 
 ### 性能计量与请求采集
 
@@ -598,6 +626,10 @@
     <td>12 条请求中有 1 条返回了有效音频却以超时结束，评测仍给出加速比。我将末尾事件中的 <code>stop</code> 作为正常结束的必要条件。超时请求在采集时记为失败，回放时不再给出加速比。</td>
   </tr>
   <tr>
+    <td><b>语音离线评测</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a><br />→ <a href="https://github.com/InferMatrixLab/InferRSI/pull/1729">#1729</a></sub></td>
+    <td>我修复了 WAV 文件截断时评测直接退出的问题。用合成音频测试，<b>196 个截断样例</b>均返回“无法判定”，恢复文件后全部通过。我还修正了时长偏差恰好为 5% 或实时因子恰好改善 10% 时的误判。</td>
+  </tr>
+  <tr>
     <td><b>长文本检索</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1698">#1698</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1705">#1705</a><br /><a href="https://github.com/InferMatrixLab/InferRSI/issues/1710">#1710</a> → <a href="https://github.com/InferMatrixLab/InferRSI/pull/1718">#1718</a></sub></td>
     <td>6 个确认码中有 1 个多了字符，旧规则仍判满分。我在 P/D 和 TTFT 的采集与回放中统一了完整匹配规则，得分从 <b>6/6 变为 5/6</b>，紧邻中文的正确答案仍能命中。</td>
   </tr>
@@ -608,12 +640,16 @@
 </table>
 
 <details>
-<summary>其他复现 · MTP 计数器、TTFT P95 与语音评测</summary>
+<summary>代码评审与复现 · 归档校验、MTP 计数器与 TTFT P95</summary>
 
 <table>
   <tr>
-    <th align="left" width="196">Issue</th>
+    <th align="left" width="196">评审 / Issue</th>
     <th align="left" width="650">复现结果</th>
+  </tr>
+  <tr>
+    <td><b>运行标识校验</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/pull/1689#discussion_r4998017333">评审 #1689</a></sub></td>
+    <td>评审 DeepSeek V4.1 Flash 的归档校验脚本时，我用 1,280 条合成记录复现了漏检。一次运行的 ID 与汇总组重名，整轮 <b>128 条</b>记录就被覆盖，校验仍通过。我验证了在汇总前核对运行 ID 集合的修复方案。</td>
   </tr>
   <tr>
     <td><b>计数器缺失</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></sub></td>
@@ -622,14 +658,6 @@
   <tr>
     <td><b>TTFT P95</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></sub></td>
     <td>基线 100 ms，允许增加 15%。候选结果恰好是 115 ms，评测和两处迭代检查却都判定超标。</td>
-  </tr>
-  <tr>
-    <td><b>语音评测阈值</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1714">#1714</a></sub></td>
-    <td>合成音频的时长偏差恰好为 5%，或实时因子恰好改善 10%，任一条件都可能触发误判。</td>
-  </tr>
-  <tr>
-    <td><b>WAV 文件截断</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1713">#1713</a></sub></td>
-    <td>同一份音频只保留 8 字节时，评测返回无法判定。只保留 4 字节时抛出 EOFError，没有生成 JSON 结果。</td>
   </tr>
 </table>
 

@@ -22,7 +22,7 @@
 
 我是一名**大模型推理系统工程师**，主要从事昇腾 NPU 上的 **DeepSeek 大规模推理部署与性能优化**。
 
-我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。在 [DeepSeek V4.1 Flash](https://github.com/sgl-project/sglang/pull/59860) 上，我优化了图像编码，并将视觉嵌入与分块 Prefill、MoE 路由中的 token 位置对齐。
+我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[**异步 EPLB**](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文推理、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。我还为 DeepSeek V4.1 Flash 实现了[昇腾图像输入与多图编码](https://github.com/sgl-project/sglang/pull/59860)，并优化了[图像预处理和跨进程传输](https://github.com/sgl-project/sglang/pull/60711)。
 
 我用 Ascend C、TileLang 和 CANNBot-DSL 开发和调优算子。我在 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51) 中优化了共享专家调度，将 MegaMoE 适配到 [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235)，并参与了 FlashMLA 的开发。在 [InferRSI](https://github.com/InferMatrixLab/InferRSI) 中，我复核了 [DeepSeek V4.1 Flash 的稳态与整轮吞吐](https://github.com/InferMatrixLab/InferRSI/issues/1762)，也修复了 [Qwen4 延迟评测](https://github.com/InferMatrixLab/InferRSI/pull/1722)和 [Qwen3-TTS 语音评测](https://github.com/InferMatrixLab/InferRSI/pull/1720)中的误判。
 
@@ -62,29 +62,29 @@
     </td>
     <td width="33%" valign="top">
       <b>大批量 Prefill</b><br />
-      <sub><code>randgun/sglang</code></sub>
+      <sub><code>randgun/<wbr>sglang</code></sub>
       <p>分块复用工作区，解决 32K 显存溢出。轮转路由下，16K 和 32K 满步每卡新算吞吐分别为 <b>28,949</b> 和 <b>28,905 tok/s</b>。</p>
       <sub><a href="https://github.com/randgun/sglang/pull/128">#128</a> · <a href="https://github.com/randgun/sglang/pull/138">#138</a></sub>
     </td>
     <td width="33%" valign="top">
       <b>128K 长上下文解码</b><br />
-      <sub><code>Ascend/sglang</code></sub>
+      <sub><code>Ascend/<wbr>sglang</code></sub>
       <p>优化前缀缓存插入和 DSpark 校验。8 卡、576 并发、前缀复用 99.90%，稳态每卡输出 <b>3,744.71 tok/s</b>。</p>
       <sub><a href="https://github.com/Ascend/sglang/pull/1603">#1603</a> · <a href="https://github.com/AkiYangDev/sglang/issues/12">稳态实测</a></sub>
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <b>DeepGEMM 算子适配</b><br />
-      <sub><code>sgl-kernel-npu</code></sub>
-      <p>适配 FP8 × FP4 MegaMoE，新增 <b>5 个独立接口</b>，覆盖专家路由、矩阵乘和注意力索引。</p>
-      <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1235">#1235</a> · <a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1252">#1252</a></sub>
+      <b>Mega<wbr>MoE 八卡适配</b><br />
+      <sub><code>Deep<wbr>GEMM-<wbr>Ascend</code></sub>
+      <p>移植 FP8 × FP4 Mega<wbr>MoE，为 28 核设备实现 EP8 通信和路由后置加权。<b>40 组用例</b>中，八卡输出均与 CPU 参考一致。</p>
+      <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1235">kernel #1235</a> · <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/65">Deep<wbr>GEMM #65</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>DeepSeek 图像编码</b><br />
+      <b>Deep<wbr>Seek 多图编码</b><br />
       <sub><code>SGLang</code></sub>
-      <p>融合 ViT 算子，用 NPU 缩放图像并归一化。单卡上，12 组输入从图像字节到视觉嵌入的总耗时缩短 <b>20.53%</b>。</p>
-      <sub><a href="https://github.com/sgl-project/sglang/pull/59860">#59860</a></sub>
+      <p>两张图共用一次 ViT 前向。单张昇腾 950DT 上，从 JPEG 到视觉嵌入的 P50 从 57.79 降至 <b>19.39 ms</b>，输出逐元素一致。</p>
+      <sub><a href="https://github.com/sgl-project/sglang/pull/59860">#59860</a> · <a href="https://github.com/sgl-project/sglang/pull/60711">#60711</a> · <a href="https://github.com/AkiYangDev/sglang/issues/41">逐项对照</a></sub>
     </td>
     <td width="33%" valign="top">
       <b>稀疏注意力精度排查</b><br />
@@ -183,7 +183,7 @@
 </details>
 
 <details>
-<summary>自动重平衡、专家副本选择与 MegaMoE 权重共享</summary>
+<summary>自动重平衡与 MegaMoE 权重共享</summary>
 
 <table>
   <tr>
@@ -195,11 +195,6 @@
     <td><b>重平衡间隔</b></td>
     <td>用实际路由和前向耗时决定何时检查负载。试用新间隔后，若延迟或负载恶化则自动回退。</td>
     <td><a href="https://github.com/sgl-project/sglang/pull/53290">#53290</a></td>
-  </tr>
-  <tr>
-    <td><b>副本选择</b></td>
-    <td>用 LPLB 按批次选择专家副本，布局变化后原位刷新求解器缓冲区，兼容计算图回放。</td>
-    <td><a href="https://github.com/sgl-project/sglang/pull/50517">#50517</a></td>
   </tr>
   <tr>
     <td><b>权重共享</b></td>
@@ -323,7 +318,7 @@
 相关实测 · [AllGather 对照](https://github.com/AkiYangDev/sglang/issues/3) · [1214 权重的五档独立实测](https://github.com/AkiYangDev/sglang/issues/18) · <a href="https://github.com/AkiYangDev/sglang/issues/30">128K 零命中</a>
 
 <details>
-<summary>更多实测与协作记录 · 校验算子、双机 P/D 与 1202 分支</summary>
+<summary>更多实测与协作记录 · 校验算子、前缀缓存与 1202 分支</summary>
 
 <table>
   <tr>
@@ -357,11 +352,6 @@
     <td>SGLang <a href="https://github.com/sgl-project/sglang/pull/47934">#47934</a></td>
   </tr>
   <tr>
-    <td><b>双机 1P1D</b></td>
-    <td>在 128K/1K 请求上验证 Mooncake SSD 回读。两轮各 5 条，存储层命中率均为 <b>90%</b>。我逐条核对缓存来源，再用服务端命中计数和磁盘读取量交叉验证。</td>
-    <td><a href="https://github.com/AkiYangDev/sglang/issues/10">Prefill</a> · <a href="https://github.com/AkiYangDev/sglang/issues/13">1P1D</a></td>
-  </tr>
-  <tr>
     <td><b>128K 缓存分层验证</b></td>
     <td>我用服务端计数器区分命中层级。单前缀 128K/1、100 并发、400 条请求，L1 命中约 <b>90%</b>。另一组多前缀 128K/1K、60 并发、240 条请求，整轮 <b>90%</b> 的输入 token 命中 Mooncake 存储层，设备和主机均为零。</td>
     <td><a href="https://github.com/AkiYangDev/sglang/issues/25">L1 #25</a><br /><a href="https://github.com/AkiYangDev/sglang/issues/26">HiCache #26</a></td>
@@ -382,17 +372,32 @@
 
 ## DeepSeek V4.1 Flash · 图像编码与多模态路由
 
-在 [SGLang #59860](https://github.com/sgl-project/sglang/pull/59860) 中，我把图像占位符、视觉嵌入和 MoE 路由偏置按 token 位置对齐。分块 Prefill 跨过图像边界时，调度器只取当前块覆盖的嵌入行。跨卡重排后，路由器仍能按 token 区分图像和文本。
+我在 [SGLang #59860](https://github.com/sgl-project/sglang/pull/59860) 中为昇腾接入图像输入。分块 Prefill 只取当前块覆盖的视觉嵌入，多图打包时每张图保留独立的注意力边界和二维位置。重排 token 后，MoE 路由仍能区分图像和文本。
 
-我将 QKV 拆分与 RoPE、残差相加与 RMSNorm 分别融合。CPU 解码图像后，NPU 接手缩放和归一化。我在单张昇腾 950DT 上测试了 12 组输入，计时从读取内存中的图像字节到生成视觉嵌入。与原生 ViT 相比，融合算子使总耗时缩短 **13.95%**，再加上 NPU 预处理，整体降幅达到 **20.53%**。
+**两张图共用一次 ViT 前向**。我在单张昇腾 950DT 上做了[逐项对照](https://github.com/AkiYangDev/sglang/issues/41)，用同一对横图和竖图，从内存中的 JPEG 字节计时到完整视觉嵌入生成。预热 5 次后测 20 次，关闭图回放，每次重新编码。
 
-| 输入 · P50（ms） | CPU 预处理 + 原生 ViT | CPU 预处理 + 融合 ViT | NPU 预处理 + 融合 ViT |
-| :--- | ---: | ---: | ---: |
-| 1,000 × 667 JPEG | 45.99 | 37.61 | **33.92** |
-| 2,400 × 1,700 PNG | 137.61 | 124.62 | **114.61** |
-| 三张图 | 112.72 | 90.30 | **84.68** |
+<table>
+  <tr>
+    <th align="left" width="196">双图 P50</th>
+    <th align="left" width="650">图像处理与编码</th>
+  </tr>
+  <tr>
+    <td><b>57.79 ms</b></td>
+    <td>原版 SGLang 逐图编码，共执行 64 次融合注意力算子（FIA）。</td>
+  </tr>
+  <tr>
+    <td><b>35.91 ms</b></td>
+    <td>开启 NPU 预处理和 BF16 算子融合，仍逐图执行，FIA 保持 64 次。</td>
+  </tr>
+  <tr>
+    <td><b>19.39 ms</b></td>
+    <td>将 3,128 个 patch 打包，FIA 降至 32 次。比原版省时 <b>66.4%</b>，两张图的嵌入均与原版逐元素一致。</td>
+  </tr>
+</table>
 
-使用 1214 权重（BF16），每组输入在各配置下测 24 次。精度验证中，**1,920 次调用**生成的视觉嵌入均与 BF16 参考结果完全一致。
+同一组双图在 vLLM Ascend 上的 P50 为 **36.36 ms**。两边都做了打包，主要差距在主机预处理。另测 2400 × 1700 大图时，我将嵌入差异定位到残差与 RMSNorm 融合路径。换回原生实现后，输出逐元素对齐，P50 从原版的 117.16 降至 **94.82 ms**。
+
+**图像预处理与传输**。在 [SGLang #60711](https://github.com/sgl-project/sglang/pull/60711) 中，我先按 patch 排列字节，再转为 FP32 归一化。图像工作线程提前写好共享内存，分发线程只传递映射名称。单张 Tesla T4 上关闭预处理缓存，从 JPEG 数据到 GPU 拷贝完成，300 条串行请求总耗时缩短 **16.20%**，120 轮四并发缩短 **14.72%**。计时止于 ViT 前向之前。
 
 <a id="npu-kernels"></a>
 
@@ -436,17 +441,21 @@
     <td>randgun <a href="https://github.com/randgun/sglang/pull/41">#41</a> <a href="https://github.com/randgun/sglang/pull/57">#57</a></td>
   </tr>
   <tr>
-    <td><b>Decode 算子融合</b></td>
-    <td>适配共享专家 Combine，在 28 AIC 设备上验证 MegaMoE MTE。分别启用 20 和 28 个 AIC 时，6 档输入的 BF16 输出和专家计数逐位一致。另用 24 个 AIC 融合 MegaMHC 与 MegaGate，32 行校验的算子回放中位耗时从 <b>18.19 降至 16.86 µs</b>。</td>
-    <td>Deep<wbr>GEMM-pub <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/37">#37</a></td>
+    <td><b>28 核 EP8</b></td>
+    <td>我用 MTE 实现单机八卡通信，支持在第二次矩阵乘后按路由权重累加。低延迟模式启用 20 核，常规模式启用 28 核。两种模式共 <b>40 组用例</b>，8 个 rank 的 BF16 输出均与 CPU 参考逐元素一致。</td>
+    <td>Deep<wbr>GEMM-pub <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/65">#65</a></td>
   </tr>
 </table>
+
+**CANN 与 DeepGEMM 的单算子对照**。我在 [28 核设备上做了八卡 EP8 回放](https://github.com/AkiYangDev/sglang/issues/40)。两边都融合共享专家时，主模型每卡 72 行，CANN 耗时更短。每卡 288 和 432 行时，DeepGEMM 分别省时 **7.93%** 和 **10.48%**。固定 288 行的共享专家输入，改用路由后置加权后，DeepGEMM 与 CANN 输出的相对 L2 差异从 **3.55% 降到 0.23%**。
 
 ### DeepGEMM-Ascend · 路由、矩阵乘与注意力索引
 
 我在 [sgl-kernel-npu #1252](https://github.com/sgl-project/sgl-kernel-npu/pull/1252) 中接入了 **5 个可独立调用的接口**。模型无需启用整套 MegaMoE，就能使用 BF16 MegaGate、普通与分组 GEMM、逐注意力头投影，以及连续和分页两种 MQA 打分接口。
 
-单张 950DT 上 **32 项测试全部通过**，其中 28 项用独立的 PyTorch 实现核对 NPU 输出，覆盖 FP4 解包、UE8M0 缩放、专家选择和分页索引。
+在 28 核昇腾 950DT 上，独立构建和集成 MegaMoE 的两个版本都通过了 **39 项单卡测试**。集成版还通过了 **6 项八卡 EP8 测试**。
+
+我在 [sgl-kernel-npu #1283](https://github.com/sgl-project/sgl-kernel-npu/pull/1283) 中为昇腾 950 的 CANN 9.3 发布流程增加了独立的 DeepGEMM wheel 构建步骤。在 AArch64 上完成安装和导入验证，并用包内的 JIT 头文件离线编译、链接了 7 个 MegaMoE 模板。
 
 ### 稀疏注意力、采样与运行时
 
@@ -544,11 +553,11 @@
 
 ## InferRSI · 推理评测与结果复核
 
-我在 InferRSI 提交了 [**18 个 Issue**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) 和 [**11 个修复 PR**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev)，其中 [**8 个 PR 已合入**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev)。我根据每条请求的时间戳复核吞吐，用本地回放复现误判，再把触发条件写成回归测试。
+我在 InferRSI 提交了 [**18 个 Issue**](https://github.com/InferMatrixLab/InferRSI/issues?q=is%3Aissue+author%3AAkiYangDev) 和 [**11 个修复 PR**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+author%3AAkiYangDev)，其中 [**10 个 PR 已合入**](https://github.com/InferMatrixLab/InferRSI/pulls?q=is%3Apr+is%3Amerged+author%3AAkiYangDev)。我根据每条请求的时间戳复核吞吐，用本地回放复现误判，再把触发条件写成回归测试。
 
 ### 吞吐与投机解码指标
 
-**DeepSeek V4.1 Flash**。我根据 [Case 23 的公开请求记录](https://github.com/InferMatrixLab/InferRSI/issues/1762)，复算了 1P1D 部署下的稳态吞吐和整轮吞吐。每轮 576 条请求，并发 216，输入 128K、输出 1K。每轮按 8 张 Decode 卡折算单卡吞吐，表中列出每种配置两轮的中位数。
+**DeepSeek V4.1 Flash**。我根据 [Case 23 的公开请求记录](https://github.com/InferMatrixLab/InferRSI/issues/1762)，复算了稳态吞吐和整轮吞吐。每轮 576 条请求，并发 216，输入 128K、输出 1K。每轮按 8 张 Decode 卡折算单卡吞吐，表中列出每种配置两轮的中位数。
 
 <table>
   <tr>
@@ -653,7 +662,7 @@
   </tr>
   <tr>
     <td><b>计数器缺失</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1681">#1681</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1700">#1700</a></sub></td>
-    <td>在模拟 1P1D 窗口中，少一次采样就让 MTP 每轮平均接受量从 1.5 虚增到 11.5。另一个可选计数器缺失时，采集器误判为负增量并中止。</td>
+    <td>在模拟回放中，少一次采样就让 MTP 每轮平均接受量从 1.5 虚增到 11.5。另一个可选计数器缺失时，采集器误判为负增量并中止。</td>
   </tr>
   <tr>
     <td><b>TTFT P95</b><br /><sub><a href="https://github.com/InferMatrixLab/InferRSI/issues/1685">#1685</a></sub></td>

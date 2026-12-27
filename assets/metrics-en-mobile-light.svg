@@ -8,10 +8,10 @@
 </g>
 <path d="M260 22 v128" fill="none" stroke="#dce5ed" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(260 0)">
-  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#344f68">MegaMoE kernel latency</text>
-  <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#22599d">−4.14%</text>
-  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52677d">DeepGEMM-Ascend · EP8</text>
-  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52677d">Mixed row counts vs. first PR</text>
+  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#344f68">DeepGEMM · Input tok/s</text>
+  <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#22599d">+13.13%</text>
+  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52677d">8 × 950 · 2,048 in / 1 out</text>
+  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#52677d">Gate + MoE vs. main · Full run</text>
 </g>
 <path d="M0 172 H520" fill="none" stroke="#dce5ed" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(0 172)">

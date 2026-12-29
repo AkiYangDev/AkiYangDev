@@ -22,9 +22,9 @@
 </g>
 <path d="M260 194 v128" fill="none" stroke="#2b394b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(260 172)">
-  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">128K Prefill · 新算吞吐</text>
-  <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#8bbcfb">28,949</text>
-  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">tok/s/卡 · 16K 满步</text>
-  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">轮转路由 · 每请求新算 4K</text>
+  <text x="130" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="17" font-weight="550" fill="#c1cee0">Engram · 每卡节省显存</text>
+  <text x="130" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="39" font-weight="650" fill="#8bbcfb">5.73 GiB</text>
+  <text x="130" y="116" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">4 × 950DT · 权重占用</text>
+  <text x="130" y="140" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle" font-size="15.5" font-weight="500" fill="#9aacbf">86.45 → 80.72 GiB / 卡</text>
 </g>
 </svg>

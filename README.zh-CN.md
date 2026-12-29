@@ -13,18 +13,20 @@
   <a href="#user-content-highlights">重点工作</a> &nbsp;·&nbsp;
   <a href="#user-content-eplb-work">动态 EPLB</a> &nbsp;·&nbsp;
   <a href="#user-content-deepseek-v41">128K 推理</a> &nbsp;·&nbsp;
-  <a href="#user-content-vision">视觉编码</a> &nbsp;·&nbsp;
+  <a href="#user-content-vision">多模态推理</a> &nbsp;·&nbsp;
   <a href="#user-content-npu-kernels">算子与精度</a> &nbsp;·&nbsp;
   <a href="#user-content-issues">问题排查</a> &nbsp;·&nbsp;
   <a href="#user-content-host-and-runtime">InferRSI</a> &nbsp;·&nbsp;
-  <a href="https://akiyangdev.github.io/llm-inference-notes/">推理笔记</a>
+  <a href="#user-content-projects">技术写作</a>
 </p>
 
 我是一名**大模型推理系统工程师**，主要从事昇腾 NPU 上的 **DeepSeek 大规模推理部署与性能优化**。
 
-我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[异步 EPLB](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文调度、前缀缓存、P/D 分离、多机通信、DSpark 投机解码和整图多流并行。
+我为 SGLang 的昇腾后端开发了[**动态专家负载均衡（EPLB）**](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[异步 EPLB](https://github.com/sgl-project/sglang/pull/50784)，让模型在迁移专家权重时继续推理。我的工作还包括 128K 长上下文调度、前缀缓存、P/D 分离、多机通信、[DSpark 投机解码](https://github.com/sgl-project/sglang/pull/59599)和整图多流并行。
 
-在 DeepSeek V4.1 Flash 上，我为昇腾接入了[图像输入](https://github.com/sgl-project/sglang/pull/59860)，实现了[多图打包与跨卡视觉编码](https://github.com/sgl-project/sglang/pull/62102)，并把 [DeepGEMM 的专家路由与共享专家融合](https://github.com/sgl-project/sglang/pull/61681)接入 SGLang。我用 Ascend C、TileLang 和 CANNBot-DSL 开发算子，参与 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51)、[sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) 和 FlashMLA 的开发，也在 [InferRSI](https://github.com/InferMatrixLab/InferRSI/issues/1762) 复核推理吞吐、修复生成质量评测中的误判。
+在 DeepSeek V4.1 Flash 上，我为昇腾接入了[图像输入](https://github.com/sgl-project/sglang/pull/59860)和[跨卡视觉编码](https://github.com/sgl-project/sglang/pull/62102)，将 [Engram 量化尺度卸载到主存](https://github.com/sgl-project/sglang/pull/62265)，并在 SGLang 中集成了 [DeepGEMM 的专家路由与共享专家融合](https://github.com/sgl-project/sglang/pull/61681)。
+
+我用 Ascend C、TileLang 和 CANNBot-DSL 开发算子，参与 [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51)、[sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) 和 FlashMLA 的开发，也在 [InferRSI](https://github.com/InferMatrixLab/InferRSI/issues/1762) 复核推理吞吐、修复生成质量评测中的误判。
 
 <a id="at-a-glance"></a>
 
@@ -33,7 +35,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/metrics-zh-mobile-dark.svg" />
     <source media="(max-width: 600px)" srcset="assets/metrics-zh-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-zh-dark.svg" />
-    <img src="assets/metrics-zh-light.svg" width="100%" alt="动态 EPLB 开关对照中，服务输出吞吐提高 36.93%。八卡整模测试中，输入 2,048、输出 1 个 token，DeepGEMM 组合路径较主线输入吞吐提高 13.13%。128K Decode 在 576 并发、前缀复用 99.90% 时，稳态每卡输出 3,744.71 tok/s。128K Prefill 采用轮转路由，每请求新算 4K，16K 满步每卡新算 28,949 tok/s。" />
+    <img src="assets/metrics-zh-light.svg" width="100%" alt="动态 EPLB 开关对照中，服务输出吞吐提高 36.93%。八卡整模测试中，输入 2,048、输出 1 个 token，DeepGEMM 组合路径较主线输入吞吐提高 13.13%。128K Decode 在 576 并发、前缀复用 99.90% 时，稳态每卡输出 3,744.71 tok/s。四卡 950DT 上，卸载 Engram 量化尺度后，每卡权重显存减少 5.73 GiB。" />
   </picture>
 </p>
 
@@ -87,10 +89,10 @@
       <sub><a href="https://github.com/sgl-project/sglang/pull/59860">#59860</a> · <a href="https://github.com/sgl-project/sglang/pull/62102">#62102</a> · <a href="https://github.com/sgl-project/sglang/pull/62103">#62103</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>稀疏注意力精度排查</b><br />
-      <sub><code>sgl-kernel-npu</code></sub>
-      <p>修复 BF16 同分时 TopK 结果不稳定的问题。分别开启和关闭共享专家融合，<b>80 条请求</b>的首 token 和全词表 logits 逐比特一致。</p>
-      <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">#1146</a> · <a href="https://github.com/randgun/sglang/pull/57">randgun #57</a></sub>
+      <b>DSpark 编译优化</b><br />
+      <sub><code>SGLang 主线</code></sub>
+      <p>让不同批量复用同一个滑窗 KV 提交算子。8 张 H20-3e 开启采样时，抓图后新增的 Triton 编译产物从 <b>28 个降到 0 个</b>。</p>
+      <sub><a href="https://github.com/sgl-project/sglang/issues/59822">#59822</a> → <a href="https://github.com/sgl-project/sglang/pull/59599">#59599</a></sub>
     </td>
   </tr>
 </table>
@@ -285,6 +287,8 @@
   </picture>
 </p>
 
+**DSpark 批次缩小时的编译停顿**。在分页滑窗注意力（SWA）路径上，校验宽度固定为 6 时，批次从 8 条减到 7 条，提交算子的槽位数就从 48 变成 42。Triton 把它当作新的编译规格。我在 [#59599](https://github.com/sgl-project/sglang/pull/59599) 中将批量大小改为运行时参数。单张 H20-3e 上首次从 80 条逐步减到 64 条，17 次同步调用总耗时从 **677.17 降至 0.80 ms**，其中包含编译时间。八卡服务预热后的解码吞吐变化在 0.2% 以内。
+
 **DSpark 混合调度**。我在 [910C 上复测 mixed chunk](https://github.com/AkiYangDev/sglang/issues/46)。32 条请求各输入 32K、复用 28K、输出 1,000 个 token。调度器为一条解码请求预扣 6 个验证位置，512 的分块预算剩下 506，按页对齐后首块只能放 384 个 token。这条路径实际分开执行 Prefill 和验证。两轮平均输出吞吐从关闭时的 709.44 降至开启后的 671.59 tok/s，仅取消分块预算中的预扣后回到 **704.47 tok/s**。[DFlash 与 MTP 的验证设计](https://github.com/AkiYangDev/sglang/issues/47)
 
 ### Prefill · 大批量分块与多卡通信
@@ -373,6 +377,33 @@
 
 我把昇腾多模态支持拆成三个 PR，分别处理[图像输入与分块 Prefill](https://github.com/sgl-project/sglang/pull/59860)、[多图打包与跨卡并行](https://github.com/sgl-project/sglang/pull/62102)、[算子融合与图回放](https://github.com/sgl-project/sglang/pull/62103)。[设计说明](https://github.com/AkiYangDev/sglang/issues/48)从一张图如何变成 token 序列讲起。
 
+### 四卡服务 · 显存、排队与吞吐
+
+**Engram 每卡省下 5.73 GiB 显存**。在 4 张昇腾 950DT 上部署 DeepSeek V4.1 Flash 1214 时，Engram 的 FP8 编码已放在主存，每张卡仍保留一份完整的量化尺度。我在 [#62265](https://github.com/sgl-project/sglang/pull/62265) 中把两者放进同一行，一次取回。抓图后，四张卡至少各有 **7.24 GiB** 空闲显存，优化前最低为 **1.51 GiB**。主存池从 184 增至 208 GiB，622 个 token 的查表与反量化耗时中位数从 289 增至 340 µs。两种布局下，117 对请求返回的文本逐一相同。
+
+**混合图文请求**。以下三组都把量化尺度放在主存，采用 TP4、EP4 和注意力 DP4。8 个客户端混发单图和三图请求，输出 128、512 或 1,024 个 token。每组 336 条，零失败、无前缀命中。首段延迟从发出请求算到收到第一段非空文本。
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/vision-serving-zh-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/vision-serving-zh-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/vision-serving-zh-dark.svg" />
+    <img src="assets/vision-serving-zh-light.svg" width="100%" alt="四卡混合请求，原配置、扩容、扩容后用 MC² 解码。首段延迟 P95 分别为 7.59、0.80、0.83 秒，整机输出吞吐分别为 338.39、366.46、415.30 tok/s。" />
+  </picture>
+</p>
+
+1. [减少排队](https://github.com/AkiYangDev/sglang/issues/51#issuecomment-8135917703)。我把每个 DP rank 的并发上限从 2 调到 4，KV 池从 8,192 扩到 16,384 个 token，解码图覆盖的批量从 1–2 扩到 1–4。首段等待超过 5 秒的请求从 **32 条降至 0 条**。
+2. [加快解码](https://github.com/AkiYangDev/sglang/issues/51#issuecomment-8136683383)。在扩容配置上，Prefill 继续用 MegaMoE，Decode 改用 MC²，每个 rank 的 dispatch 容量设为 4。四卡输出吞吐再提高 **13.33%**。
+
+<details>
+<summary>固定路由长输出对照 · 84 GiB 显存预算下的四路并发</summary>
+
+**固定路由**。[六组长输出测试](https://github.com/AkiYangDev/sglang/issues/51#issuecomment-8136683383)覆盖三种输入长度（427、1,258、2,553 个 token）和两档并发（4、8），每种配置共 108 条，每条输出 1,024 个 token。改用 MC² 解码后，整机输出吞吐从 393.74 提高到 **457.22 tok/s（+16.12%）**，请求 TPOT 中位数从 15.54 降至 **13.23 ms**。
+
+**共享 KV 池**。我另在 [4 张 96 GiB 的 950DT 上各预留 12 GiB](https://github.com/AkiYangDev/sglang/issues/76)，用注意力 TP4、DP1 做限容短测。四条单图请求同时发出，每条输入 4,096、输出 1,024 个 token，合计需要 20,480 个位置。我保持单请求上下文上限为 8,192，把共享 KV 池从 8,192 扩到 21,504 个位置。日志里原先 1 条解码、3 条排队，扩容后 4 条同时解码。最慢一条的首段延迟从 40.15 秒降至三轮复测的 **2.93–2.96 秒**。
+
+</details>
+
 ### 八卡服务 · 首段延迟
 
 我在同一台八卡昇腾 950DT 上[对比了三组配置](https://github.com/AkiYangDev/sglang/issues/50)，包括拆分前的 SGLang 默认调度、调优后的调度和 vLLM Ascend。每组完成 400 条请求，零失败。固定输出 16 个 token，关闭投机解码、前缀复用和跨请求图像缓存。TTFT 从发出请求计到收到首段非空内容。
@@ -405,7 +436,11 @@
   </tr>
   <tr>
     <td><a href="https://github.com/sgl-project/sglang/pull/62103">并行图回放</a></td>
-    <td>在 910C 上跑 TP2，开启融合与图回放后，64 × 64 网格从设备端 patch 到视觉嵌入的 P50 从 <b>44.45 降至 35.24 ms</b>。统计 rank 0 第 8 至 15 次调用。</td>
+    <td>在 910C 上跑 TP2，开启融合与图回放后，64 × 64 网格从设备端 patch 到视觉嵌入的 P50 从 <b>44.45 降至 35.24 ms</b>。统计 rank 0 第 8 至 15 次调用。在 950DT 上，我用全部 266 个视觉权重张量验证 TP2、TP4、TP8。每个 rank 的 192 次调用都与本地逐图编码完全一致。</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/sgl-project/sglang/pull/61359">图像占位符</a></td>
+    <td>我直接从 token ID 定位并展开图像占位符，省去整段文本解码。单张 H20-3e、32K 输入、单图、关闭预处理缓存时，从多模态预处理到生成视觉嵌入，耗时从 <b>40.48 降至 33.25 ms</b>。</td>
   </tr>
   <tr>
     <td><a href="https://github.com/sgl-project/sglang/pull/60711">图像缓存</a></td>
@@ -413,7 +448,7 @@
   </tr>
 </table>
 
-[910C 单图并行实测](https://github.com/AkiYangDev/sglang/issues/49) · [双图打包逐项对照](https://github.com/AkiYangDev/sglang/issues/41) · [减少 Prefill 缓存查询](https://github.com/sgl-project/sglang/pull/61358) · [直接从 token ID 展开图像占位符](https://github.com/sgl-project/sglang/pull/61359)
+[910C 单图并行实测](https://github.com/AkiYangDev/sglang/issues/49) · [双图打包逐项对照](https://github.com/AkiYangDev/sglang/issues/41) · [减少 Prefill 缓存查询](https://github.com/sgl-project/sglang/pull/61358)
 
 <a id="npu-kernels"></a>
 
@@ -421,7 +456,7 @@
 
 ### DeepGEMM · 从路由到共享专家
 
-我在 [SGLang #61681](https://github.com/sgl-project/sglang/pull/61681) 中为 AscendOps 接入 MegaGate 和 MegaMoE。前者合并路由投影与 TopK，后者在同一次调用中计算路由专家和共享专家。长提示词分块复用工作区，已完成本地计算的卡继续参与其他卡的通信。
+我在 [SGLang #61681](https://github.com/sgl-project/sglang/pull/61681) 中为 AscendOps 接入 MegaGate 和 MegaMoE。前者合并路由投影与 TopK，后者在同一次调用中计算路由专家和共享专家。长提示词分块复用工作区，已完成本地计算的卡继续参与其他卡的通信。我还复用了已注册的参数存储，单独对比改动前后，抓图后八卡中的最小可用显存增加了 **1.07 GiB**。[实现图解](https://github.com/AkiYangDev/sglang/issues/67)
 
 我用 DeepSeek V4.1 Flash 1214 在 8 张昇腾 950 上对比主线 CANN 路径和同时开启两项优化的配置。每种长度各测 12 批，每批 16 条相同种子的随机请求，均完成且无缓存命中。按整轮总 token 数和总耗时计算。
 
@@ -487,6 +522,11 @@
     <td><b>28 核 EP8</b></td>
     <td>我用 MTE 实现单机八卡通信，支持在第二次矩阵乘后按路由权重累加。低延迟模式启用 20 核，常规模式启用 28 核。两种模式共 <b>40 组用例</b>，8 个 rank 的 BF16 输出均与 CPU 参考逐元素一致。</td>
     <td>Deep<wbr>GEMM-pub <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/65">#65</a></td>
+  </tr>
+  <tr>
+    <td><b>共享专家侧流</b></td>
+    <td>我用待处理事件记录 DeepEP 共享专家的同步状态。常规路径在合并结果前等待，可分段 CUDA 图在切回 eager 前等待并清除事件。CPU 测试的 128 组输出和调用顺序均与原实现一致，换用昇腾 950 的流和事件后，128 组输出也全部一致。</td>
+    <td>SGLang <a href="https://github.com/sgl-project/sglang/pull/62413">#62413</a></td>
   </tr>
 </table>
 
@@ -578,7 +618,7 @@
   </tr>
   <tr>
     <td><b>DSpark 编译</b><br /><sub><a href="https://github.com/sgl-project/sglang/issues/59822">#59822</a> → <a href="https://github.com/sgl-project/sglang/pull/59599">#59599</a></sub></td>
-    <td>我把滑窗 KV 提交算子的批量大小改为运行时参数。在 8 张 H20-3e 上开启采样，抓图后新增的 Triton 编译产物从 <b>28 个降至 0 个</b>，预热后解码吞吐变化在 0.2% 以内。</td>
+    <td>在 H20、A100 和 T4 上各预热一种批量，再依次运行 13 种更小的批量。三款 GPU 的滑窗提交算子均从 <b>14 份编译产物减到 1 份</b>，含预热。</td>
   </tr>
 </table>
 
@@ -596,7 +636,7 @@
   </tr>
   <tr>
     <td><b>压测客户端</b><br /><sub><a href="https://github.com/sgl-project/sglang/issues/53747">#53747</a> → <a href="https://github.com/sgl-project/sglang/pull/53726">#53726</a></sub></td>
-    <td>128 条请求共享 128K 前缀，客户端却逐条复制 token ID。复用列表后，数据准备阶段私有内存增量从 <b>138.21 降至 10.75 MiB</b>。</td>
+    <td>128 条请求共享 128K 前缀，客户端却逐条复制 token ID。复用列表后，数据准备阶段私有内存增量从 <b>138.21 降至 10.75 MiB</b>。在 <a href="https://github.com/sgl-project/sglang/pull/53762">HiCache 压测</a>中，64 条请求各输入 70,000 个 token，指定 100% 共享前缀后，客户端只需保留一份 ID 列表。</td>
   </tr>
   <tr>
     <td><b>文本编码</b><br /><sub><a href="https://github.com/sgl-project/sglang/issues/53748">#53748</a> → <a href="https://github.com/sgl-project/sglang/pull/53760">#53760</a></sub></td>
@@ -743,3 +783,14 @@
 
 - [SGLang 在昇腾上的下一步](https://github.com/AkiYangDev/sglang/issues/31) · 从 GPU 迁移和版本升级的成本，谈到如何用多轮编程请求评估推理性能。
 - [专用推理引擎的优势能维持多久？](https://github.com/AkiYangDev/sglang/issues/32) · 对比 DeepInfer、SGLang 和 vLLM，分析模型专用优化与通用框架的取舍。
+
+### SGLang 多模态推理笔记
+
+我在 SGLang 个人仓库里记录了从图像解码到模型生成的实现细节。可以从[一条图文请求的完整过程](https://github.com/AkiYangDev/sglang/issues/57)读起。
+
+| 主题 | 选读 |
+| --- | --- |
+| 图像与视频 | [从 JPEG 到 NPU](https://github.com/AkiYangDev/sglang/issues/74) · [多图打包与分片](https://github.com/AkiYangDev/sglang/issues/54) · [视频抽帧](https://github.com/AkiYangDev/sglang/issues/70) |
+| 调度与容量 | [三层缓存](https://github.com/AkiYangDev/sglang/issues/58) · [显存容量规划](https://github.com/AkiYangDev/sglang/issues/65) · [混合请求长尾](https://github.com/AkiYangDev/sglang/issues/66) |
+| 性能与精度 | [算子融合与图回放](https://github.com/AkiYangDev/sglang/issues/55) · [BF16 舍入](https://github.com/AkiYangDev/sglang/issues/56) · [定位 NaN](https://github.com/AkiYangDev/sglang/issues/62) |
+| 模型与框架 | [Qwen3-VL 位置编码](https://github.com/AkiYangDev/sglang/issues/69) · [Qwen2-Audio 有效帧](https://github.com/AkiYangDev/sglang/issues/71) · [SGLang 与 vLLM Ascend](https://github.com/AkiYangDev/sglang/issues/63) |

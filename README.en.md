@@ -13,18 +13,20 @@
   <a href="#user-content-highlights">Highlights</a> &nbsp;·&nbsp;
   <a href="#user-content-eplb-work">EPLB</a> &nbsp;·&nbsp;
   <a href="#user-content-deepseek-v41">128K serving</a> &nbsp;·&nbsp;
-  <a href="#user-content-vision">Vision</a> &nbsp;·&nbsp;
+  <a href="#user-content-vision">Multimodal</a> &nbsp;·&nbsp;
   <a href="#user-content-npu-kernels">Kernels</a> &nbsp;·&nbsp;
   <a href="#user-content-issues">Issues</a> &nbsp;·&nbsp;
   <a href="#user-content-host-and-runtime">InferRSI</a> &nbsp;·&nbsp;
-  <a href="https://akiyangdev.github.io/llm-inference-notes/">Notes</a>
+  <a href="#user-content-projects">Writing</a>
 </p>
 
 I’m an **LLM inference systems engineer** focused on **deploying and optimizing DeepSeek at scale on Ascend NPUs**.
 
-I built [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang on Ascend, optimized [expert transfers across NPUs](https://github.com/sgl-project/sglang/pull/49701) and implemented [asynchronous EPLB](https://github.com/sgl-project/sglang/pull/50784) so inference can continue during migration. I also work on 128K scheduling, prefix caching, disaggregated prefill and decode, multi-node communication and DSpark speculative decoding with multi-stream graph replay.
+I built [**dynamic expert load balancing (EPLB)**](https://github.com/sgl-project/sglang/pull/47574) for SGLang on Ascend, optimized [expert transfers across NPUs](https://github.com/sgl-project/sglang/pull/49701) and implemented [asynchronous EPLB](https://github.com/sgl-project/sglang/pull/50784) so inference can continue during migration. I also work on 128K scheduling, prefix caching, disaggregated prefill and decode, multi-node communication and [DSpark speculative decoding](https://github.com/sgl-project/sglang/pull/59599) with multi-stream graph replay.
 
-For DeepSeek V4.1 Flash, I added [image input](https://github.com/sgl-project/sglang/pull/59860) and [distributed vision encoding](https://github.com/sgl-project/sglang/pull/62102) on Ascend and integrated [DeepGEMM routing and shared experts](https://github.com/sgl-project/sglang/pull/61681) into SGLang. I write kernels in Ascend C, TileLang and CANNBot-DSL and contribute to [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/issues/1762), I audit throughput measurements and fix scoring errors in generation benchmarks.
+For DeepSeek V4.1 Flash on Ascend, I added [image support](https://github.com/sgl-project/sglang/pull/59860) and [distributed vision encoding](https://github.com/sgl-project/sglang/pull/62102) to SGLang. I also [offloaded Engram scales to host memory](https://github.com/sgl-project/sglang/pull/62265) and integrated [DeepGEMM routing and shared experts](https://github.com/sgl-project/sglang/pull/61681).
+
+I write kernels in Ascend C, TileLang and CANNBot-DSL and contribute to [DeepGEMM-Ascend](https://github.com/deepseek-ai/DeepGEMM-Ascend/pull/51), [sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) and FlashMLA. In [InferRSI](https://github.com/InferMatrixLab/InferRSI/issues/1762), I audit throughput measurements and fix scoring errors in generation benchmarks.
 
 <a id="at-a-glance"></a>
 
@@ -33,7 +35,7 @@ For DeepSeek V4.1 Flash, I added [image input](https://github.com/sgl-project/sg
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/metrics-en-mobile-dark.svg" />
     <source media="(max-width: 600px)" srcset="assets/metrics-en-mobile-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-en-dark.svg" />
-    <img src="assets/metrics-en-light.svg" width="100%" alt="Enabling dynamic EPLB raised service output throughput by 36.93%. With 2,048 input tokens and one output token, DeepGEMM raised full-model input throughput 13.13% over main on eight NPUs. At 128K, steady decode reached 3,744.71 output tok/s/NPU with 576 concurrent requests and 99.90% prefix reuse. Round-robin prefill reached 28,949 new tok/s/NPU at 16K per step and 4K new tokens per request." />
+    <img src="assets/metrics-en-light.svg" width="100%" alt="Enabling dynamic EPLB raised service output throughput by 36.93%. With 2,048 input tokens and one output token, DeepGEMM raised full-model input throughput 13.13% over main on eight NPUs. At 128K, steady decode reached 3,744.71 output tok/s/NPU with 576 concurrent requests and 99.90% prefix reuse. Offloading Engram scales on four 950DTs saved 5.73 GiB of weight memory per NPU." />
   </picture>
 </p>
 
@@ -87,10 +89,10 @@ For DeepSeek V4.1 Flash, I added [image input](https://github.com/sgl-project/sg
       <sub><a href="https://github.com/sgl-project/sglang/pull/59860">#59860</a> · <a href="https://github.com/sgl-project/sglang/pull/62102">#62102</a> · <a href="https://github.com/sgl-project/sglang/pull/62103">#62103</a></sub>
     </td>
     <td width="33%" valign="top">
-      <b>Sparse attention</b><br />
-      <sub><code>sgl-kernel-npu</code></sub>
-      <p>I fixed TopK tie breaks for BF16 scores. With shared-expert fusion on and off, first tokens and logits matched bit for bit on <b>80 prompts</b>.</p>
-      <sub><a href="https://github.com/sgl-project/sgl-kernel-npu/pull/1146">#1146</a> · <a href="https://github.com/randgun/sglang/pull/57">randgun #57</a></sub>
+      <b>DSpark JIT stalls</b><br />
+      <sub><code>SGLang upstream</code></sub>
+      <p>I reused one SWA commit kernel as batches shrank. Sampling on eight H20-3e GPUs added <b>zero Triton binaries</b> after graph capture, down from 28.</p>
+      <sub><a href="https://github.com/sgl-project/sglang/issues/59822">#59822</a> → <a href="https://github.com/sgl-project/sglang/pull/59599">#59599</a></sub>
     </td>
   </tr>
 </table>
@@ -285,6 +287,8 @@ I compared SGLang and DeepInfer running DeepSeek V4.1 Flash on Ascend NPUs. I us
   </picture>
 </p>
 
+**DSpark compilation stalls as requests finish.** At a verification width of six, a batch shrinking from eight requests to seven changed the paged sliding-window attention (SWA) commit kernel’s slot count from 48 to 42. Triton compiled a new binary for the smaller batch. I [made batch size a runtime argument](https://github.com/sgl-project/sglang/pull/59599). On one H20-3e, the first 17 synchronized calls from batch size 80 down to 64 took **0.80 ms instead of 677.17 ms**, including compilation. Warm decode throughput on eight H20-3e GPUs stayed within 0.2% of baseline.
+
 **DSpark mixed batches.** I [tested mixed chunk scheduling on 910C](https://github.com/AkiYangDev/sglang/issues/46) with 32 requests, each with 32K input tokens, 28K cached and 1,000 output tokens. The scheduler reserved six verification slots per decoding request even though this path ran prefill and verification separately. Across two runs, output throughput averaged 709.44 tokens/s with mixing off, 671.59 with it on and **704.47** after I removed the reservation from the chunk budget. [DFlash and MTP verification design](https://github.com/AkiYangDev/sglang/issues/47)
 
 ### Prefill · Chunking and communication across NPUs
@@ -373,6 +377,33 @@ I contributed to [randgun/sglang’s dsv41-perf-1202 branch](https://github.com/
 
 I split Ascend image support into three PRs covering [image inputs and chunked prefill](https://github.com/sgl-project/sglang/pull/59860), [packing and distributing images across ranks](https://github.com/sgl-project/sglang/pull/62102), and [optional kernel fusion and graph replay](https://github.com/sgl-project/sglang/pull/62103). My [design notes](https://github.com/AkiYangDev/sglang/issues/48) follow an image from pixels to token positions.
 
+### Four-NPU serving · Memory, queueing and decode throughput
+
+**Saving 5.73 GiB per NPU.** On four Ascend 950DTs running DeepSeek V4.1 Flash 1214, Engram already stored FP8 codes in host memory, but each NPU still held a full copy of the scales. I [packed the scales into the same row as the codes](https://github.com/sgl-project/sglang/pull/62265) so one lookup fetches both. After graph capture, the minimum free HBM across the four NPUs rose from **1.51 to 7.24 GiB**. The host pool grew from 184 to 208 GiB, and median lookup and dequantization time for 622 tokens rose from 289 to 340 µs. Both layouts returned identical text for all 117 request pairs.
+
+**Mixed image workloads.** All three configurations below kept scales in host memory and used TP4, EP4 and attention DP4. Eight clients mixed one- and three-image prompts with 128, 512 or 1,024 output tokens. Each configuration completed 336 requests with no failures or prefix hits. I measured TTFT from submission to the first nonempty text chunk.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/vision-serving-en-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="assets/vision-serving-en-mobile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/vision-serving-en-dark.svg" />
+    <img src="assets/vision-serving-en-light.svg" width="100%" alt="Baseline, larger pools, then MC² decode. P95 TTFT was 7.59, 0.80 and 0.83 seconds. Total output throughput was 338.39, 366.46 and 415.30 tok/s." />
+  </picture>
+</p>
+
+1. [Reducing queueing](https://github.com/AkiYangDev/sglang/issues/51#issuecomment-8135917703). I doubled each DP rank’s request limit from two to four and its KV pool from 8,192 to 16,384 tokens. I also extended decode graph coverage from batch sizes 1–2 to 1–4. The number of requests waiting over five seconds for text fell from **32 to zero**.
+2. [Speeding up decode](https://github.com/AkiYangDev/sglang/issues/51#issuecomment-8136683383). With the larger pools, I kept MegaMoE for prefill and switched decode to MC² with a dispatch capacity of four per rank. Total output throughput rose another **13.33%**.
+
+<details>
+<summary>Long generations with fixed routing and four concurrent requests on an 84 GiB budget</summary>
+
+**Fixed routing.** I [tested six combinations](https://github.com/AkiYangDev/sglang/issues/51#issuecomment-8136683383) of input length (427, 1,258 or 2,553 tokens) and concurrency (four or eight). Each configuration served 108 requests with 1,024 output tokens each. Switching decode to MC² raised aggregate output throughput from 393.74 to **457.22 tok/s (+16.12%)** and cut median time per output token from 15.54 to **13.23 ms**.
+
+**Shared KV capacity.** In a separate [short test on four 96 GiB 950DTs](https://github.com/AkiYangDev/sglang/issues/76), I reserved 12 GiB per NPU and used attention TP4 with DP1. Four simultaneous single-image requests needed 20,480 slots in total, each with 4,096 input and 1,024 output tokens. I kept the per-request context limit at 8,192 and expanded the shared KV pool from 8,192 to 21,504 slots. Logs went from one request decoding and three queued to all four decoding together. The slowest TTFT fell from 40.15 seconds to **2.93–2.96 seconds** across three repeat runs.
+
+</details>
+
 ### Time to first content on eight NPUs
 
 I [compared the original combined SGLang implementation with vLLM Ascend](https://github.com/AkiYangDev/sglang/issues/50) on the same eight Ascend 950DTs. Each configuration completed 400 requests without errors. I fixed output length at 16 tokens and disabled speculative decoding, prefix reuse and cross-request image caching. TTFT runs from dispatch to the first nonempty content chunk.
@@ -405,7 +436,11 @@ I adjusted two scheduler settings to batch image work across ranks and return pr
   </tr>
   <tr>
     <td><a href="https://github.com/sgl-project/sglang/pull/62103">Graph replay</a></td>
-    <td>On 910C at TP2, enabling fusion and replay cut median latency for a 64 × 64 grid from <b>44.45 to 35.24 ms</b>. I timed resident patches to embeddings on rank 0 over calls 8–15.</td>
+    <td>On 910C at TP2, enabling fusion and replay cut median latency for a 64 × 64 grid from <b>44.45 to 35.24 ms</b>. I timed resident patches to embeddings on rank 0 over calls 8–15. On 950DT, I tested TP2, TP4 and TP8 with all 266 vision checkpoint tensors. All 192 calls per rank matched local, single-image encoding exactly.</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/sgl-project/sglang/pull/61359">Image placeholders</a></td>
+    <td>I expanded image placeholders directly from token IDs, skipping a full text decode. On one H20-3e with a 32K prompt, one image and preprocessing cache disabled, processing the input through vision embedding took <b>33.25 ms, down from 40.48 ms</b>.</td>
   </tr>
   <tr>
     <td><a href="https://github.com/sgl-project/sglang/pull/60711">Patch cache</a></td>
@@ -413,7 +448,7 @@ I adjusted two scheduler settings to batch image work across ranks and return pr
   </tr>
 </table>
 
-[Single-image parallelism on 910C](https://github.com/AkiYangDev/sglang/issues/49) · [Two-image ablation](https://github.com/AkiYangDev/sglang/issues/41) · [Fewer cache lookups](https://github.com/sgl-project/sglang/pull/61358) · [Expand placeholders from token IDs](https://github.com/sgl-project/sglang/pull/61359)
+[Single-image parallelism on 910C](https://github.com/AkiYangDev/sglang/issues/49) · [Two-image ablation](https://github.com/AkiYangDev/sglang/issues/41) · [Fewer cache lookups](https://github.com/sgl-project/sglang/pull/61358)
 
 <a id="npu-kernels"></a>
 
@@ -421,7 +456,7 @@ I adjusted two scheduler settings to batch image work across ranks and return pr
 
 ### DeepGEMM · Routing and shared experts
 
-In [SGLang #61681](https://github.com/sgl-project/sglang/pull/61681), I integrated MegaGate and MegaMoE into AscendOps. MegaGate combines router projection and TopK selection. MegaMoE runs the shared and routed experts together. Long prompts reuse a tiled workspace, and ranks that finish early still participate in peer transfers.
+In [SGLang #61681](https://github.com/sgl-project/sglang/pull/61681), I integrated MegaGate and MegaMoE into AscendOps. MegaGate combines router projection and TopK selection. MegaMoE runs the shared and routed experts together. Long prompts reuse a tiled workspace, and ranks that finish early still participate in peer transfers. In a separate test, reusing registered parameter storage increased the minimum free HBM across eight ranks by **1.07 GiB** after graph capture. [Illustrated walkthrough](https://github.com/AkiYangDev/sglang/issues/67)
 
 I compared both features enabled against the default CANN path on main with DeepSeek V4.1 Flash 1214 on eight Ascend 950 NPUs. For each length and configuration, I ran 12 batches of 16 random prompts with matching seeds. All requests completed with zero cache hits. Rates use total tokens over all 12 batches divided by their combined duration.
 
@@ -487,6 +522,11 @@ I profiled a separate batch of 16 requests at 256/64. Over ten decode steps, dev
     <td><b>28-core EP8</b></td>
     <td>I implemented single-node EP8 communication with MTE and added an option to apply routing weights after the second matrix multiply. Across <b>40 cases</b> in low-latency mode (20 cores) and regular mode (28 cores), every rank matched the CPU reference exactly in BF16.</td>
     <td>Deep<wbr>GEMM-pub <a href="https://github.com/baimangmang3/DeepGEMM-Ascend-public/pull/65">#65</a></td>
+  </tr>
+  <tr>
+    <td><b>Shared expert stream</b></td>
+    <td>I tracked the pending shared expert event in DeepEP. The main stream waits before combining outputs, or before an eager break in a breakable CUDA graph, then clears the event. All 128 CPU cases matched the original outputs and call order. All 128 outputs also matched with Ascend 950 streams and events.</td>
+    <td>SGLang <a href="https://github.com/sgl-project/sglang/pull/62413">#62413</a></td>
   </tr>
 </table>
 
@@ -578,7 +618,7 @@ MoE outputs matched layer by layer with shared-expert fusion on and off. Yet two
   </tr>
   <tr>
     <td><b>DSpark compile</b><br /><sub><a href="https://github.com/sgl-project/sglang/issues/59822">#59822</a> → <a href="https://github.com/sgl-project/sglang/pull/59599">#59599</a></sub></td>
-    <td>I passed batch size at runtime for paged SWA commits. With sampling on eight H20-3e GPUs, additional Triton binaries after graph capture fell from <b>28 to zero</b>. Warm decode throughput stayed within 0.2% of baseline.</td>
+    <td>I warmed up one batch size and ran 13 smaller ones on H20, A100 and T4. Each GPU needed <b>one SWA binary instead of 14</b>, including warmup.</td>
   </tr>
 </table>
 
@@ -596,7 +636,7 @@ MoE outputs matched layer by layer with shared-expert fusion on and off. Yet two
   </tr>
   <tr>
     <td><b>Benchmark client</b><br /><sub><a href="https://github.com/sgl-project/sglang/issues/53747">#53747</a> → <a href="https://github.com/sgl-project/sglang/pull/53726">#53726</a></sub></td>
-    <td>The client copied identical 128K token ID lists for 128 requests. Sharing one list cut private memory growth during dataset preparation from <b>138.21 to 10.75 MiB</b>.</td>
+    <td>The client copied identical 128K token ID lists for 128 requests. Sharing one list cut private memory growth during dataset preparation from <b>138.21 to 10.75 MiB</b>. In the <a href="https://github.com/sgl-project/sglang/pull/53762">HiCache benchmark</a> with 64 requests of 70,000 tokens each and 100% prefix sharing, the client now keeps one ID list instead of 64.</td>
   </tr>
   <tr>
     <td><b>Tokenization</b><br /><sub><a href="https://github.com/sgl-project/sglang/issues/53748">#53748</a> → <a href="https://github.com/sgl-project/sglang/pull/53760">#53760</a></sub></td>
@@ -743,3 +783,14 @@ In a [CPU replay of Qwen4 P/D](https://github.com/InferMatrixLab/InferRSI/issues
 
 - [What’s next for SGLang on Ascend?](https://github.com/AkiYangDev/sglang/issues/31) · How multi-turn coding workloads shape optimization priorities and how to weigh the cost of upgrades.
 - [How long can a specialized inference engine keep its edge?](https://github.com/AkiYangDev/sglang/issues/32) · A look at the trade-offs between model-specific optimizations and general-purpose serving in DeepInfer, SGLang and vLLM.
+
+### Multimodal inference in SGLang
+
+In my SGLang fork, I trace [one request from image input to generated text](https://github.com/AkiYangDev/sglang/issues/57). These notes are in Chinese.
+
+| Topic | Selected notes |
+| --- | --- |
+| Images and video | [JPEG to NPU](https://github.com/AkiYangDev/sglang/issues/74) · [Packing and sharding](https://github.com/AkiYangDev/sglang/issues/54) · [Frame sampling](https://github.com/AkiYangDev/sglang/issues/70) |
+| Serving | [Three cache layers](https://github.com/AkiYangDev/sglang/issues/58) · [HBM sizing](https://github.com/AkiYangDev/sglang/issues/65) · [Tail latency under mixed traffic](https://github.com/AkiYangDev/sglang/issues/66) |
+| Performance and accuracy | [Fusion and graph replay](https://github.com/AkiYangDev/sglang/issues/55) · [BF16 rounding](https://github.com/AkiYangDev/sglang/issues/56) · [Tracing NaNs](https://github.com/AkiYangDev/sglang/issues/62) |
+| Models and frameworks | [Qwen3-VL positions](https://github.com/AkiYangDev/sglang/issues/69) · [Qwen2-Audio frames](https://github.com/AkiYangDev/sglang/issues/71) · [SGLang vs. vLLM Ascend](https://github.com/AkiYangDev/sglang/issues/63) |

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="239" viewBox="0 0 1040 239" role="img" aria-label="Four-NPU mixed workload · TTFT and output throughput">
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<path d="M520 8 L520 230" stroke="#304358" stroke-width="1.5"/>
+<g transform="translate(0 0)">
+<text x="13" y="33" fill="#e6edf3" font-size="24" font-weight="650" text-anchor="start">Time to first token</text>
+<text x="506" y="33" fill="#b6c8dc" font-size="18" font-weight="500" text-anchor="end">P95 · s</text>
+<path d="M170 53 L170 195" stroke="#304358" stroke-width="1.5"/>
+<text x="170" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">0</text>
+<path d="M233 53 L233 195" stroke="#304358" stroke-width="1.5"/>
+<text x="233" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">2</text>
+<path d="M296 53 L296 195" stroke="#304358" stroke-width="1.5"/>
+<text x="296" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">4</text>
+<path d="M359 53 L359 195" stroke="#304358" stroke-width="1.5"/>
+<text x="359" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">6</text>
+<path d="M422 53 L422 195" stroke="#304358" stroke-width="1.5"/>
+<text x="422" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">8</text>
+<text x="13" y="83" fill="#e6edf3" font-size="19" font-weight="500" text-anchor="start">Baseline</text>
+<rect x="170" y="67" width="238.96" height="18" rx="3" fill="#889fba"/>
+<text x="506" y="83" fill="#e6edf3" font-size="21" font-weight="500" text-anchor="end">7.59</text>
+<text x="13" y="131" fill="#82bafa" font-size="19" font-weight="650" text-anchor="start">Larger pools</text>
+<rect x="170" y="115" width="25.16" height="18" rx="3" fill="#82bafa"/>
+<text x="506" y="131" fill="#82bafa" font-size="21" font-weight="650" text-anchor="end">0.80</text>
+<text x="13" y="179" fill="#e6edf3" font-size="19" font-weight="500" text-anchor="start">Pools + MC²</text>
+<rect x="170" y="163" width="26.18" height="18" rx="3" fill="#62d4ca"/>
+<text x="506" y="179" fill="#e6edf3" font-size="21" font-weight="500" text-anchor="end">0.83</text>
+</g>
+<g transform="translate(520 0)">
+<text x="13" y="33" fill="#e6edf3" font-size="24" font-weight="650" text-anchor="start">Output throughput</text>
+<text x="506" y="33" fill="#b6c8dc" font-size="18" font-weight="500" text-anchor="end">4 NPUs · tok/s</text>
+<path d="M170 53 L170 195" stroke="#304358" stroke-width="1.5"/>
+<text x="170" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">0</text>
+<path d="M233 53 L233 195" stroke="#304358" stroke-width="1.5"/>
+<text x="233" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">100</text>
+<path d="M296 53 L296 195" stroke="#304358" stroke-width="1.5"/>
+<text x="296" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">200</text>
+<path d="M359 53 L359 195" stroke="#304358" stroke-width="1.5"/>
+<text x="359" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">300</text>
+<path d="M422 53 L422 195" stroke="#304358" stroke-width="1.5"/>
+<text x="422" y="220" fill="#b6c8dc" font-size="16" font-weight="450" text-anchor="middle">400</text>
+<text x="13" y="83" fill="#e6edf3" font-size="19" font-weight="500" text-anchor="start">Baseline</text>
+<rect x="170" y="67" width="213.19" height="18" rx="3" fill="#889fba"/>
+<text x="506" y="83" fill="#e6edf3" font-size="21" font-weight="500" text-anchor="end">338.39</text>
+<text x="13" y="131" fill="#e6edf3" font-size="19" font-weight="500" text-anchor="start">Larger pools</text>
+<rect x="170" y="115" width="230.87" height="18" rx="3" fill="#82bafa"/>
+<text x="506" y="131" fill="#e6edf3" font-size="21" font-weight="500" text-anchor="end">366.46</text>
+<text x="13" y="179" fill="#62d4ca" font-size="19" font-weight="650" text-anchor="start">Pools + MC²</text>
+<rect x="170" y="163" width="261.64" height="18" rx="3" fill="#62d4ca"/>
+<text x="506" y="179" fill="#62d4ca" font-size="21" font-weight="650" text-anchor="end">415.30</text>
+</g>
+</g>
+</svg>

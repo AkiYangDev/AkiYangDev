@@ -9,9 +9,11 @@
   <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="#user-content-highlights">Work</a> · <a href="https://akiyangdev.github.io/llm-inference-notes/">Notes</a>
 </p>
 
-I’m an **LLM inference systems engineer** working on **DeepSeek at scale on Ascend NPUs**. I built [dynamic expert load balancing](https://github.com/sgl-project/sglang/pull/47574) for SGLang on Ascend, optimized [cross-device weight transfers](https://github.com/sgl-project/sglang/pull/49701) and implemented [asynchronous EPLB](https://github.com/sgl-project/sglang/pull/50784) so inference can continue while experts move.
+I’m an **LLM inference systems engineer** focused on **deploying and optimizing DeepSeek at scale on Ascend NPUs**. My work in SGLang focuses on MoE load balancing, long-context serving and speculative decoding.
 
-My work spans 128K context scheduling, prefix caching, disaggregated prefill and decode, multi-node communication, [DSpark speculative decoding](https://github.com/sgl-project/sglang/pull/59599) and [multimodal inference](https://github.com/sgl-project/sglang/pull/62102). I write kernels in Ascend C, TileLang and CANNBot-DSL. I ported [DeepGEMM-Ascend’s MegaMoE](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) to sgl-kernel-npu and [fused shared and routed experts](https://github.com/sgl-project/sglang/pull/63114) in SGLang. I contribute to FlashMLA and audit performance and quality benchmarks in [InferRSI](#user-content-host-and-runtime).
+I built [dynamic expert load balancing (EPLB)](https://github.com/sgl-project/sglang/pull/47574) for SGLang’s Ascend backend so it can redistribute experts across NPUs as routing patterns change. I then optimized [weight transfers between NPUs](https://github.com/sgl-project/sglang/pull/49701) and implemented [asynchronous EPLB](https://github.com/sgl-project/sglang/pull/50784). Inference continues on the current layout while weights move. Once every rank is ready, all ranks switch together.
+
+I also ported [DeepGEMM-Ascend’s MegaMoE](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) to sgl-kernel-npu and [fused shared and routed expert computation](https://github.com/sgl-project/sglang/pull/63114) in SGLang. A single MegaMoE call now returns the combined output, eliminating a separate shared expert pass and final addition.
 
 <a id="at-a-glance"></a>
 <a id="stack-map"></a>
@@ -314,7 +316,7 @@ On GPU, I made batch size a runtime argument in the [sliding-window KV commit ke
   </tr>
   <tr>
     <td><b>Draft KV writes</b></td>
-    <td>I integrated FlashMLA’s 528-byte sliding-window KV layout and computed slot indices directly. Sharing RoPE lookups across three draft layers cut Gather and Cast from <b>six calls to two each</b>. I checked the writes byte for byte.</td>
+    <td>I computed draft write slots directly for the 528-byte sliding-window KV layout. Sharing RoPE lookups across three draft layers cut Gather and Cast from <b>six calls to two each</b>. I checked the writes byte for byte.</td>
     <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/148">#148</a> <a href="https://github.com/randgun/sglang/pull/167">#167</a> <a href="https://github.com/randgun/sglang/pull/172">#172</a></td>
   </tr>
   <tr>
@@ -476,7 +478,9 @@ I adjusted two scheduler settings to batch image work across ranks and return pr
 
 ## Ascend kernels and numerical accuracy
 
-**KV page remapping.** Moving KV pages without changing their contents altered one BF16 element in layer 12 of a DeepSeek V4.1 Flash request. I [preserved sparse-index order in Flash MLA](https://github.com/sgl-project/sgl-kernel-npu/pull/1396) while retaining paired DMA where possible. I replayed 48 prompts selected around earlier divergences on fixed DP ranks with prefix caching off. These counts compare the first two passes of each build.
+I develop kernels in Ascend C, TileLang and CANNBot-DSL and use layer replays and full-model comparisons to trace numerical differences.
+
+**KV page remapping.** Moving KV pages without changing their contents altered one BF16 element in layer 12 of a DeepSeek V4.1 Flash request. In [sgl-kernel-npu #1396](https://github.com/sgl-project/sgl-kernel-npu/pull/1396), I changed the sparse attention kernel to read KV rows in sparse-index order while retaining paired DMA where possible. I replayed 48 prompts selected around earlier divergences on fixed DP ranks with prefix caching off. These counts compare the first two passes of each build.
 
 | Requests identical across two passes | Before | After |
 | :--- | :--- | :--- |

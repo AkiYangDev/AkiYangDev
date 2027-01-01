@@ -9,9 +9,11 @@
   <a href="README.md">English</a> · <b>简体中文</b> · <a href="#user-content-highlights">代表工作</a> · <a href="https://akiyangdev.github.io/llm-inference-notes/">推理笔记</a>
 </p>
 
-我是一名**大模型推理系统工程师**，主要做昇腾 NPU 上的 **DeepSeek 大规模推理部署与性能优化**。我为 SGLang 开发了昇腾后端的[动态专家负载均衡](https://github.com/sgl-project/sglang/pull/47574)，优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[异步 EPLB](https://github.com/sgl-project/sglang/pull/50784)，让推理在专家迁移期间继续运行。
+我是一名**大模型推理系统工程师**，专注于 **DeepSeek 在昇腾 NPU 上的大规模部署与性能优化**。我主要在 SGLang 中做 MoE 负载均衡、长上下文推理和投机解码。
 
-我的工作还包括 128K 长上下文调度、前缀缓存、P/D 分离、多机通信、[DSpark 投机解码](https://github.com/sgl-project/sglang/pull/59599)和[多模态推理](https://github.com/sgl-project/sglang/pull/62102)。在算子层，我使用 Ascend C、TileLang 和 CANNBot-DSL，把 [DeepGEMM-Ascend 的 MegaMoE](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) 适配到 sgl-kernel-npu，并在 SGLang 中[融合共享专家与路由专家](https://github.com/sgl-project/sglang/pull/63114)。我也参与 FlashMLA 的开发，并在 [InferRSI](#user-content-host-and-runtime) 复核吞吐和生成质量评测。
+我为 SGLang 的昇腾后端开发了[动态专家负载均衡（EPLB）](https://github.com/sgl-project/sglang/pull/47574)，让系统根据每个专家收到的 token 数调整专家布局。随后，我优化了[跨卡权重迁移](https://github.com/sgl-project/sglang/pull/49701)，并实现了[异步 EPLB](https://github.com/sgl-project/sglang/pull/50784)。迁移期间，模型继续按原布局推理，等所有卡就绪后再同步切换。
+
+我还把 [DeepGEMM-Ascend 的 MegaMoE](https://github.com/sgl-project/sgl-kernel-npu/pull/1235) 适配到 sgl-kernel-npu，并在 SGLang 中[融合共享专家与路由专家的计算](https://github.com/sgl-project/sglang/pull/63114)。原来模型要单独运行共享专家，再把两路结果相加。现在一次 MegaMoE 调用就能返回合并后的结果。
 
 <a id="at-a-glance"></a>
 <a id="stack-map"></a>
@@ -314,7 +316,7 @@
   </tr>
   <tr>
     <td><b>草稿 KV 写回</b></td>
-    <td>接入 FlashMLA 的 528 字节滑窗 KV 布局，直接计算写入槽位。草稿模型的三层共用 RoPE 查表结果，Gather 和 Cast 各从 <b>6 次减至 2 次</b>，写回结果逐字节一致。</td>
+    <td>针对 528 字节的滑窗 KV 布局，直接计算草稿模型的写入槽位。草稿模型的三层共用 RoPE 查表结果，Gather 和 Cast 各从 <b>6 次减至 2 次</b>，写回结果逐字节一致。</td>
     <td>randgun<br /><a href="https://github.com/randgun/sglang/pull/148">#148</a> <a href="https://github.com/randgun/sglang/pull/167">#167</a> <a href="https://github.com/randgun/sglang/pull/172">#172</a></td>
   </tr>
   <tr>
@@ -476,7 +478,9 @@
 
 ## 昇腾算子与数值精度
 
-**KV 页重映射**。同一条 DeepSeek V4.1 Flash 请求，只换 KV 页的物理位置，第 12 层就有一个 BF16 元素发生变化。我在 [Flash MLA 算子](https://github.com/sgl-project/sgl-kernel-npu/pull/1396)中按稀疏索引顺序读取 KV，保留满足条件的成对 DMA。固定 DP rank、关闭前缀缓存，重放 48 条曾出现差异的样本，前两轮结果如下。
+我用 Ascend C、TileLang 和 CANNBot-DSL 开发和优化算子，并通过逐层回放和整模对照排查数值偏差。
+
+**KV 页重映射**。同一条 DeepSeek V4.1 Flash 请求，只换 KV 页的物理位置，第 12 层就有一个 BF16 元素发生变化。我在 [sgl-kernel-npu #1396](https://github.com/sgl-project/sgl-kernel-npu/pull/1396) 中修改了稀疏注意力算子，按稀疏索引顺序读取 KV，保留满足条件的成对 DMA。固定 DP rank、关闭前缀缓存，重放 48 条曾出现差异的样本，前两轮结果如下。
 
 | 两次生成结果一致的请求 | 修复前 | 修复后 |
 | :--- | :--- | :--- |

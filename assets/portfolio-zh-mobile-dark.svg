@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="534" viewBox="0 0 520 534" role="img" aria-label="大模型推理系统工作版图">
+<title>大模型推理系统工作版图</title>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<rect width="520" height="534" rx="16" fill="#121e2c"/>
+<text x="260" y="40" fill="#e6edf7" font-size="24" font-weight="650" text-anchor="middle">大模型推理系统工作版图</text>
+<path d="M260 79L260 264" stroke="#31465b" stroke-width="1.4"/>
+<path d="M260 310L260 505" stroke="#31465b" stroke-width="1.4"/>
+<path d="M28 288L492 288" stroke="#31465b" stroke-width="1.4"/>
+<g transform="translate(130 96) scale(0.82) translate(-129 -52)">
+  <rect x="61" y="44" width="16" height="16" rx="3" fill="#8bbcfb" stroke="none"/>
+  <rect x="83" y="44" width="16" height="16" rx="3" fill="#8bbcfb" stroke="none"/>
+  <rect x="105" y="44" width="16" height="16" rx="3" fill="#8bbcfb" stroke="none"/>
+  <path d="M121 52 H129 C143 52 134 34 149 34 H159 M129 52 C143 52 134 70 149 70 H159" fill="none" stroke="#6395cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="159" y="26" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="181" y="26" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="159" y="62" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="181" y="62" width="16" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+</g>
+<text x="130" y="150" fill="#e6edf7" font-size="20" font-weight="620" text-anchor="middle">长上下文推理</text>
+<text x="130" y="195" fill="#86bfff" font-size="36" font-weight="680" text-anchor="middle">3,744.71</text>
+<text x="130" y="228" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">128K 稳态输出 tok/s/卡</text>
+<text x="130" y="253" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">576 并发 · 复用 99.90%</text>
+<g transform="translate(390 96) scale(0.82) translate(-135 -52)">
+  <path d="M78 28 C113 28 139 28 184 28" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="28" r="4.5" fill="#8bbcfb"/>
+  <path d="M78 44 C113 44 139 52 184 52" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="44" r="4.5" fill="#8bbcfb"/>
+  <path d="M78 60 C113 60 139 52 184 52" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="60" r="4.5" fill="#8bbcfb"/>
+  <path d="M78 76 C113 76 139 76 184 76" fill="none" stroke="#6395cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="76" r="4.5" fill="#8bbcfb"/>
+  <rect x="174" y="20" width="18" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+  <rect x="174" y="44" width="18" height="16" rx="3" fill="#8bbcfb" stroke="#6395cf"/>
+  <rect x="174" y="68" width="18" height="16" rx="3" fill="#28476c" stroke="#6395cf"/>
+</g>
+<text x="390" y="150" fill="#e6edf7" font-size="20" font-weight="620" text-anchor="middle">动态 EPLB</text>
+<text x="390" y="195" fill="#86bfff" font-size="36" font-weight="680" text-anchor="middle">+36.93%</text>
+<text x="390" y="228" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">长文本复制 · 输出吞吐</text>
+<text x="390" y="253" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">16 × 910C · 300 秒窗口</text>
+<g transform="translate(130 333) scale(0.82) translate(-129 -54)">
+  <path d="M62 37 H193 M62 70 H193 M129 49 v8" fill="none" stroke="#6395cf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M125 53 l4 4 4 -4" fill="none" stroke="#6395cf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="59" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="59" y="61" width="20" height="20" rx="4" fill="#8bbcfb" stroke="#8bbcfb"/>
+  <path d="M64 71 l3 3 7 -7" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="89" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="89" y="61" width="20" height="20" rx="4" fill="#8bbcfb" stroke="#8bbcfb"/>
+  <path d="M94 71 l3 3 7 -7" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="119" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="119" y="61" width="20" height="20" rx="4" fill="#8bbcfb" stroke="#8bbcfb"/>
+  <path d="M124 71 l3 3 7 -7" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="149" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="149" y="61" width="20" height="20" rx="4" fill="#0d1117" stroke="#2b394b"/>
+  <path d="M155 67 l8 8 m-8 0 l8 -8" fill="none" stroke="#9aacbf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="179" y="27" width="20" height="20" rx="4" fill="#28476c" stroke="#6395cf"/>
+  <rect x="179" y="61" width="20" height="20" rx="4" fill="#0d1117" stroke="#2b394b"/>
+</g>
+<text x="130" y="387" fill="#e6edf7" font-size="20" font-weight="620" text-anchor="middle">DSpark 投机解码</text>
+<text x="130" y="432" fill="#86bfff" font-size="36" font-weight="680" text-anchor="middle">28 → 0</text>
+<text x="130" y="465" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">抓图后新增编译产物</text>
+<text x="130" y="490" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">8 × H20-3e · 采样</text>
+<g transform="translate(390 333) scale(0.82) translate(-139 -52)">
+  <rect x="63" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="75" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="87" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="99" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="63" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="75" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="87" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="99" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="63" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="75" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="87" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="99" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="26" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="26" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="26" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="38" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="38" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="38" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="50" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="50" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="50" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="128" y="62" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="140" y="62" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="152" y="62" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="180" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="192" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="204" y="36" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="180" y="48" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="192" y="48" width="10" height="10" rx="1.6" fill="#8bbcfb" stroke="none"/>
+  <rect x="204" y="48" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="180" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="192" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <rect x="204" y="60" width="10" height="10" rx="1.6" fill="#28476c" stroke="none"/>
+  <path d="M114 49 l8 8 m0 -8 l-8 8 M167 50 h8 m-8 5 h8" fill="none" stroke="#9aacbf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="390" y="387" fill="#e6edf7" font-size="20" font-weight="620" text-anchor="middle">DeepGEMM 融合</text>
+<text x="390" y="432" fill="#86bfff" font-size="36" font-weight="680" text-anchor="middle">+17.10%</text>
+<text x="390" y="465" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">16K / 128 · 输出吞吐较主线</text>
+<text x="390" y="490" fill="#b5c8df" font-size="16.5" font-weight="500" text-anchor="middle">8 × 950DT（28 核）</text>
+</g>
+</svg>

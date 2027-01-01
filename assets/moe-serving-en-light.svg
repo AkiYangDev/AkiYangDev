@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="234" viewBox="0 0 1040 234" role="img" aria-label="8 × 950DT · 16K input and 128 output tokens · 32 concurrent requests">
+<title>8 × 950DT · 16K input and 128 output tokens · 32 concurrent requests</title>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<path d="M520 14L520 218" stroke="#d2e1ed" stroke-width="1.4"/>
+<g transform="translate(0 0)">
+<text x="14" y="33" fill="#102d49" font-size="23" font-weight="650" text-anchor="start">28-core · Output</text>
+<text x="506" y="33" fill="#087873" font-size="21" font-weight="650" text-anchor="end">+17.10% vs. main</text>
+<path d="M150 55L150 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="150" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">0</text>
+<path d="M215 55L215 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="215" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">100</text>
+<path d="M280 55L280 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="280" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">200</text>
+<path d="M345 55L345 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="345" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">300</text>
+<path d="M410 55L410 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="410" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">400</text>
+<text x="14" y="82" fill="#102d49" font-size="19" font-weight="550" text-anchor="start">Main · CANN</text>
+<rect x="150" y="67" width="204.23" height="18" rx="3" fill="#899fb6"/>
+<text x="506" y="83" fill="#102d49" font-size="21" font-weight="500" text-anchor="end">314.20</text>
+<text x="14" y="128" fill="#102d49" font-size="19" font-weight="550" text-anchor="start">1202 port</text>
+<rect x="150" y="113" width="237.63" height="18" rx="3" fill="#1e599f"/>
+<text x="506" y="129" fill="#102d49" font-size="21" font-weight="500" text-anchor="end">365.59</text>
+<text x="14" y="174" fill="#102d49" font-size="19" font-weight="550" text-anchor="start">Combined</text>
+<rect x="150" y="159" width="239.14" height="18" rx="3" fill="#087873"/>
+<text x="506" y="175" fill="#087873" font-size="21" font-weight="650" text-anchor="end">367.91</text>
+<text x="506" y="215" fill="#425f7c" font-size="17" font-weight="500" text-anchor="end">tok/s</text>
+</g>
+<g transform="translate(520 0)">
+<text x="14" y="33" fill="#102d49" font-size="23" font-weight="650" text-anchor="start">32-core · Output</text>
+<text x="506" y="33" fill="#087873" font-size="21" font-weight="650" text-anchor="end">+8.05% vs. main</text>
+<path d="M150 55L150 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="150" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">0</text>
+<path d="M215 55L215 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="215" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">100</text>
+<path d="M280 55L280 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="280" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">200</text>
+<path d="M345 55L345 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="345" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">300</text>
+<path d="M410 55L410 190" stroke="#d2e1ed" stroke-width="1.4"/>
+<text x="410" y="215" fill="#425f7c" font-size="16" font-weight="500" text-anchor="middle">400</text>
+<text x="14" y="82" fill="#102d49" font-size="19" font-weight="550" text-anchor="start">Main · CANN</text>
+<rect x="150" y="67" width="187.58" height="18" rx="3" fill="#899fb6"/>
+<text x="506" y="83" fill="#102d49" font-size="21" font-weight="500" text-anchor="end">288.59</text>
+<text x="14" y="128" fill="#102d49" font-size="19" font-weight="550" text-anchor="start">1202 port</text>
+<rect x="150" y="113" width="196.31" height="18" rx="3" fill="#1e599f"/>
+<text x="506" y="129" fill="#102d49" font-size="21" font-weight="500" text-anchor="end">302.02</text>
+<text x="14" y="174" fill="#102d49" font-size="19" font-weight="550" text-anchor="start">Combined</text>
+<rect x="150" y="159" width="202.68" height="18" rx="3" fill="#087873"/>
+<text x="506" y="175" fill="#087873" font-size="21" font-weight="650" text-anchor="end">311.81</text>
+<text x="506" y="215" fill="#425f7c" font-size="17" font-weight="500" text-anchor="end">tok/s</text>
+</g>
+</g>
+</svg>
